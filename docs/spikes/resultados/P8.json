@@ -1,0 +1,1331 @@
+{
+ "prueba": "P8",
+ "fecha": "2026-10-17T03:01:18+00:00",
+ "conclusion": "A: zMax=0.500 (relativa al piso 1 = 3.7; absoluta = 0.5), yMax=3.537 (arco hacia +y daría 3.536). B: zMin=0.500. D: z 1.072…2.155. E: z 1.017…2.063.",
+ "datos": {
+  "pisos": [
+   {
+    "index": -1,
+    "floorId": 4,
+    "dispOnSections": true,
+    "level": -3,
+    "height": 3,
+    "name": "Sótano",
+    "ifcId": "2Y4i92DxPCBvT$tUetL$Hd"
+   },
+   {
+    "index": 0,
+    "floorId": 1,
+    "dispOnSections": true,
+    "level": 0,
+    "height": 3.2,
+    "name": "Planta baja",
+    "ifcId": "1oZ0wPs_PE8ANCPg3bIs4j"
+   },
+   {
+    "index": 1,
+    "floorId": 2,
+    "dispOnSections": true,
+    "level": 3.2,
+    "height": 3.2,
+    "name": "Planta 1",
+    "ifcId": "2F0V3QPDDFMRTpJqxqPeZR"
+   },
+   {
+    "index": 2,
+    "floorId": 3,
+    "dispOnSections": true,
+    "level": 6.4,
+    "height": 3.2,
+    "name": "Planta 2",
+    "ifcId": "3y21AUC9X4yAqzLGUny16E"
+   },
+   {
+    "index": 3,
+    "floorId": 5,
+    "dispOnSections": true,
+    "level": 9.6,
+    "height": 3,
+    "name": "Cubierta",
+    "ifcId": "0qOOMwZaHDQOTzIgE7srXv"
+   }
+  ],
+  "elementos": [
+   {
+    "nombre": "A losa piso 1 level 0.5 Top arco",
+    "guid": "53882037-A689-4263-9509-0F90A8EA3353",
+    "floorIndex": 1,
+    "detalles": {
+     "structureType": "Basic",
+     "thickness": 0.2,
+     "level": -2.7,
+     "offsetFromTop": 0,
+     "zCoordinate": 0.5,
+     "referencePlaneLocation": "Top",
+     "buildingMaterialId": {
+      "guid": "0222FAA1-342E-4681-A7EA-383B8461D499"
+     },
+     "topMaterial": {
+      "overridden": false
+     },
+     "sideMaterial": {
+      "overridden": false
+     },
+     "bottomMaterial": {
+      "overridden": false
+     },
+     "cutFillPen": {
+      "overridden": false
+     },
+     "cutFillBackgroundPen": {
+      "overridden": false
+     },
+     "floorFill": {
+      "use": false,
+      "foregroundPen": 89,
+      "backgroundPen": -1,
+      "fillId": {
+       "guid": "06F2E4EB-9150-43AE-93ED-618E14DE01BE"
+      },
+      "use3DHatching": false,
+      "orientation": {
+       "type": "Global",
+       "origin": {
+        "x": 0,
+        "y": 0
+       },
+       "matrix00": 1,
+       "matrix10": 0,
+       "matrix01": 0,
+       "matrix11": 1,
+       "innerRadius": 0
+      }
+     },
+     "polygonOutline": [
+      {
+       "x": 100,
+       "y": 0
+      },
+      {
+       "x": 104,
+       "y": 0
+      },
+      {
+       "x": 104,
+       "y": 3
+      },
+      {
+       "x": 100,
+       "y": 3
+      },
+      {
+       "x": 100,
+       "y": 0
+      }
+     ],
+     "holes": [],
+     "polygonArcs": [
+      {
+       "begIndex": 2,
+       "endIndex": 3,
+       "arcAngle": 1.047197551
+      }
+     ]
+    },
+    "caja": {
+     "xMin": 100,
+     "xMax": 104,
+     "yMin": 0,
+     "yMax": 3.537127018,
+     "zMin": 0.299999982,
+     "zMax": 0.5
+    }
+   },
+   {
+    "nombre": "B losa piso 0 level 0.5 Bottom",
+    "guid": "99C9D07E-92C2-4293-9A84-C2F1D5C17796",
+    "floorIndex": 0,
+    "detalles": {
+     "structureType": "Basic",
+     "thickness": 0.2,
+     "level": 0.5,
+     "offsetFromTop": 0.2,
+     "zCoordinate": 0.5,
+     "referencePlaneLocation": "Bottom",
+     "buildingMaterialId": {
+      "guid": "0222FAA1-342E-4681-A7EA-383B8461D499"
+     },
+     "topMaterial": {
+      "overridden": false
+     },
+     "sideMaterial": {
+      "overridden": false
+     },
+     "bottomMaterial": {
+      "overridden": false
+     },
+     "cutFillPen": {
+      "overridden": false
+     },
+     "cutFillBackgroundPen": {
+      "overridden": false
+     },
+     "floorFill": {
+      "use": false,
+      "foregroundPen": 89,
+      "backgroundPen": -1,
+      "fillId": {
+       "guid": "06F2E4EB-9150-43AE-93ED-618E14DE01BE"
+      },
+      "use3DHatching": false,
+      "orientation": {
+       "type": "Global",
+       "origin": {
+        "x": 0,
+        "y": 0
+       },
+       "matrix00": 1,
+       "matrix10": 0,
+       "matrix01": 0,
+       "matrix11": 1,
+       "innerRadius": 0
+      }
+     },
+     "polygonOutline": [
+      {
+       "x": 100,
+       "y": 5
+      },
+      {
+       "x": 104,
+       "y": 5
+      },
+      {
+       "x": 104,
+       "y": 8
+      },
+      {
+       "x": 100,
+       "y": 8
+      },
+      {
+       "x": 100,
+       "y": 5
+      }
+     ],
+     "holes": []
+    },
+    "caja": {
+     "xMin": 100,
+     "xMax": 104,
+     "yMin": 5,
+     "yMax": 8,
+     "zMin": 0.49999997,
+     "zMax": 0.700000048
+    }
+   },
+   {
+    "nombre": "C losa con hueco",
+    "guid": "872D3557-4E2F-447D-B2CB-ED7948F3FC8A",
+    "floorIndex": 0,
+    "detalles": {
+     "structureType": "Basic",
+     "thickness": 0.2,
+     "level": 0,
+     "offsetFromTop": 0,
+     "zCoordinate": 0,
+     "referencePlaneLocation": "Top",
+     "buildingMaterialId": {
+      "guid": "0222FAA1-342E-4681-A7EA-383B8461D499"
+     },
+     "topMaterial": {
+      "overridden": false
+     },
+     "sideMaterial": {
+      "overridden": false
+     },
+     "bottomMaterial": {
+      "overridden": false
+     },
+     "cutFillPen": {
+      "overridden": false
+     },
+     "cutFillBackgroundPen": {
+      "overridden": false
+     },
+     "floorFill": {
+      "use": false,
+      "foregroundPen": 89,
+      "backgroundPen": -1,
+      "fillId": {
+       "guid": "06F2E4EB-9150-43AE-93ED-618E14DE01BE"
+      },
+      "use3DHatching": false,
+      "orientation": {
+       "type": "Global",
+       "origin": {
+        "x": 0,
+        "y": 0
+       },
+       "matrix00": 1,
+       "matrix10": 0,
+       "matrix01": 0,
+       "matrix11": 1,
+       "innerRadius": 0
+      }
+     },
+     "polygonOutline": [
+      {
+       "x": 100,
+       "y": 10
+      },
+      {
+       "x": 104,
+       "y": 10
+      },
+      {
+       "x": 104,
+       "y": 13
+      },
+      {
+       "x": 100,
+       "y": 13
+      },
+      {
+       "x": 100,
+       "y": 10
+      }
+     ],
+     "holes": [
+      {
+       "polygonOutline": [
+        {
+         "x": 101,
+         "y": 11
+        },
+        {
+         "x": 102,
+         "y": 11
+        },
+        {
+         "x": 102,
+         "y": 12
+        },
+        {
+         "x": 101,
+         "y": 12
+        },
+        {
+         "x": 101,
+         "y": 11
+        }
+       ]
+      }
+     ]
+    },
+    "caja": {
+     "xMin": 100,
+     "xMax": 104,
+     "yMin": 10,
+     "yMax": 13,
+     "zMin": -0.200000003,
+     "zMax": 0
+    }
+   },
+   {
+    "nombre": "D cubierta multiplano 30°",
+    "guid": "0A143B84-E2FA-4613-BB3C-67B38717AD76",
+    "floorIndex": 0,
+    "detalles": {
+     "roofClass": "MultiPlane",
+     "structureType": "Basic",
+     "thickness": 0.25,
+     "level": 1,
+     "zCoordinate": 1,
+     "buildingMaterialId": {
+      "guid": "F0709BC9-6D9D-4290-9C88-B04414DA2D21"
+     },
+     "eavesOverhang": 0,
+     "levels": [
+      {
+       "height": 10,
+       "angle": 0.523598776
+      }
+     ],
+     "pivotPolygonOutline": [
+      {
+       "x": 110,
+       "y": 0
+      },
+      {
+       "x": 114,
+       "y": 0
+      },
+      {
+       "x": 114,
+       "y": 3
+      },
+      {
+       "x": 110,
+       "y": 3
+      },
+      {
+       "x": 110,
+       "y": 0
+      }
+     ],
+     "polygonOutline": [
+      {
+       "x": 110,
+       "y": 0
+      },
+      {
+       "x": 114,
+       "y": 0
+      },
+      {
+       "x": 114,
+       "y": 3
+      },
+      {
+       "x": 110,
+       "y": 3
+      },
+      {
+       "x": 110,
+       "y": 0
+      }
+     ],
+     "holes": []
+    },
+    "caja": {
+     "xMin": 109.999992371,
+     "xMax": 114,
+     "yMin": 0,
+     "yMax": 3,
+     "zMin": 1.072168708,
+     "zMax": 2.154700756
+    }
+   },
+   {
+    "nombre": "E cubierta un agua 15°",
+    "guid": "E4871E8B-4644-4D03-91E0-1F8DC9B88AAE",
+    "floorIndex": 0,
+    "detalles": {
+     "roofClass": "SinglePlane",
+     "structureType": "Basic",
+     "thickness": 0.25,
+     "level": 1,
+     "zCoordinate": 1,
+     "buildingMaterialId": {
+      "guid": "F0709BC9-6D9D-4290-9C88-B04414DA2D21"
+     },
+     "angle": 0.261799388,
+     "pivotLine": {
+      "begin": {
+       "x": 120,
+       "y": 0
+      },
+      "end": {
+       "x": 124,
+       "y": 0
+      }
+     },
+     "polygonOutline": [
+      {
+       "x": 120,
+       "y": 0
+      },
+      {
+       "x": 124,
+       "y": 0
+      },
+      {
+       "x": 124,
+       "y": 3
+      },
+      {
+       "x": 120,
+       "y": 3
+      },
+      {
+       "x": 120,
+       "y": 0
+      }
+     ],
+     "holes": []
+    },
+    "caja": {
+     "xMin": 120,
+     "xMax": 124,
+     "yMin": 0,
+     "yMax": 3.064704895,
+     "zMin": 1.017337561,
+     "zMax": 2.062666655
+    }
+   }
+  ]
+ },
+ "llamadas": [
+  {
+   "comando": "GetStories",
+   "parametros": null,
+   "respuesta": {
+    "firstStory": -1,
+    "lastStory": 3,
+    "actStory": 0,
+    "skipNullFloor": false,
+    "stories": [
+     {
+      "index": -1,
+      "floorId": 4,
+      "dispOnSections": true,
+      "level": -3,
+      "height": 3,
+      "name": "Sótano",
+      "ifcId": "2Y4i92DxPCBvT$tUetL$Hd"
+     },
+     {
+      "index": 0,
+      "floorId": 1,
+      "dispOnSections": true,
+      "level": 0,
+      "height": 3.2,
+      "name": "Planta baja",
+      "ifcId": "1oZ0wPs_PE8ANCPg3bIs4j"
+     },
+     {
+      "index": 1,
+      "floorId": 2,
+      "dispOnSections": true,
+      "level": 3.2,
+      "height": 3.2,
+      "name": "Planta 1",
+      "ifcId": "2F0V3QPDDFMRTpJqxqPeZR"
+     },
+     {
+      "index": 2,
+      "floorId": 3,
+      "dispOnSections": true,
+      "level": 6.4,
+      "height": 3.2,
+      "name": "Planta 2",
+      "ifcId": "3y21AUC9X4yAqzLGUny16E"
+     },
+     {
+      "index": 3,
+      "floorId": 5,
+      "dispOnSections": true,
+      "level": 9.6,
+      "height": 3,
+      "name": "Cubierta",
+      "ifcId": "0qOOMwZaHDQOTzIgE7srXv"
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "CreateSlabs",
+   "parametros": {
+    "slabsData": [
+     {
+      "floorIndex": 1,
+      "level": 0.5,
+      "referencePlaneLocation": "Top",
+      "structureType": "Basic",
+      "thickness": 0.2,
+      "polygonCoordinates": [
+       {
+        "x": 100,
+        "y": 0
+       },
+       {
+        "x": 104,
+        "y": 0
+       },
+       {
+        "x": 104,
+        "y": 3
+       },
+       {
+        "x": 100,
+        "y": 3
+       }
+      ],
+      "polygonArcs": [
+       {
+        "begIndex": 2,
+        "endIndex": 3,
+        "arcAngle": 1.0471975511965976
+       }
+      ]
+     },
+     {
+      "floorIndex": 0,
+      "level": 0.5,
+      "referencePlaneLocation": "Bottom",
+      "structureType": "Basic",
+      "thickness": 0.2,
+      "polygonCoordinates": [
+       {
+        "x": 100,
+        "y": 5
+       },
+       {
+        "x": 104,
+        "y": 5
+       },
+       {
+        "x": 104,
+        "y": 8
+       },
+       {
+        "x": 100,
+        "y": 8
+       }
+      ]
+     },
+     {
+      "floorIndex": 0,
+      "level": 0.0,
+      "referencePlaneLocation": "Top",
+      "structureType": "Basic",
+      "thickness": 0.2,
+      "polygonCoordinates": [
+       {
+        "x": 100,
+        "y": 10
+       },
+       {
+        "x": 104,
+        "y": 10
+       },
+       {
+        "x": 104,
+        "y": 13
+       },
+       {
+        "x": 100,
+        "y": 13
+       }
+      ],
+      "holes": [
+       {
+        "polygonOutline": [
+         {
+          "x": 101,
+          "y": 11
+         },
+         {
+          "x": 102,
+          "y": 11
+         },
+         {
+          "x": 102,
+          "y": 12
+         },
+         {
+          "x": 101,
+          "y": 12
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "53882037-A689-4263-9509-0F90A8EA3353"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "99C9D07E-92C2-4293-9A84-C2F1D5C17796"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "872D3557-4E2F-447D-B2CB-ED7948F3FC8A"
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "CreateRoofs",
+   "parametros": {
+    "roofsData": [
+     {
+      "floorIndex": 0,
+      "level": 1.0,
+      "structureType": "Basic",
+      "thickness": 0.25,
+      "eavesOverhang": 0.0,
+      "polygonCoordinates": [
+       {
+        "x": 110,
+        "y": 0
+       },
+       {
+        "x": 114,
+        "y": 0
+       },
+       {
+        "x": 114,
+        "y": 3
+       },
+       {
+        "x": 110,
+        "y": 3
+       }
+      ],
+      "levels": [
+       {
+        "levelHeight": 10.0,
+        "levelAngle": 0.5235987755982988
+       }
+      ]
+     },
+     {
+      "floorIndex": 0,
+      "level": 1.0,
+      "structureType": "Basic",
+      "thickness": 0.25,
+      "polygonCoordinates": [
+       {
+        "x": 120,
+        "y": 0
+       },
+       {
+        "x": 124,
+        "y": 0
+       },
+       {
+        "x": 124,
+        "y": 3
+       },
+       {
+        "x": 120,
+        "y": 3
+       }
+      ],
+      "angle": 0.2617993877991494,
+      "pivotLine": {
+       "begCoordinate": {
+        "x": 120,
+        "y": 0
+       },
+       "endCoordinate": {
+        "x": 124,
+        "y": 0
+       }
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "0A143B84-E2FA-4613-BB3C-67B38717AD76"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "E4871E8B-4644-4D03-91E0-1F8DC9B88AAE"
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "GetDetailsOfElements",
+   "parametros": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "53882037-A689-4263-9509-0F90A8EA3353"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "99C9D07E-92C2-4293-9A84-C2F1D5C17796"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "872D3557-4E2F-447D-B2CB-ED7948F3FC8A"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "0A143B84-E2FA-4613-BB3C-67B38717AD76"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "E4871E8B-4644-4D03-91E0-1F8DC9B88AAE"
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "detailsOfElements": [
+     {
+      "type": "Slab",
+      "floorIndex": 1,
+      "layerIndex": 33,
+      "drawIndex": 7,
+      "id": "FOR - 001",
+      "details": {
+       "structureType": "Basic",
+       "thickness": 0.2,
+       "level": -2.7,
+       "offsetFromTop": 0,
+       "zCoordinate": 0.5,
+       "referencePlaneLocation": "Top",
+       "buildingMaterialId": {
+        "guid": "0222FAA1-342E-4681-A7EA-383B8461D499"
+       },
+       "topMaterial": {
+        "overridden": false
+       },
+       "sideMaterial": {
+        "overridden": false
+       },
+       "bottomMaterial": {
+        "overridden": false
+       },
+       "cutFillPen": {
+        "overridden": false
+       },
+       "cutFillBackgroundPen": {
+        "overridden": false
+       },
+       "floorFill": {
+        "use": false,
+        "foregroundPen": 89,
+        "backgroundPen": -1,
+        "fillId": {
+         "guid": "06F2E4EB-9150-43AE-93ED-618E14DE01BE"
+        },
+        "use3DHatching": false,
+        "orientation": {
+         "type": "Global",
+         "origin": {
+          "x": 0,
+          "y": 0
+         },
+         "matrix00": 1,
+         "matrix10": 0,
+         "matrix01": 0,
+         "matrix11": 1,
+         "innerRadius": 0
+        }
+       },
+       "polygonOutline": [
+        {
+         "x": 100,
+         "y": 0
+        },
+        {
+         "x": 104,
+         "y": 0
+        },
+        {
+         "x": 104,
+         "y": 3
+        },
+        {
+         "x": 100,
+         "y": 3
+        },
+        {
+         "x": 100,
+         "y": 0
+        }
+       ],
+       "holes": [],
+       "polygonArcs": [
+        {
+         "begIndex": 2,
+         "endIndex": 3,
+         "arcAngle": 1.047197551
+        }
+       ]
+      }
+     },
+     {
+      "type": "Slab",
+      "floorIndex": 0,
+      "layerIndex": 33,
+      "drawIndex": 7,
+      "id": "FOR - 002",
+      "details": {
+       "structureType": "Basic",
+       "thickness": 0.2,
+       "level": 0.5,
+       "offsetFromTop": 0.2,
+       "zCoordinate": 0.5,
+       "referencePlaneLocation": "Bottom",
+       "buildingMaterialId": {
+        "guid": "0222FAA1-342E-4681-A7EA-383B8461D499"
+       },
+       "topMaterial": {
+        "overridden": false
+       },
+       "sideMaterial": {
+        "overridden": false
+       },
+       "bottomMaterial": {
+        "overridden": false
+       },
+       "cutFillPen": {
+        "overridden": false
+       },
+       "cutFillBackgroundPen": {
+        "overridden": false
+       },
+       "floorFill": {
+        "use": false,
+        "foregroundPen": 89,
+        "backgroundPen": -1,
+        "fillId": {
+         "guid": "06F2E4EB-9150-43AE-93ED-618E14DE01BE"
+        },
+        "use3DHatching": false,
+        "orientation": {
+         "type": "Global",
+         "origin": {
+          "x": 0,
+          "y": 0
+         },
+         "matrix00": 1,
+         "matrix10": 0,
+         "matrix01": 0,
+         "matrix11": 1,
+         "innerRadius": 0
+        }
+       },
+       "polygonOutline": [
+        {
+         "x": 100,
+         "y": 5
+        },
+        {
+         "x": 104,
+         "y": 5
+        },
+        {
+         "x": 104,
+         "y": 8
+        },
+        {
+         "x": 100,
+         "y": 8
+        },
+        {
+         "x": 100,
+         "y": 5
+        }
+       ],
+       "holes": []
+      }
+     },
+     {
+      "type": "Slab",
+      "floorIndex": 0,
+      "layerIndex": 33,
+      "drawIndex": 7,
+      "id": "FOR - 003",
+      "details": {
+       "structureType": "Basic",
+       "thickness": 0.2,
+       "level": 0,
+       "offsetFromTop": 0,
+       "zCoordinate": 0,
+       "referencePlaneLocation": "Top",
+       "buildingMaterialId": {
+        "guid": "0222FAA1-342E-4681-A7EA-383B8461D499"
+       },
+       "topMaterial": {
+        "overridden": false
+       },
+       "sideMaterial": {
+        "overridden": false
+       },
+       "bottomMaterial": {
+        "overridden": false
+       },
+       "cutFillPen": {
+        "overridden": false
+       },
+       "cutFillBackgroundPen": {
+        "overridden": false
+       },
+       "floorFill": {
+        "use": false,
+        "foregroundPen": 89,
+        "backgroundPen": -1,
+        "fillId": {
+         "guid": "06F2E4EB-9150-43AE-93ED-618E14DE01BE"
+        },
+        "use3DHatching": false,
+        "orientation": {
+         "type": "Global",
+         "origin": {
+          "x": 0,
+          "y": 0
+         },
+         "matrix00": 1,
+         "matrix10": 0,
+         "matrix01": 0,
+         "matrix11": 1,
+         "innerRadius": 0
+        }
+       },
+       "polygonOutline": [
+        {
+         "x": 100,
+         "y": 10
+        },
+        {
+         "x": 104,
+         "y": 10
+        },
+        {
+         "x": 104,
+         "y": 13
+        },
+        {
+         "x": 100,
+         "y": 13
+        },
+        {
+         "x": 100,
+         "y": 10
+        }
+       ],
+       "holes": [
+        {
+         "polygonOutline": [
+          {
+           "x": 101,
+           "y": 11
+          },
+          {
+           "x": 102,
+           "y": 11
+          },
+          {
+           "x": 102,
+           "y": 12
+          },
+          {
+           "x": 101,
+           "y": 12
+          },
+          {
+           "x": 101,
+           "y": 11
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "type": "Roof",
+      "floorIndex": 0,
+      "layerIndex": 4,
+      "drawIndex": 7,
+      "id": "CUB - 001",
+      "details": {
+       "roofClass": "MultiPlane",
+       "structureType": "Basic",
+       "thickness": 0.25,
+       "level": 1,
+       "zCoordinate": 1,
+       "buildingMaterialId": {
+        "guid": "F0709BC9-6D9D-4290-9C88-B04414DA2D21"
+       },
+       "eavesOverhang": 0,
+       "levels": [
+        {
+         "height": 10,
+         "angle": 0.523598776
+        }
+       ],
+       "pivotPolygonOutline": [
+        {
+         "x": 110,
+         "y": 0
+        },
+        {
+         "x": 114,
+         "y": 0
+        },
+        {
+         "x": 114,
+         "y": 3
+        },
+        {
+         "x": 110,
+         "y": 3
+        },
+        {
+         "x": 110,
+         "y": 0
+        }
+       ],
+       "polygonOutline": [
+        {
+         "x": 110,
+         "y": 0
+        },
+        {
+         "x": 114,
+         "y": 0
+        },
+        {
+         "x": 114,
+         "y": 3
+        },
+        {
+         "x": 110,
+         "y": 3
+        },
+        {
+         "x": 110,
+         "y": 0
+        }
+       ],
+       "holes": []
+      },
+      "floorPlanPolygons": [
+       {
+        "coordinates": [
+         {
+          "x": 113.89106836,
+          "y": 2.89106836
+         },
+         {
+          "x": 110.108931639,
+          "y": 2.89106836
+         },
+         {
+          "x": 110.108931639,
+          "y": 0.108931639
+         },
+         {
+          "x": 113.89106836,
+          "y": 0.108931639
+         },
+         {
+          "x": 113.89106836,
+          "y": 2.89106836
+         }
+        ]
+       },
+       {
+        "coordinates": [
+         {
+          "x": 113.826794919,
+          "y": 2.826794918
+         },
+         {
+          "x": 113.826794919,
+          "y": 0.17320508
+         },
+         {
+          "x": 110.17320508,
+          "y": 0.17320508
+         },
+         {
+          "x": 110.17320508,
+          "y": 2.826794919
+         },
+         {
+          "x": 113.826794919,
+          "y": 2.826794918
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "Roof",
+      "floorIndex": 0,
+      "layerIndex": 4,
+      "drawIndex": 7,
+      "id": "CUB - 002",
+      "details": {
+       "roofClass": "SinglePlane",
+       "structureType": "Basic",
+       "thickness": 0.25,
+       "level": 1,
+       "zCoordinate": 1,
+       "buildingMaterialId": {
+        "guid": "F0709BC9-6D9D-4290-9C88-B04414DA2D21"
+       },
+       "angle": 0.261799388,
+       "pivotLine": {
+        "begin": {
+         "x": 120,
+         "y": 0
+        },
+        "end": {
+         "x": 124,
+         "y": 0
+        }
+       },
+       "polygonOutline": [
+        {
+         "x": 120,
+         "y": 0
+        },
+        {
+         "x": 124,
+         "y": 0
+        },
+        {
+         "x": 124,
+         "y": 3
+        },
+        {
+         "x": 120,
+         "y": 3
+        },
+        {
+         "x": 120,
+         "y": 0
+        }
+       ],
+       "holes": []
+      },
+      "floorPlanPolygons": [
+       {
+        "coordinates": [
+         {
+          "x": 124,
+          "y": 0.042555435
+         },
+         {
+          "x": 124,
+          "y": 0.373205081
+         },
+         {
+          "x": 120,
+          "y": 0.373205081
+         },
+         {
+          "x": 120,
+          "y": 0.042555435
+         },
+         {
+          "x": 124,
+          "y": 0.042555435
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "Get3DBoundingBoxes",
+   "parametros": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "53882037-A689-4263-9509-0F90A8EA3353"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "99C9D07E-92C2-4293-9A84-C2F1D5C17796"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "872D3557-4E2F-447D-B2CB-ED7948F3FC8A"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "0A143B84-E2FA-4613-BB3C-67B38717AD76"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "E4871E8B-4644-4D03-91E0-1F8DC9B88AAE"
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "boundingBoxes3D": [
+     {
+      "boundingBox3D": {
+       "xMin": 100,
+       "xMax": 104,
+       "yMin": 0,
+       "yMax": 3.537127018,
+       "zMin": 0.299999982,
+       "zMax": 0.5
+      }
+     },
+     {
+      "boundingBox3D": {
+       "xMin": 100,
+       "xMax": 104,
+       "yMin": 5,
+       "yMax": 8,
+       "zMin": 0.49999997,
+       "zMax": 0.700000048
+      }
+     },
+     {
+      "boundingBox3D": {
+       "xMin": 100,
+       "xMax": 104,
+       "yMin": 10,
+       "yMax": 13,
+       "zMin": -0.200000003,
+       "zMax": 0
+      }
+     },
+     {
+      "boundingBox3D": {
+       "xMin": 109.999992371,
+       "xMax": 114,
+       "yMin": 0,
+       "yMax": 3,
+       "zMin": 1.072168708,
+       "zMax": 2.154700756
+      }
+     },
+     {
+      "boundingBox3D": {
+       "xMin": 120,
+       "xMax": 124,
+       "yMin": 0,
+       "yMax": 3.064704895,
+       "zMin": 1.017337561,
+       "zMax": 2.062666655
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  }
+ ]
+}

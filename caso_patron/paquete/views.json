@@ -1,0 +1,409 @@
+{
+ "schemaVersion": "4.0.0",
+ "views": [
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000106a",
+   "name": "Planta baja",
+   "viewType": "FloorPlan",
+   "route": "N",
+   "scale": 100,
+   "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+   "templateName": "Arquitectura 1:100",
+   "annotations": [
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001064",
+     "kind": "text",
+     "position": {
+      "x": 1.0,
+      "y": 9.0
+     },
+     "text": "VIVIENDA CASO PATRÓN",
+     "height": 0.0035,
+     "angle": 0.0,
+     "justification": "Left"
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001065",
+     "kind": "tag",
+     "position": {
+      "x": 3.0,
+      "y": -0.8
+     },
+     "taggedUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001031",
+     "text": "P1",
+     "hasLeader": false
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001066",
+     "kind": "tag",
+     "position": {
+      "x": 3.0,
+      "y": 5.0
+     },
+     "taggedUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000104d",
+     "text": "Estar 22,30 m²",
+     "hasLeader": false
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001067",
+     "kind": "dimension",
+     "dimensionType": "linear",
+     "points": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 12,
+       "y": 0
+      }
+     ],
+     "referenceUniqueIds": [
+      "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001027",
+      "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001025"
+     ],
+     "linePosition": {
+      "x": 6,
+      "y": -1.5
+     },
+     "valueText": "12,00"
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001068",
+     "kind": "dimension",
+     "dimensionType": "spotElevation",
+     "points": [
+      {
+       "x": 2,
+       "y": 2
+      },
+      {
+       "x": 2.5,
+       "y": 2.5
+      }
+     ],
+     "valueText": "±0,00"
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001069",
+     "kind": "keynote",
+     "position": {
+      "x": 12.5,
+      "y": 4.0
+     },
+     "key": "04 21 13",
+     "text": "Fábrica de ladrillo",
+     "taggedUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001025"
+    }
+   ]
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000106b",
+   "name": "Planta 1",
+   "viewType": "FloorPlan",
+   "route": "N",
+   "scale": 100,
+   "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+   "templateName": "Arquitectura 1:100"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000106c",
+   "name": "Sección A-A",
+   "viewType": "Section",
+   "route": "N",
+   "scale": 50,
+   "origin": {
+    "x": 6,
+    "y": 4,
+    "z": 0
+   },
+   "viewDirection": {
+    "x": 0,
+    "y": 1,
+    "z": 0
+   },
+   "upDirection": {
+    "x": 0,
+    "y": 0,
+    "z": 1
+   },
+   "cropBox": {
+    "min": {
+     "x": -8,
+     "y": -4,
+     "z": 0
+    },
+    "max": {
+     "x": 8,
+     "y": 10,
+     "z": 6
+    },
+    "active": true
+   },
+   "farClipOffset": 10.0
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000106d",
+   "name": "Sección B-B",
+   "viewType": "Section",
+   "route": "N",
+   "scale": 50,
+   "origin": {
+    "x": 3,
+    "y": 4,
+    "z": 0
+   },
+   "viewDirection": {
+    "x": 1,
+    "y": 0,
+    "z": 0
+   },
+   "upDirection": {
+    "x": 0,
+    "y": 0,
+    "z": 1
+   },
+   "cropBox": {
+    "min": {
+     "x": -5,
+     "y": -4,
+     "z": 0
+    },
+    "max": {
+     "x": 5,
+     "y": 10,
+     "z": 6
+    },
+    "active": true
+   },
+   "farClipOffset": 12.0
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000106e",
+   "name": "Alzado Sur",
+   "viewType": "Elevation",
+   "route": "N",
+   "scale": 100,
+   "origin": {
+    "x": 6,
+    "y": -10,
+    "z": 0
+   },
+   "viewDirection": {
+    "x": 0,
+    "y": 1,
+    "z": 0
+   },
+   "upDirection": {
+    "x": 0,
+    "y": 0,
+    "z": 1
+   },
+   "cropBox": {
+    "min": {
+     "x": -10,
+     "y": -4,
+     "z": 0
+    },
+    "max": {
+     "x": 10,
+     "y": 12,
+     "z": 30
+    },
+    "active": true
+   },
+   "farClipOffset": 30.0
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001071",
+   "name": "Detalle encuentro muro-losa",
+   "viewType": "Detail",
+   "route": "N",
+   "scale": 5,
+   "origin": {
+    "x": 0,
+    "y": 0,
+    "z": 3.2
+   },
+   "viewDirection": {
+    "x": 0,
+    "y": 1,
+    "z": 0
+   },
+   "upDirection": {
+    "x": 0,
+    "y": 0,
+    "z": 1
+   },
+   "cropBox": {
+    "min": {
+     "x": -0.5,
+     "y": 2.7,
+     "z": 0
+    },
+    "max": {
+     "x": 0.5,
+     "y": 3.7,
+     "z": 1
+    },
+    "active": true
+   },
+   "annotations": [
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000106f",
+     "kind": "detailCurve",
+     "curve": {
+      "type": "line",
+      "start": {
+       "x": -0.3,
+       "y": 3.2
+      },
+      "end": {
+       "x": 0.3,
+       "y": 3.2
+      }
+     },
+     "lineStyle": "Líneas finas"
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001070",
+     "kind": "filledRegion",
+     "outline": [
+      {
+       "points": [
+        {
+         "x": -0.125,
+         "y": 2.9
+        },
+        {
+         "x": 0.125,
+         "y": 2.9
+        },
+        {
+         "x": 0.125,
+         "y": 3.2
+        },
+        {
+         "x": -0.125,
+         "y": 3.2
+        }
+       ]
+      }
+     ],
+     "regionType": "Ladrillo",
+     "foregroundPattern": "Ladrillo"
+    }
+   ]
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001075",
+   "name": "Detalle tipo de carpintería",
+   "viewType": "DraftingView",
+   "route": "2D",
+   "scale": 10,
+   "annotations": [
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001072",
+     "kind": "detailCurve",
+     "curve": {
+      "type": "line",
+      "start": {
+       "x": 0,
+       "y": 0
+      },
+      "end": {
+       "x": 0.9,
+       "y": 0
+      }
+     },
+     "lineStyle": "Líneas anchas"
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001073",
+     "kind": "detailCurve",
+     "curve": {
+      "type": "arc",
+      "start": {
+       "x": 0.9,
+       "y": 0.0
+      },
+      "end": {
+       "x": 0.0,
+       "y": 0.9
+      },
+      "center": {
+       "x": 0,
+       "y": 0
+      },
+      "radius": 0.9,
+      "arcAngle": 1.570796327
+     },
+     "lineStyle": "Líneas finas"
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001074",
+     "kind": "text",
+     "position": {
+      "x": 0.1,
+      "y": -0.2
+     },
+     "text": "Hoja de 90 cm",
+     "height": 0.0025
+    }
+   ]
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001078",
+   "name": "Leyenda de muros",
+   "viewType": "Legend",
+   "route": "2D",
+   "scale": 50,
+   "annotations": [
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001076",
+     "kind": "text",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "text": "Ladrillo 25",
+     "height": 0.0025
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001077",
+     "kind": "filledRegion",
+     "outline": [
+      {
+       "points": [
+        {
+         "x": -0.6,
+         "y": -0.05
+        },
+        {
+         "x": -0.1,
+         "y": -0.05
+        },
+        {
+         "x": -0.1,
+         "y": 0.2
+        },
+        {
+         "x": -0.6,
+         "y": 0.2
+        }
+       ]
+      }
+     ],
+     "regionType": "Ladrillo"
+    }
+   ]
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001079",
+   "name": "{3D}",
+   "viewType": "ThreeD",
+   "route": "X",
+   "scale": 100
+  }
+ ]
+}

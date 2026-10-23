@@ -1,0 +1,227 @@
+using System.Text.Json.Nodes;
+using BimBridge.Core;
+using BimBridge.Core.Interfaz;
+using Xunit;
+
+namespace BimBridge.Core.Tests;
+
+public class AsistenteTests
+{
+    private const string Favoritos = """
+    {
+      "schemaVersion": "4.0.0",
+      "defaults": { "OST_Doors": "Puerta genérica" },
+      "mappings": [
+        { "category": "OST_Walls", "familyName": "Muro básico", "typeName": "Ladrillo 25", "favoriteName": "Muro ladrillo 25" }
+      ]
+    }
+    """;
+
+    private const string Gdl = """
+    {
+      "schemaVersion": "4.0.0",
+      "mappings": [
+        { "category": "OST_Furniture", "familyName": "Mesa rectangular", "libraryPartName": "Mesa Rectangular 29",
+          "parameterMap": { "Ancho": "A" } }
+      ]
+    }
+    """;
+
+    private static DatosAsistente Datos(Preferencias? prefs = null, bool conArchicad = true) => new()
+    {
+        TituloModelo = "Caso Patron",
+        Conteos = new Dictionary<string, int>
+        {
+            ["OST_Walls"] = 12, ["OST_Doors"] = 4, ["OST_Furniture"] = 3, ["OST_Sheets"] = 2, ["OST_Schedules"] = 1,
+        },
+        Tipos =
+        [
+            new TipoEnUso("OST_Walls", "Muro básico", "Ladrillo 25", 8),
+            new TipoEnUso("OST_Walls", "Muro básico", "Tabique 10", 4),
+            new TipoEnUso("OST_Doors", "Puerta simple", "90 x 210", 4),
+        ],
+        Familias = [new FamiliaEnUso("OST_Furniture", "Mesa rectangular", 1), new FamiliaEnUso("OST_Furniture", "Silla", 2)],
+        Avisos = [("OST_Walls", "\"Fachada vidrio\" es un muro cortina.")],
+        Favoritos = conArchicad
+            ? new Dictionary<string, IReadOnlyList<string>> { ["Wall"] = ["Tabique 10 cm", "Muro hormigón 30"], ["Door"] = ["Puerta 90x210"] }
+            : null,
+        ObjetosGdl = conArchicad ? ["Silla 29", "Mesa Rectangular 29"] : null,
+        Mapeos = Mapeos.Desde(Favoritos, Gdl),
+        Preferencias = prefs ?? new Preferencias(),
+        CarpetaPorDefecto = "/docs/BIM Bridge",
+        MotivoSinArchicad = conArchicad ? null : "Archicad no responde",
+    };
+
+    [Fact]
+    public void Paso1_cuenta_por_grupo_y_el_perfil_marca_grupos()
+    {
+        var a = new AsistenteModelo(Datos());
+        Assert.Equal("Paso 1 de 4", a.IndicadorPaso);
+        Assert.Equal(["Modelo", "Vistas y planos", "Tablas", "Datos"], a.Grupos.Select(g => g.Nombre));
+        var modelo = a.Grupos[0];
+        Assert.Equal("12 muros", modelo.Filas[0].Texto);
+        Assert.Contains("19 elementos", modelo.Resumen);
+
+        // "Solo modelo": no marca planos ni tablas; Datos siempre.
+        Assert.DoesNotContain("OST_Sheets", a.Marcadas);
+        Assert.Contains("DATOS", a.Marcadas);
+        a.Perfil = "Todo";
+        Assert.Contains("OST_Sheets", a.Marcadas);
+        Assert.Contains("OST_Schedules", a.Marcadas);
+    }
+
+    [Fact]
+    public void Datos_no_se_puede_desmarcar()
+    {
+        var a = new AsistenteModelo(Datos());
+        var datos = a.Filas.Single(f => f.Categoria.Clave == "DATOS");
+        datos.Marcada = false;
+        Assert.True(datos.Marcada);
+    }
+
+    [Fact]
+    public void Paso2_marca_en_ambar_y_sugiere_el_favorito_mas_parecido()
+    {
+        var a = new AsistenteModelo(Datos());
+        var ladrillo = a.FilasFavoritos.Single(f => f.Tipo == "Ladrillo 25");
+        Assert.Equal(EstadoMapeo.Mapeado, ladrillo.Estado);
+        Assert.Equal("Muro ladrillo 25", ladrillo.Destino);
+
+        var tabique = a.FilasFavoritos.Single(f => f.Tipo == "Tabique 10");
+        Assert.True(tabique.Falta);
+        Assert.Equal("Tabique 10 cm", tabique.Sugerencia);
+
+        var puerta = a.FilasFavoritos.Single(f => f.Tipo == "90 x 210");
+        Assert.Equal(EstadoMapeo.PorDefecto, puerta.Estado);
+        Assert.Equal("Puerta 90x210", puerta.Sugerencia);
+
+        var silla = a.FilasGdl.Single(f => f.Familia == "Silla");
+        Assert.Equal("Silla 29", silla.Sugerencia);
+        Assert.Equal(2, a.Faltan);
+
+        a.UsarTodasLasSugerencias();
+        Assert.Equal(0, a.Faltan);
+        Assert.Equal("Tabique 10 cm", tabique.Destino);
+    }
+
+    [Fact]
+    public void Desmarcar_una_categoria_quita_sus_filas_de_mapeos()
+    {
+        var a = new AsistenteModelo(Datos());
+        Assert.Contains(a.FilasGdl, f => f.Familia == "Silla");
+        a.Filas.Single(f => f.Categoria.Clave == "OST_Furniture").Marcada = false;
+        Assert.Empty(a.FilasGdl);
+    }
+
+    [Fact]
+    public void Lo_escrito_se_guarda_en_los_archivos_de_config_sin_perder_lo_demas()
+    {
+        var a = new AsistenteModelo(Datos());
+        a.FilasFavoritos.Single(f => f.Tipo == "Tabique 10").Destino = "Tabique 10 cm";
+        a.FilasGdl.Single(f => f.Familia == "Mesa rectangular").Destino = "Mesa 140";
+
+        var carpeta = Directory.CreateTempSubdirectory().FullName;
+        a.GuardarFilasEnMapeos().Guardar(carpeta);
+
+        var fav = JsonNode.Parse(File.ReadAllText(Path.Combine(carpeta, Mapeos.ArchivoFavoritos)))!;
+        Assert.Equal("Puerta genérica", fav["defaults"]!["OST_Doors"]!.GetValue<string>());
+        var reglas = fav["mappings"]!.AsArray();
+        Assert.Contains(reglas, r => r!["typeName"]!.GetValue<string>() == "Tabique 10" && r["favoriteName"]!.GetValue<string>() == "Tabique 10 cm");
+
+        var gdl = JsonNode.Parse(File.ReadAllText(Path.Combine(carpeta, Mapeos.ArchivoGdl)))!;
+        var mesa = gdl["mappings"]!.AsArray().Single(r => r!["familyName"]!.GetValue<string>() == "Mesa rectangular")!;
+        Assert.Equal("Mesa 140", mesa["libraryPartName"]!.GetValue<string>());
+        Assert.Equal("A", mesa["parameterMap"]!["Ancho"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void Exportar_e_importar_mapeos_entre_proyectos()
+    {
+        var origen = new AsistenteModelo(Datos());
+        origen.FilasFavoritos.Single(f => f.Tipo == "Tabique 10").Destino = "Tabique 10 cm";
+        var json = origen.GuardarFilasEnMapeos().Exportar();
+
+        var otro = Datos() with { Mapeos = Mapeos.Vacio() };
+        var destino = new AsistenteModelo(otro);
+        Assert.True(destino.FilasFavoritos.Single(f => f.Tipo == "Tabique 10").Falta);
+        Assert.True(destino.ImportarMapeos(json) >= 2);
+        Assert.Equal("Tabique 10 cm", destino.FilasFavoritos.Single(f => f.Tipo == "Tabique 10").Destino);
+        Assert.Throws<FormatException>(() => destino.ImportarMapeos("{\"otra\": 1}"));
+    }
+
+    [Fact]
+    public void Paso4_resume_avisa_y_controla_la_exportacion()
+    {
+        var a = new AsistenteModelo(Datos());
+        a.Siguiente(); a.Siguiente(); a.Siguiente();
+        Assert.True(a.EsUltimoPaso);
+        Assert.Contains(a.Resumen, l => l.Contains("12 muros"));
+        // Path.Combine usa «\\» en Windows y «/» en Linux.
+        Assert.Contains(a.Resumen, l => l.Contains(Path.Combine("/docs/BIM Bridge", "Caso Patron.bimbridge")));
+        Assert.Contains(a.AvisosRevision, l => l.Contains("muro cortina"));
+        Assert.Contains(a.AvisosRevision, l => l.Contains("sin mapeo"));
+
+        var eleccion = a.EmpezarExportacion(["Proyecto y niveles", "Escribir paquete"]);
+        Assert.False(a.PuedeAtras);
+        Assert.Contains("OST_Walls", eleccion.Categorias);
+        a.PedirCancelacion();
+        Assert.True(a.CancelacionPedida);
+        a.TerminarExportacion("Cancelado", ok: false);
+        Assert.True(a.PuedeAtras);
+    }
+
+    [Fact]
+    public void Sin_Archicad_no_hay_sugerencias_ni_apertura()
+    {
+        var a = new AsistenteModelo(Datos(conArchicad: false));
+        Assert.All(a.FilasFavoritos, f => Assert.Null(f.Sugerencia));
+        Assert.False(a.AbrirEnArchicad);
+        a.AbrirEnArchicad = true;
+        Assert.False(a.AbrirEnArchicad);
+        Assert.Contains("no disponible", a.TextoAbrirEnArchicad);
+    }
+
+    [Fact]
+    public void Las_preferencias_recuerdan_perfil_desmarcadas_y_origen()
+    {
+        var a = new AsistenteModelo(Datos());
+        a.Perfil = "Todo";
+        a.Filas.Single(f => f.Categoria.Clave == "OST_Schedules").Marcada = false;
+        a.Origen = OrigenCoordenadas.SurveyPoint;
+        var ruta = Path.Combine(Directory.CreateTempSubdirectory().FullName, "p.json");
+        a.PreferenciasActuales().Guardar(ruta);
+
+        var (prefs, problema) = Preferencias.Cargar(ruta);
+        Assert.Null(problema);
+        var b = new AsistenteModelo(Datos(prefs));
+        Assert.Equal("Todo", b.Perfil);
+        Assert.Contains("OST_Sheets", b.Marcadas);
+        Assert.DoesNotContain("OST_Schedules", b.Marcadas);
+        Assert.Equal(OrigenCoordenadas.SurveyPoint, b.Origen);
+
+        File.WriteAllText(ruta, "{ roto");
+        Assert.NotNull(Preferencias.Cargar(ruta).Problema);
+    }
+
+    [Theory]
+    [InlineData("Tabique 10", "Tabique 10 cm")]
+    [InlineData("Hormigón 30", "Muro hormigon 30")]
+    public void Sugerencias_ignoran_acentos_y_mayusculas(string nombre, string esperado) =>
+        Assert.Equal(esperado, Sugerencias.MasParecido(nombre, ["Tabique 10 cm", "Muro hormigon 30", "Losa 20"]));
+
+    [Fact]
+    public void Sin_parecido_no_se_sugiere_nada() =>
+        Assert.Null(Sugerencias.MasParecido("Escalera caracol", ["Losa 20", "Tabique 10 cm"]));
+
+    [Theory]
+    [InlineData("Jardinera", "Bañera")]
+    [InlineData("Silla - Madera (1)", "Sill")]
+    public void Parecidos_falsos_no_se_sugieren(string nombre, string candidato) =>
+        Assert.Null(Sugerencias.MasParecido(nombre, [candidato]));
+
+    [Theory]
+    [InlineData("Mesa - Rectangular", "Mesa")]
+    [InlineData("Sofá", "Sofá")]
+    public void Parecidos_buenos_si(string nombre, string candidato) =>
+        Assert.Equal(candidato, Sugerencias.MasParecido(nombre, [candidato]));
+}

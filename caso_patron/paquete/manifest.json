@@ -1,0 +1,78 @@
+{
+ "schemaVersion": "4.0.0",
+ "producer": {
+  "name": "BimBridge.Revit",
+  "version": "0.1.0"
+ },
+ "revit": {
+  "versionNumber": "2026",
+  "versionBuild": "26.0.4.409",
+  "language": "ESP"
+ },
+ "source": {
+  "fileName": "Caso Patron.rvt",
+  "title": "Caso Patron",
+  "documentUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f",
+  "isWorkshared": false
+ },
+ "exportedAt": "2026-10-15T12:00:00+00:00",
+ "exportedBy": "Escrito a mano para la Fase 1",
+ "coordinateOrigin": "projectBasePoint",
+ "units": {
+  "length": "m",
+  "angle": "rad"
+ },
+ "profile": "Todo",
+ "contents": [
+  {
+   "path": "model.json",
+   "kind": "model",
+   "sha256": "96aa621201daa2ba759bd0462e60fbaa8a05cf4382afd388221601adca1ddfd0"
+  },
+  {
+   "path": "views.json",
+   "kind": "views",
+   "sha256": "73fdedfb85822b6e65fea3c6111a6cde5ecfbad91fdb8e001af0003f761cf66c"
+  },
+  {
+   "path": "sheets.json",
+   "kind": "sheets",
+   "sha256": "d9e036de6ed0f530171bb5509d24b4416a70bfd4ec534a8c8656300b00461444"
+  },
+  {
+   "path": "schedules/Tabla de puertas.json",
+   "kind": "schedule",
+   "sha256": "e73066940d625ff90b54b47788acb9235263c6ea32b249ba1f3380a8f748fabd"
+  },
+  {
+   "path": "schedules/Tabla de muros.json",
+   "kind": "schedule",
+   "sha256": "1b102ea43e0a5929e71ada942ec83a190cc700e03c66117831aeb731e111709b"
+  },
+  {
+   "path": "schedules/Tabla de habitaciones.json",
+   "kind": "schedule",
+   "sha256": "2e8a6a199ea8109ed38187dfbbd55aff1eab3398fd61ef55298ed655ce7e3cca"
+  }
+ ],
+ "counts": {
+  "walls": 13,
+  "doors": 4,
+  "windows": 3,
+  "openings": 2,
+  "floors": 2,
+  "ceilings": 1,
+  "roofs": 3,
+  "columns": 3,
+  "beams": 3,
+  "foundations": 2,
+  "stairs": 2,
+  "railings": 1,
+  "rooms": 6,
+  "topography": 1,
+  "familyInstances": 5,
+  "genericForms": 1,
+  "mep": 5,
+  "skipped": 1
+ }
+}

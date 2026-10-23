@@ -1,0 +1,251 @@
+# Estado por fase
+
+## Fase 0 · Fundaciones, entorno y pruebas de viabilidad · terminada (16-oct-2026)
+
+| Tarea | Estado |
+|---|---|
+| Decidir C# o pyRevit | ✓ C# .NET 8 ([ADR 0001](adr/0001-lenguaje-revit-csharp.md)) |
+| Estructura del repositorio y agentes del plan | ✓ 15 agentes adaptados en `agentes/`; falta copiarlos a `.claude/agents/` (ver `agentes/README.md`) |
+| Add-in base de Revit (cinta *BIM Bridge*, *Exportar* y *Probar conexión*) | ✓ Instalado en tu Revit 2026; *Probar conexión* respondió Archicad 29 build 3000 y Tapir 1.7.1 (16-oct-2026) |
+| "Hola" con `ShowAlert` + `alertType: information` | ✓ Funcionó en tu equipo el 16-oct-2026 (Archicad 29, Python 3.11.9) |
+| Guiones de P1, P2, P4, P5 y P6, y procedimiento de P3 | ✓ Las 6 superadas el 16-oct-2026 ([resumen](spikes/README.md)) |
+| Instalar Tapir ≥ 1.7 y confirmar con `GetAddOnVersion` | ✓ `hola.py` lo comprobó antes de mostrar el aviso |
+| Confirmar los nombres de API del plan | ✓ Los 26 compilan contra RevitAPI 2026 ([lista](revitlookup.md)); RevitLookup queda para mirar valores en cada fase |
+| Construir el Caso Patrón en Revit | ✓ `Caso Patron.rvt`: el botón hizo 17/17 pasos y lo demás se completó a mano el 16-oct-2026 ([especificación](../caso_patron/especificacion.md), [a mano](../caso_patron/a_mano.md)). Límites conocidos: V3 usa ventana normal, pilar Ø40 rectangular, barandilla "Panel de vidrio" |
+| `git init`, pre-commit y guardarraíles de git | Pendiente: tu carpeta no permite ejecutar git desde aquí |
+
+**Criterios de aceptación:** las 6 pruebas documentadas en `docs/spikes/`, el Caso Patrón
+abre en Revit 2026 y el "hola" funciona. ✓ Los tres cumplidos.
+
+## Fase 1 · Contrato de datos, glosario y validación · terminada
+
+| Criterio | Resultado |
+|---|---|
+| El `model.json` del Caso Patrón (escrito a mano) valida | ✓ `py archicad\validar_paquete.py caso_patron\caso_patron.bimbridge` |
+| `referenceLine: "OutsideFace"` se rechaza antes de Archicad | ✓ `test_rechaza_referenceLine_OutsideFace` (y también `referenceLineLocation: "OutsideFace"`) |
+| Zona sin `geometry` se rechaza | ✓ `test_rechaza_zona_sin_geometry` (y el `polygonCoordinates` suelto de la v3) |
+
+Entregado: glosario, esquemas v4 de los 7 tipos de archivo + 5 de `config/`, validador de
+paquete con integridad de referencias, generador de validadores de Tapir (268 comandos),
+cliente que no envía nada inválido, informe JSON + HTML, `mapping_state.json` con huella
+de contenido, y `config/` de ejemplo que el código lee. 97 pruebas Python y 8 de C#.
+
+## Fase 2 · Proyecto, pisos, coordenadas y unidades · terminada (16-oct-2026)
+
+| Tarea | Estado |
+|---|---|
+| Unidades con `UnitUtils.ConvertFromInternalUnits(…, UnitTypeId.Meters)` | ✓ `Exportacion/Unidades.cs` |
+| Origen elegible (punto base de proyecto, reconocimiento, interno) | ✓ Diálogo al pulsar *Exportar*; marco en `Core/Coordenadas.cs` |
+| Latitud, longitud, elevación y norte real → `SetGeoLocation` | ✓ Revit: `ExportadorProyecto`; Archicad: `bimbridge_ac/ubicacion.py`. Confirmado: el Caso Patrón exporta -12° y Archicad queda en 78°, igual que la vista Norte real de Revit |
+| Solo niveles con `LEVEL_IS_BUILDING_STORY` pasan a pisos | ✓ Los demás salen en el resumen y en el informe como omitidos |
+| Pisos sin destruir (`GetStories` → plan → confirmación → `SetStories`) | ✓ `bimbridge_ac/pisos.py`: empareja por nombre y cota, conserva los que no están en Revit, avisa si un piso existente cambiaría de posición |
+| Información del proyecto → campos de Archicad | ✓ `bimbridge_ac/info_proyecto.py` con los identificadores reales de Archicad 29. Límite: con Tapir 1.7.1 el campo propio "Fecha de emisión" se crea la primera vez, pero Archicad no lo devuelve al leer, así que el informe avisa de que no puede comprobarlo; los campos *FULLNAME* los calcula Archicad y no se escriben |
+| Aviso a más de 10 km | ✓ En el resumen de exportación |
+| Prueba con el Caso Patrón en tu equipo | ✓ 16-oct-2026: 4 pisos exactos (-3,00 / 0,00 / 3,20 / 6,40), Ref. alero fuera, Lima, norte bien; un piso "Cubierta" creado a mano en Archicad se conservó al reimportar |
+
+**Criterios de aceptación:** ✓ los cuatro cumplidos.
+
+Pruebas: 121 Python y 29 C#. Uso: *Exportar* en Revit escribe
+`Documentos\BIM Bridge\<modelo>.bimbridge`; en Archicad, `py -3.11 archicad\importar_proyecto.py <paquete> [--ver]`.
+
+## Fase 3 · Atributos: capas, materiales, compuestos y perfiles · terminada (16-oct-2026)
+
+| Tarea | Estado |
+|---|---|
+| Capas según `config/layers.json`, creadas si faltan | ✓ `bimbridge_ac/atributos.py`; salen de los elementos, los tipos y el conteo por categoría del manifiesto |
+| Materiales de Revit → superficies y materiales de construcción | ✓ Con regla de `config/materials.json` se usa el material indicado; sin regla se crea `RVT - <nombre>` con el color de Revit |
+| Rellenos | Se buscan por nombre. Si el patrón de Revit no existe en Archicad, se avisa y el material queda con el relleno por defecto (crear rellenos vectoriales necesita su geometría) |
+| Compuestos de muros, losas y cubiertas | ✓ Capas, espesores, núcleo y material real de Archicad; un compuesto del usuario con el mismo nombre y otras capas no se toca (se crea `RVT - <nombre>`) |
+| Categorías de zona | ✓ Una por departamento de habitación |
+| Idempotente | ✓ La segunda importación no crea nada |
+| Perfiles | Pasa a la fase de columnas y vigas: salen de sus secciones `profile` |
+| Combinaciones de capas | Pasa a la fase de vistas: salen de las plantillas de vista |
+| Prueba con el Caso Patrón en tu equipo | ✓ 17 capas, 6 compuestos; Ladrillo 25 en AC29 = Yeso 0,02 · Ladrillo 0,15 · Lana mineral 0,07 · Yeso 0,02 (mismo orden que Revit); segunda ejecución sin cambios |
+| Pendiente menor | RVT - Yeso y RVT - Lana mineral quedan sin trama de corte; OST_RoofSoffit y OST_StackedWalls sin regla en `config/layers.json` |
+
+Uso: *Exportar* en Revit (ahora incluye materiales y tipos con capas) y en Archicad
+`py -3.11 archicad\importar_atributos.py <paquete> [--ver]`.
+
+## Fase 4 · Interfaz base · terminada (16-oct-2026)
+
+| Tarea | Estado |
+|---|---|
+| Revit: ventana «Exportar a Archicad», 4 pasos con «Paso X de 4» | ✓ `Interfaz/AsistenteExportar.xaml`; la lógica está en `BimBridge.Core/Interfaz/AsistenteModelo.cs` y se prueba sin Revit |
+| Paso 1 · Qué exportar | ✓ Casillas por categoría en Modelo / Vistas y planos / Tablas / Datos, con conteo; perfiles «Solo modelo», «Modelo + planos», «Todo» |
+| Paso 2 · Mapeos | ✓ Tipo → favorito y familia → objeto GDL; ámbar si falta; sugerencia del favorito u objeto más parecido de tu Archicad abierto; importar y exportar JSON. Se guardan en `config/` |
+| Paso 3 · Opciones | ✓ Origen, carpeta de salida y «abrir la importación en Archicad al terminar» (P6 superada) |
+| Paso 4 · Revisión y exportar | ✓ Resumen, avisos, progreso por etapa y Cancelar. El paquete se escribe aparte y solo sustituye al anterior al final |
+| Archicad: paleta «Importar desde Revit» (`ShowScriptUI`) | ✓ `archicad/importar_desde_revit.py`: elegir paquete → vista previa → importar con progreso y Cancelar → informe con pestañas Hecho / Omitido / Errores y botón «Mostrar» |
+| Lo destructivo pide confirmación | ✓ Renombrar o mover pisos existentes exige marcar «Entiendo y quiero aplicarlo» |
+| Cancelar deja Archicad consistente | ✓ Se para entre etapas; lo hecho queda en «Creado» y lo no hecho en «Omitido» |
+| Teclado y contraste ≥ 4,5:1 | ✓ Colores del sistema de diseño; el ámbar va de fondo con texto #92400E. La revisión con teclado en tu equipo queda para la Fase 19 (interfaz completa) |
+| Prueba en tu equipo (exportar e importar el Caso Patrón sin ayuda) | ✓ 16-oct-2026: exportó, la paleta se abrió sola e importó sin errores. Corregido: la paleta se cerraba si Revit quedaba delante; el texto de ejemplo de Revit («Nombre de proyecto») vaciaba el nombre en Archicad (ahora un valor vacío nunca borra) |
+
+Hoy las casillas de elementos (puertas, ventanas…) se cuentan pero sus elementos llegan en sus fases.
+Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`.
+
+## Fase 5 · Muros · terminada (17-oct-2026)
+
+| Tarea | Estado |
+|---|---|
+| Línea de ubicación → cara exterior | ✓ `archicad/bimbridge_ac/muros.py`: se dibuja siempre con `Outside` y desfase 0 (P4); la cara exterior sale de la línea de Revit, el ancho, las capas y `Wall.Orientation` (las 6 líneas) |
+| Estructura | ✓ Favorito mapeado si existe en Archicad; si no, el compuesto de la etapa de atributos; si no, básico del ancho de Revit |
+| Altura real | ✓ Restricción superior → enlazado al piso de Archicad (`relativeTopStory`); unido a cubierta o losa → altura fija hasta la Z más alta, con aviso |
+| Curvos | ✓ `arcAngle` con signo; la normal exterior se toma en el punto medio del arco. Archicad 29 no guarda arcos horarios (los da la vuelta sin voltear el muro): esos se dibujan desde la otra cara con el compuesto «X (invertido)» |
+| Apilados | ✓ Un muro por miembro, con su tipo, base y altura |
+| Cortina | ✓ Forma con el cuerpo de paneles y montantes (malla en coordenadas del modelo). La opción IFC queda para la vía híbrida (Fase 17) |
+| Piso y capa | ✓ Piso por nombre del nivel (o el de debajo si el nivel no es planta); capa por `config/layers.json` |
+| `mapping_state.json` | ✓ En `Documentos\BIM Bridge\estado\`: repetir no duplica; lo cambiado en Revit se modifica; lo borrado a mano en Archicad se vuelve a crear; lo borrado en Revit no se borra en Archicad (se avisa) |
+| Comprobación tras crear | ✓ Línea ±1 mm, piso, base, altura, espesor, lado exterior (por la planta del muro) y orden de capas; longitud y área de una cara al 0,5 % |
+| Revit | ✓ `Exportacion/ExportadorMuros.cs`; la lógica sin Revit en `BimBridge.Core/Muros.cs` |
+| Prueba en tu equipo con el Caso Patrón | ✓ 17-oct-2026: 18 muros + muro cortina sin errores; las 6 líneas de ubicación, los 2 volteados y los 2 curvos pasan la comprobación ±1 mm, lado exterior y longitud 0,5 %. Planta baja y Planta 1 revisadas a ojo. Corregido en la prueba: tipo de muro apilado (OST_StackedWalls) fuera del paquete; relectura con `fields`; nombres de cantidades del informe; arcos horarios. Pendiente opcional: superponer el DWG de Revit |
+
+## Fase 6 · Puertas, ventanas y huecos · probada en tu equipo (17-oct-2026)
+
+| Tarea | Estado |
+|---|---|
+| P7 · cómo coloca Archicad 29 una puerta | ✓ `centerOffset` desde el inicio del muro sobre su cara exterior (arco en curvos); `oSide` falso abre a la derecha de inicio→fin; bisagra en el fin si `oSide` ≠ `reflected`; sin `sillHeight` queda en 0,10 (`docs/spikes/resultados/P7.json`) |
+| Revit | ✓ `Exportacion/ExportadorAberturas.cs`: anfitrión, centro, distancia sobre el muro, ancho y alto (ejemplar → tipo → geometría, con su fuente), alféizar, volteos y los vectores `FacingOrientation` / `HandOrientation`. Huecos en muro con su contorno en el alzado del muro; patinillos y huecos de suelo con su contorno en planta |
+| Archicad | ✓ `archicad/bimbridge_ac/aberturas.py`, nueva etapa «Puertas, ventanas y huecos» tras los muros: proyecta el centro de Revit sobre el muro tal como quedó en Archicad, elige lado y bisagra por los vectores, alféizar desde la base del muro, favorito mapeado → «Puerta/Ventana genérica» → herramienta por defecto, capa por `config/layers.json` |
+| Huecos en muro | ✓ `CreateOpenings` en el centro del hueco, en el eje del muro, a la cota de su borde inferior. Patinillos y huecos de suelo se omiten con motivo: llegan con las losas |
+| Comprobación tras crear | ✓ Posición, ancho, alto, alféizar, lado de apertura y bisagra ±1 mm |
+| `mapping_state.json` | ✓ Repetir no duplica; si cambia la puerta o su muro, se borra y se vuelve a crear |
+| Prueba en tu equipo con el Caso Patrón | ✓ 17-oct-2026: 4 puertas, 3 ventanas y el hueco en muro sin errores; las 4 puertas abren hacia el mismo lado y con la bisagra en el mismo lado que en Revit; ventanas y hueco en su sitio. Corregido: Archicad no deja cambiar la capa de un hueco (se queda en la de la herramienta Hueco). Tu Revit tiene el hueco en muro y el patinillo repetidos (ID 168507/168788 y 168514/168795) |
+
+## Fase 7 · Losas, cielos rasos y cubiertas · probada en tu equipo (17-oct-2026)
+
+- Revit: `ExportadorLosas.cs` (suelos, cielos rasos y cubiertas con contorno, huecos, área de Revit y caja 3D);
+  Archicad: `bimbridge_ac/losas.py`, etapa «Losas, cielos rasos y cubiertas» de la paleta.
+- Prueba P8 (`spikes/p8_losas_cubiertas.py`): `level` de CreateSlabs/CreateRoofs es cota absoluta; Archicad corta
+  los aleros perpendiculares al faldón (Revit a plomo): la comprobación de la caja lo descuenta.
+- Suelo y cielo raso planos → losa nativa (referencia arriba / abajo). Con pendiente o puntos editados → Forma.
+- Cubierta con todos los bordes a la misma pendiente → multiplano; con un solo borde con pendiente → de un agua;
+  el resto (extrusión, pendientes distintas) → Forma. El boceto de Revit es la línea del alero: alero 0.
+- Los patinillos que atraviesan una losa la agujerean; un hueco repetido (misma caja ±1 mm) no se duplica.
+- Resultado en tu equipo: 6 creados, 0 errores, áreas iguales a las de Revit (±0,5 %), cajas de las cubiertas
+  dentro de 1 cm.
+- Corregido tras la prueba: el tipo del cielo raso no viajaba en el paquete (`ExportadorAtributos` toma ahora la
+  categoría del ejemplar). Compilado y probado el 20-oct-2026: el compuesto «Yeso 1,5» llega con el cielo raso.
+- Los patinillos no agujerean cubiertas (solo losas y cielos rasos).
+
+## Fase 8 · Pilares, vigas y cimentaciones · probada en tu equipo (20-oct-2026)
+
+- Revit: `ExportadorEstructura.cs` (pilares arquitectónicos y estructurales, vigas, zapatas aisladas y corridas,
+  losas de cimentación; sección de la geometría original; armaduras solo se cuentan y avisan).
+  Archicad: `bimbridge_ac/estructura.py`, etapa «Columnas, vigas y cimentaciones».
+- Pruebas P9, P9b y P9c (`spikes/p9_*.py`, `spikes/p9c_seccion_inclinada.py`): `coordinates.z` de CreateColumns
+  y `zCoordinate` de CreateBeams son cotas absolutas; `slantDirectionAngle` es absoluto (0 → cabeza hacia +y);
+  en un pilar inclinado la sección gira en planta `axisRotationAngle + slantDirectionAngle` (P9c, sección
+  0,3 × 0,6, seis casos que cuadran al milímetro). Archicad corta los pilares inclinados en horizontal; Revit, en
+  perpendicular al eje: se avisa y la caja se compara con la que debe tener en Archicad.
+- Zapata aislada → pilar corto; zapata corrida y losa de cimentación → losa con la cara superior a su cota.
+- Justificación Y «Origen» de las vigas rectangulares = centro (sin aviso). Z «Origen» → «Superior» con aviso.
+- Resultado en tu equipo: 3 pilares (uno girado 30°, uno inclinado) y 3 vigas, 0 errores; cotas ±1 mm y cajas
+  ±1 cm contra Revit. Su Caso Patrón no tiene cimentaciones (probadas solo con el paquete sintético).
+
+## Fase 9 · Escaleras y barandillas · probada en tu equipo (22-oct-2026)
+
+- Revit: `ExportadorEscaleras.cs` (tramos rectos con su eje sacado de la huella en planta, contrahuellas y cotas
+  absolutas; descansos con contorno, cota de la cara superior y espesor; cuerpo de respaldo en `geometryKey`;
+  barandillas siempre con su cuerpo, pasamanos incluidos). Archicad: `bimbridge_ac/escaleras.py`, etapa
+  «Escaleras y barandillas».
+- Prueba P10 (`spikes/p10_escaleras.py`): la línea base de CreateStairs es el borde IZQUIERDO al subir; una
+  polilínea en U reparte los peldaños a su manera, así que cada tramo recto es una escalera recta y cada descanso
+  una losa. Las medidas se releen con propiedades (texto con coma decimal); GetDetailsOfElements no lee escaleras.
+- Prueba P10b (`spikes/p10b_huella.py`): CreateStairs ignora `treadDepth`; Archicad calcula la huella con sus reglas
+  a partir de la contrahuella (con «huella fija» en los valores por defecto aún es peor). Si la línea de paso
+  releída no cuadra con Revit, los tramos y descansos de esa escalera se borran y va como Forma con su cuerpo
+  exacto, con aviso; la siguiente importación va directa a Forma.
+- Tramos curvos o compensados → Forma. Barandillas → Forma (Tapir no crea barandillas).
+- Resultado en tu equipo: recta Sótano → Planta baja nativa (16 contrahuellas, huella 30 cm, como en Revit);
+  la U (contrahuella 16,8 cm, huella 28 cm; Archicad la daba de 29,6 cm) como Forma; 4 barandillas como Forma;
+  0 errores. Ojo: en su Revit la escalera recta arranca a −0,17 y llega a +2,50 (no de −3,00 a 0,00) y tiene 16
+  contrahuellas en vez de 17: es así en el modelo de Revit y se traslada tal cual.
+
+## Fase 10 · Habitaciones → zonas · probada en tu equipo (22-oct-2026)
+
+- Revit: `ExportadorHabitaciones.cs` (contorno por la cara de acabado con sus huecos, nombre, número, departamento,
+  ocupación, área, límite superior y desfase, punto de etiqueta). Archicad: `bimbridge_ac/zonas.py`, etapa
+  «Habitaciones → zonas».
+- Prueba P11 (`spikes/p11_zonas.py`): una zona manual mide exactamente su polígono («Área Medida»). Tapir no deja
+  fijar altura ni cota: salen del favorito («Zona Genérica»: cota del piso, 3,00 m). Por eso la altura distinta de
+  Revit es aviso, no error. La categoría de zona sale del departamento (o de la ocupación) y la crea la etapa
+  Atributos. Si cambia el nombre o el contorno, la zona se borra y se crea de nuevo.
+- Comprobación: nombre, número y área medida dentro del 0,5 % contra el área de Revit.
+- Resultado en tu equipo: 6 zonas en Planta baja, 0 errores, áreas iguales a Revit (22,21 · 22,15 · 22,57 · 7,56 ·
+  14,88 · 30,80 m²). Tres habitaciones llevan un hueco pequeño (un pilar dentro); Archicad calcula 22,10 m² en
+  Estar al descontar con su regla, se avisa. Altura 3,00 m (favorito) frente a 3,20 m en Revit, avisado.
+
+## Fase 11 · Mobiliario y familias · probada en tu equipo (22-oct-2026)
+
+- Revit: `ExportadorMobiliario.cs` (mobiliario, aparatos sanitarios y modelos genéricos). Cada ejemplar viaja con
+  punto de inserción, giro, simetría, la caja de la familia y SIEMPRE su cuerpo exacto (`familia-<UniqueId>`); las
+  familias in situ van a `genericForms` solo con su cuerpo; las anidadas, dentro de la que las contiene; los tipos se
+  añaden al paquete. Grupos y opciones de diseño todavía no viajan. Archicad: `bimbridge_ac/mobiliario.py`, etapa
+  «Mobiliario y familias».
+- Prueba P12 (`spikes/p12_objetos.py`): la biblioteca de AC29 en español tiene 3504 objetos; los primeros que salen al
+  buscar «mesa», «sofá», «cama» o «inodoro» son macros que no se pueden colocar. CreateObjects no aplica `dimensions`;
+  A, B y ZZYZX se cambian con SetGDLParametersOfElements y no todos los objetos los respetan (la mesa de comedor fija
+  fondo y alto, el sofá fija el alto, la silla ata A con B). El origen de cada objeto está en un sitio distinto
+  (centro, esquina, centro de un lado).
+- Regla: objeto GDL solo si hay mapeo y el nombre existe en GetAvailableLibraryParts (si no, aviso y Forma). Tras
+  crearlo se mide su caja y se mueve (MoveElements) hasta que su centro y su base coinciden con el cuerpo de Revit;
+  si el tamaño no cuadra, aviso. P12b (`spikes/p12b_colocar.py`) lo confirma en Archicad: centro y base al milímetro.
+- Sin mapeo: Forma con el cuerpo exacto (nunca una caja). El piso de Archicad sale de la altura media del cuerpo, no
+  del nivel de Revit (en su Revit la mesa, la silla y el sofá cuelgan del Sótano y están en Planta baja), con aviso.
+- Resultado en tu equipo: 5 muebles y sanitarios + la jardinera in situ, los 6 como Forma exacta en Planta baja, 0
+  errores, cajas iguales a las de Revit.
+
+## Fase 11 · Tuberías y conductos (MEP) · probada en tu equipo (22-oct-2026)
+
+- Prueba P13 (`spikes/p13_mep.py`): en tu Archicad 29, CreateMEPRoutingElements y CreateMEPElements responden
+  «Failed to place» con cualquier dato (con y sin sección, tabla de preferencias o sistema), y dibujar a mano con
+  Diseño → Herramientas de Ingeniería MEP → Tuberías → Recorrido de Tuberías da «Algunos tipos de elementos no se
+  pueden crear en Archicad»: la licencia no incluye MEP. La biblioteca MEP y los 12 sistemas MEP sí están cargados.
+- Por eso todo va como Forma con el cuerpo exacto de Revit, en «MEP - Fontanería» (tuberías, uniones, accesorios),
+  «MEP - HVAC» (conductos, rejillas, equipos) o «MEP - Electricidad» (bandejas, tubos), según `config/layers.json`.
+  La sección, el largo y el sistema de Revit quedan en el informe. Si algún día la licencia incluye MEP, el contrato
+  ya trae eje, sección y sistema para crear tuberías nativas.
+- Revit: `ExportadorInstalaciones.cs` (tuberías, conductos, flexibles, uniones, accesorios, rejillas, equipos
+  mecánicos, bandejas y tubos eléctricos) → `elements.mep` con cuerpo (`mep-<UniqueId>`), eje, sección y sistema.
+  Botón nuevo BIM Bridge → Pruebas → «Añadir tuberías»: añade al Caso Patrón ya construido 3 tuberías (agua fría
+  horizontal y montante, desagüe Ø110) y 2 conductos (400 × 300 y Ø250) en Planta baja sin tocar lo demás.
+- Archicad: `bimbridge_ac/instalaciones.py`, etapa «Tuberías y conductos». El piso sale de la altura media del cuerpo.
+- Resultado en tu equipo: 5 de 5 como Forma exacta (cajas iguales a Revit al milímetro), 0 errores, guardado
+  16:39. Siguiente del plan: topografía.
+
+## Fase 12 · Terreno (topografía) · probada en tu equipo (22-oct-2026)
+- Prueba P14 (`spikes/p14_mallas.py`): en una malla de Archicad las z de `polygonCoordinates` y `sublines` son
+  relativas al piso y a `level`; un punto de cota suelto se manda como línea de nivel de un solo punto; el fondo con
+  faldón queda a cota del piso + level − skirtLevel.
+- Revit: `ExportadorTopografia.cs` → `elements.topography`. Del sólido topográfico se toma la cara superior: el
+  contorno son sus aristas exteriores y los puntos de cota los demás vértices. Los recortes que hacen otros elementos
+  en el terreno (huecos, rebajes) no se pasan. Espesor del tipo; subdivisiones como malla propia. La superficie
+  topográfica antigua usa sus puntos de borde y sus puntos (1,00 m de espesor, con aviso).
+- Archicad: `bimbridge_ac/terreno.py`, etapa «Terreno», capa «Terreno». El piso sale de la altura media de la
+  superficie (el del Caso Patrón cuelga del Sótano en Revit y va a Planta baja, con aviso). Comprobación: cada punto
+  de Revit se relee de Archicad y tiene que estar a ±5 mm.
+- Resultado en tu equipo: 1 malla con 4 puntos de contorno y 5 de cota (−0,50 a 0,80 m), fondo a −1,50, 0 errores,
+  todos los puntos dentro de ±5 mm. Guardado 18:54.
+
+## Fase 13 · Propiedades, clasificaciones y datos BIM · probada en tu equipo (23-oct-2026)
+- Pruebas P15 y P15b (`spikes/p15_propiedades.py`, `spikes/p15b_definiciones.py`): CreatePropertyDefinitions falla
+  («failed to create the property») si no lleva valor por defecto. Una propiedad propia solo admite valor en los
+  elementos cuya clasificación está en su disponibilidad. SetPropertyValuesOfElements recibe texto: los números con
+  punto («12,5» se queda en 12). Al releer, números con punto («12.500») y longitudes, áreas y volúmenes con coma
+  («2,75»). Las propiedades Sí/No no aceptan «true» ni «Sí». Sistemas de clasificación y clasificar: funcionan.
+- Revit: `ExportadorParametros.cs` lee los parámetros de `config/parameters_whitelist.json` (comunes + por categoría;
+  en el ejemplar y, si no está, en el tipo) de cada elemento del paquete → `parameters` en cada elemento y
+  `parameterDefinitions` en el modelo. Longitud, área y volumen en m, m², m³; las listas (Función) y las referencias
+  (Fase de creación) como el texto de Revit.
+- Archicad: `bimbridge_ac/propiedades.py`, etapa «Propiedades y clasificaciones», la última. Grupo de propiedades
+  «Revit»; cada parámetro es una propiedad de su tipo (texto, entero, número, longitud, área, volumen; los Sí/No como
+  texto «Sí»/«No»), disponible para todas las clasificaciones. El «Código de montaje» clasifica el elemento en el
+  sistema «Revit - Código de montaje». Valores en lotes de 500; después se releen y se comparan con Revit.
+- Cambiar un parámetro en Revit ya no rehace el elemento en Archicad: solo se reescribe su propiedad.
+- Resultado en tu equipo: 15 parámetros en 69 elementos; 62 escritos y comprobados, 0 errores, ningún elemento
+  rehecho. 7 sin escribir porque no son un elemento propio en Archicad (los 4 muros apilados se reparten en sus
+  miembros, los 2 patinillos van dentro de las losas y la escalera en U). Tu modelo no tiene códigos de montaje: la
+  clasificación está probada solo con el paquete de pruebas. Guardado 20:36.
+- Pendiente: elegir los parámetros desde la ventana de Revit (hoy se editan en `config/parameters_whitelist.json`),
+  opciones de diseño, propiedades IFC y campos calculados como expresiones.

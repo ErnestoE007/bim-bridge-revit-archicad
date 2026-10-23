@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bimbridge.local/schema/v4/config/parameters_whitelist.schema.json",
+  "title": "config/parameters_whitelist.json · parámetros que se exportan",
+  "description": "Solo estos parámetros viajan como Propiedades de Archicad. 'common' vale para todas las categorías.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": "4.0.0" },
+    "propertyGroup": { "description": "Grupo de propiedades de Archicad donde se crean.", "type": "string", "minLength": 1 },
+    "common": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "byCategory": {
+      "type": "object",
+      "propertyNames": { "pattern": "^OST_[A-Za-z0-9_]+$" },
+      "additionalProperties": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+    },
+    "includeTypeParameters": { "type": "boolean" }
+  },
+  "required": ["schemaVersion", "propertyGroup", "common", "byCategory"],
+  "additionalProperties": false
+}

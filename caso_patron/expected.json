@@ -1,0 +1,195 @@
+{
+ "description": "Cantidades conocidas del Caso Patrón. Metros, m², m³. Tolerancias del plan: posición ±1 mm, cantidades ±0,5 %.",
+ "tolerances": {
+  "position": 0.001,
+  "quantityPercent": 0.5,
+  "sheetPosition": 0.002,
+  "topographyPoint": 0.005
+ },
+ "stories": [
+  {
+   "name": "Sótano",
+   "elevation": -3.0
+  },
+  {
+   "name": "Planta baja",
+   "elevation": 0.0
+  },
+  {
+   "name": "Planta 1",
+   "elevation": 3.2
+  },
+  {
+   "name": "Planta 2",
+   "elevation": 6.4
+  }
+ ],
+ "ignoredLevels": [
+  "Ref. alero"
+ ],
+ "counts": {
+  "walls": 13,
+  "doors": 4,
+  "windows": 3,
+  "openings": 2,
+  "floors": 2,
+  "ceilings": 1,
+  "roofs": 3,
+  "columns": 3,
+  "beams": 3,
+  "foundations": 2,
+  "stairs": 2,
+  "railings": 1,
+  "rooms": 6,
+  "topography": 1,
+  "familyInstances": 5,
+  "genericForms": 1,
+  "mep": 5,
+  "skipped": 1
+ },
+ "walls": {
+  "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001024": {
+   "length": 12.0,
+   "height": 3.2
+  },
+  "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001025": {
+   "length": 8.0,
+   "height": 3.2
+  },
+  "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001026": {
+   "length": 12.0,
+   "height": 3.2
+  },
+  "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001027": {
+   "length": 8.0,
+   "height": 3.2
+  },
+  "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001028": {
+   "length": 8.0,
+   "height": 3.2
+  },
+  "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001029": {
+   "length": 6.0,
+   "height": 3.2
+  },
+  "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000102a": {
+   "length": 4.7124,
+   "height": 3.2
+  },
+  "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000102b": {
+   "length": 4.7124,
+   "height": 3.2
+  },
+  "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000102c": {
+   "length": 4.0,
+   "height": 2.85
+  },
+  "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000102d": {
+   "length": 8.0,
+   "height": 3.2
+  },
+  "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000102e": {
+   "length": 8.0,
+   "height": 1.0
+  },
+  "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000102f": {
+   "length": 8.0,
+   "height": 2.2
+  }
+ },
+ "rooms": {
+  "1": {
+   "name": "Estar",
+   "area": 22.2806
+  },
+  "2": {
+   "name": "Cocina",
+   "area": 22.2806
+  },
+  "3": {
+   "name": "Dormitorio",
+   "area": 22.5719
+  },
+  "4": {
+   "name": "Baño",
+   "area": 7.4588
+  },
+  "5": {
+   "name": "Estudio",
+   "area": 14.8219
+  },
+  "6": {
+   "name": "Garaje",
+   "area": 30.8
+  }
+ },
+ "roomsTotalArea": 120.2138,
+ "stairs": [
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001046",
+   "runs": 1,
+   "risers": 17,
+   "riserHeight": 0.1765,
+   "treadDepth": 0.28
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001048",
+   "runs": 2,
+   "risers": 18,
+   "riserHeight": 0.1778,
+   "treadDepth": 0.28
+  }
+ ],
+ "doors": {
+  "P1": {
+   "facingFlipped": false,
+   "handFlipped": false,
+   "width": 0.9
+  },
+  "P2": {
+   "facingFlipped": true,
+   "handFlipped": false,
+   "width": 0.9
+  },
+  "P3": {
+   "facingFlipped": false,
+   "handFlipped": true,
+   "width": 0.9
+  },
+  "P4": {
+   "facingFlipped": true,
+   "handFlipped": true,
+   "width": 0.9
+  }
+ },
+ "sheets": [
+  {
+   "number": "A-101",
+   "name": "Plantas",
+   "width": 0.841,
+   "height": 0.594,
+   "viewports": 2
+  },
+  {
+   "number": "A-201",
+   "name": "Secciones y alzados",
+   "width": 0.841,
+   "height": 0.594,
+   "viewports": 3
+  },
+  {
+   "number": "A-501",
+   "name": "Detalles",
+   "width": 0.42,
+   "height": 0.297,
+   "viewports": 2
+  },
+  {
+   "number": "A-601",
+   "name": "Tablas y leyendas",
+   "width": 0.42,
+   "height": 0.297,
+   "viewports": 1
+  }
+ ]
+}

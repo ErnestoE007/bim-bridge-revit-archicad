@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bimbridge.local/schema/v4/report.schema.json",
+  "title": "report.json · informe de importación",
+  "description": "Lo escribe el inyector al terminar (o al cancelar). Cada elemento del paquete aparece aquí con su resultado.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": "4.0.0" },
+    "bimbridgeFile": { "type": "string" },
+    "sourceFileName": { "type": "string" },
+    "startedAt": { "type": "string", "format": "date-time" },
+    "finishedAt": { "type": ["string", "null"], "format": "date-time" },
+    "cancelled": { "type": "boolean" },
+    "archicadVersion": { "type": ["string", "null"] },
+    "tapirVersion": { "type": ["string", "null"] },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "created": { "type": "integer", "minimum": 0 },
+        "updated": { "type": "integer", "minimum": 0 },
+        "unchanged": { "type": "integer", "minimum": 0 },
+        "deleted": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "errors": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["created", "updated", "unchanged", "deleted", "skipped", "errors"],
+      "additionalProperties": false
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "status": { "enum": ["created", "updated", "unchanged", "deleted", "skipped", "error"] },
+          "revitUniqueId": { "type": ["string", "null"] },
+          "category": { "type": "string" },
+          "name": { "type": "string" },
+          "route": { "$ref": "comun.schema.json#/$defs/ruta" },
+          "archicadGuid": { "type": ["string", "null"] },
+          "command": { "type": ["string", "null"] },
+          "message": { "type": "string" },
+          "hint": { "description": "Qué hacer, en una línea.", "type": ["string", "null"] }
+        },
+        "required": ["status", "category", "message"],
+        "allOf": [
+          { "if": { "properties": { "status": { "enum": ["skipped", "error"] } } }, "then": { "properties": { "message": { "minLength": 1 } } } }
+        ],
+        "additionalProperties": false
+      }
+    },
+    "quantityDiffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "revitUniqueId": { "type": ["string", "null"] },
+          "scope": { "enum": ["element", "total"] },
+          "category": { "type": "string" },
+          "quantity": { "enum": ["length", "area", "volume", "count", "height", "elevation"] },
+          "revitValue": { "type": "number" },
+          "archicadValue": { "type": "number" },
+          "diffPercent": { "type": "number" },
+          "probableCause": { "type": ["string", "null"] }
+        },
+        "required": ["scope", "category", "quantity", "revitValue", "archicadValue", "diffPercent"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "bimbridgeFile", "startedAt", "finishedAt", "cancelled", "summary", "items", "quantityDiffs"],
+  "additionalProperties": false
+}

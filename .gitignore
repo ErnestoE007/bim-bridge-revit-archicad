@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+.vs/
+__pycache__/
+*.pyc
+.pytest_cache/
+salida/
+*.bimbridge
+!caso_patron/caso_patron.bimbridge

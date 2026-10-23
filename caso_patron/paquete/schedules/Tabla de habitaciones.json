@@ -1,0 +1,140 @@
+{
+ "schemaVersion": "4.0.0",
+ "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000107c",
+ "name": "Tabla de habitaciones",
+ "category": "OST_Rooms",
+ "isItemized": true,
+ "fields": [
+  {
+   "name": "Número",
+   "heading": "Número",
+   "parameterName": "Número",
+   "builtIn": "ROOM_NUMBER",
+   "isCalculated": false,
+   "formula": null,
+   "isHidden": false,
+   "totals": "none"
+  },
+  {
+   "name": "Nombre",
+   "heading": "Nombre",
+   "parameterName": "Nombre",
+   "builtIn": "ROOM_NAME",
+   "isCalculated": false,
+   "formula": null,
+   "isHidden": false,
+   "totals": "none"
+  },
+  {
+   "name": "Área",
+   "heading": "Área",
+   "parameterName": "Área",
+   "builtIn": "ROOM_AREA",
+   "isCalculated": false,
+   "formula": null,
+   "isHidden": false,
+   "totals": "total"
+  },
+  {
+   "name": "Departamento",
+   "heading": "Departamento",
+   "parameterName": "Departamento",
+   "builtIn": "ROOM_DEPARTMENT",
+   "isCalculated": false,
+   "formula": null,
+   "isHidden": false,
+   "totals": "none"
+  }
+ ],
+ "sortGroup": [
+  {
+   "field": "Número",
+   "order": "Ascending"
+  }
+ ],
+ "showGrandTotal": true,
+ "table": {
+  "header": [
+   [
+    "Tabla de habitaciones"
+   ],
+   [
+    "Número",
+    "Nombre",
+    "Área",
+    "Departamento"
+   ]
+  ],
+  "body": [
+   [
+    "1",
+    "Estar",
+    "22,28 m²",
+    "Social"
+   ],
+   [
+    "2",
+    "Cocina",
+    "22,28 m²",
+    "Servicio"
+   ],
+   [
+    "3",
+    "Dormitorio",
+    "22,57 m²",
+    "Privado"
+   ],
+   [
+    "4",
+    "Baño",
+    "7,46 m²",
+    "Servicio"
+   ],
+   [
+    "5",
+    "Estudio",
+    "14,82 m²",
+    "Privado"
+   ],
+   [
+    "6",
+    "Garaje",
+    "30,80 m²",
+    "Servicio"
+   ],
+   [
+    "",
+    "Total",
+    "120,21 m²",
+    ""
+   ]
+  ],
+  "columnWidths": [
+   0.025,
+   0.025,
+   0.025,
+   0.025
+  ]
+ },
+ "csvFile": "schedules/Tabla de habitaciones.csv",
+ "rowElements": [
+  [
+   "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000104d"
+  ],
+  [
+   "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000104e"
+  ],
+  [
+   "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000104f"
+  ],
+  [
+   "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001050"
+  ],
+  [
+   "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001051"
+  ],
+  [
+   "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001052"
+  ]
+ ]
+}

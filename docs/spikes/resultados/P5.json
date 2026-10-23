@@ -1,0 +1,600 @@
+{
+ "prueba": "P5",
+ "fecha": "2026-10-16T01:30:43+00:00",
+ "conclusion": "Forma creada (918BB791-B457-41C1-944E-373BCED110F6). bodyType devuelto: Solid, cerrada: True, polígonos 12/12. Revisa en 3D que se vea cerrada y anota el resultado en docs/spikes/P5.md.",
+ "datos": {
+  "guid": "918BB791-B457-41C1-944E-373BCED110F6",
+  "bodyTypeDevuelto": "Solid",
+  "isClosedDevuelto": true,
+  "verticesEnviados": 8,
+  "verticesDevueltos": 8,
+  "poligonosEnviados": 12,
+  "poligonosDevueltos": 12
+ },
+ "llamadas": [
+  {
+   "comando": "CreateMorphs",
+   "parametros": {
+    "morphsData": [
+     {
+      "basePoint": {
+       "x": 10.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "floorIndex": 0,
+      "body": {
+       "bodyType": "Solid",
+       "isClosed": true,
+       "edgeDefault": "SoftHidden",
+       "vertices": [
+        {
+         "x": 0.0,
+         "y": 0.0,
+         "z": 0.0
+        },
+        {
+         "x": 2.0,
+         "y": 0.0,
+         "z": 0.0
+        },
+        {
+         "x": 0.0,
+         "y": 1.0,
+         "z": 0.0
+        },
+        {
+         "x": 2.0,
+         "y": 1.0,
+         "z": 0.0
+        },
+        {
+         "x": 0.0,
+         "y": 0.0,
+         "z": 3.0
+        },
+        {
+         "x": 2.0,
+         "y": 0.0,
+         "z": 3.0
+        },
+        {
+         "x": 0.0,
+         "y": 1.0,
+         "z": 3.0
+        },
+        {
+         "x": 2.0,
+         "y": 1.0,
+         "z": 3.0
+        }
+       ],
+       "polygons": [
+        {
+         "vertexIds": [
+          0,
+          2,
+          3
+         ]
+        },
+        {
+         "vertexIds": [
+          0,
+          3,
+          1
+         ]
+        },
+        {
+         "vertexIds": [
+          4,
+          5,
+          7
+         ]
+        },
+        {
+         "vertexIds": [
+          4,
+          7,
+          6
+         ]
+        },
+        {
+         "vertexIds": [
+          0,
+          1,
+          5
+         ]
+        },
+        {
+         "vertexIds": [
+          0,
+          5,
+          4
+         ]
+        },
+        {
+         "vertexIds": [
+          2,
+          6,
+          7
+         ]
+        },
+        {
+         "vertexIds": [
+          2,
+          7,
+          3
+         ]
+        },
+        {
+         "vertexIds": [
+          0,
+          4,
+          6
+         ]
+        },
+        {
+         "vertexIds": [
+          0,
+          6,
+          2
+         ]
+        },
+        {
+         "vertexIds": [
+          1,
+          3,
+          7
+         ]
+        },
+        {
+         "vertexIds": [
+          1,
+          7,
+          5
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "918BB791-B457-41C1-944E-373BCED110F6"
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "GetDetailsOfElements",
+   "parametros": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "918BB791-B457-41C1-944E-373BCED110F6"
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "detailsOfElements": [
+     {
+      "type": "Morph",
+      "floorIndex": 0,
+      "layerIndex": 60,
+      "drawIndex": 7,
+      "id": "FORMA-001",
+      "details": {
+       "origin": {
+        "x": 10,
+        "y": 0,
+        "z": 0
+       },
+       "xAxis": {
+        "x": 1,
+        "y": 0,
+        "z": 0
+       },
+       "yAxis": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+       },
+       "zAxis": {
+        "x": 0,
+        "y": 0,
+        "z": 1
+       },
+       "buildingMaterialId": {
+        "guid": "BC9F3B91-141E-454A-ADDF-4FF9813B3416"
+       },
+       "castShadow": true,
+       "receiveShadow": true,
+       "isAutoOnStoryVisibility": false,
+       "showContour": {
+        "showOnHome": true,
+        "showAllAbove": false,
+        "showAllBelow": false,
+        "showRelAbove": 0,
+        "showRelBelow": 0
+       },
+       "showFill": {
+        "showOnHome": true,
+        "showAllAbove": false,
+        "showAllBelow": false,
+        "showRelAbove": 0,
+        "showRelBelow": 0
+       },
+       "linkToSettings": {
+        "homeStoryDifference": 0,
+        "newCreationMode": false
+       },
+       "displayOption": "OutLinesOnly",
+       "viewDepthLimitation": "EntireElement",
+       "cutLineType": {
+        "guid": "28A7C677-9234-418F-9E4D-D10C22581DF6"
+       },
+       "cutLinePen": 53,
+       "uncutLineType": {
+        "guid": "28A7C677-9234-418F-9E4D-D10C22581DF6"
+       },
+       "uncutLinePen": 93,
+       "overheadLineType": {
+        "guid": "21F1AC0F-A2B5-4D43-863E-7EECE3A2A119"
+       },
+       "overheadLinePen": 93,
+       "useCoverFillType": true,
+       "outlineContourDisplay": true,
+       "coverFillType": {
+        "guid": "3C9214D0-F26B-423A-BC3F-C01A7D06A186"
+       },
+       "coverFillPen": 93,
+       "coverFillBGPen": -1,
+       "use3DHatching": false,
+       "coverFillOrientation": {
+        "type": "Rotated",
+        "origo": {
+         "x": 0,
+         "y": 0
+        },
+        "matrix00": 1,
+        "matrix10": 0,
+        "matrix01": 0,
+        "matrix11": 1,
+        "innerRadius": 0
+       },
+       "useDistortedCoverFill": true,
+       "textureProjectionType": "Box",
+       "textureProjectionCoords": [
+        {
+         "x": 0,
+         "y": 0,
+         "z": 0
+        },
+        {
+         "x": 1,
+         "y": 0,
+         "z": 0
+        },
+        {
+         "x": 0,
+         "y": 1,
+         "z": 0
+        },
+        {
+         "x": 0,
+         "y": 0,
+         "z": 1
+        }
+       ],
+       "level": 0,
+       "body": {
+        "bodyType": "Solid",
+        "edgeDefault": "SoftHidden",
+        "isClosed": true,
+        "vertices": [
+         {
+          "x": 0,
+          "y": 0,
+          "z": 0
+         },
+         {
+          "x": 0,
+          "y": 0,
+          "z": 3
+         },
+         {
+          "x": 0,
+          "y": 1,
+          "z": 0
+         },
+         {
+          "x": 0,
+          "y": 1,
+          "z": 3
+         },
+         {
+          "x": 2,
+          "y": 0,
+          "z": 0
+         },
+         {
+          "x": 2,
+          "y": 0,
+          "z": 3
+         },
+         {
+          "x": 2,
+          "y": 1,
+          "z": 0
+         },
+         {
+          "x": 2,
+          "y": 1,
+          "z": 3
+         }
+        ],
+        "polygons": [
+         {
+          "vertexIds": [
+           0,
+           4,
+           5
+          ]
+         },
+         {
+          "vertexIds": [
+           1,
+           3,
+           0
+          ]
+         },
+         {
+          "vertexIds": [
+           2,
+           0,
+           3
+          ]
+         },
+         {
+          "vertexIds": [
+           5,
+           1,
+           0
+          ]
+         },
+         {
+          "vertexIds": [
+           6,
+           2,
+           7
+          ]
+         },
+         {
+          "vertexIds": [
+           3,
+           7,
+           2
+          ]
+         },
+         {
+          "vertexIds": [
+           5,
+           4,
+           7
+          ]
+         },
+         {
+          "vertexIds": [
+           4,
+           6,
+           7
+          ]
+         },
+         {
+          "vertexIds": [
+           0,
+           2,
+           6
+          ]
+         },
+         {
+          "vertexIds": [
+           0,
+           6,
+           4
+          ]
+         },
+         {
+          "vertexIds": [
+           3,
+           1,
+           7
+          ]
+         },
+         {
+          "vertexIds": [
+           1,
+           5,
+           7
+          ]
+         }
+        ],
+        "edgeOverrides": [
+         {
+          "vertexIds": [
+           0,
+           2
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           0,
+           6
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           2,
+           6
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           1,
+           3
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           0,
+           4
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           1,
+           5
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           0,
+           5
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           1,
+           7
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           3,
+           7
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           0,
+           1
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           4,
+           6
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           2,
+           3
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           0,
+           3
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           4,
+           5
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           5,
+           7
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           2,
+           7
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           6,
+           7
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         },
+         {
+          "vertexIds": [
+           4,
+           7
+          ],
+          "hidden": false,
+          "smooth": true,
+          "silhouetteOnly": true
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  }
+ ]
+}

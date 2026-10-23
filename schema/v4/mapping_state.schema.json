@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bimbridge.local/schema/v4/mapping_state.schema.json",
+  "title": "mapping_state.json · estado entre importaciones",
+  "description": "UniqueId de Revit → GUID de Archicad, con la huella del contenido. Permite que reimportar actualice y no duplique.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": "4.0.0" },
+    "documentUniqueId": { "description": "manifest.source.documentUniqueId del proyecto de Revit.", "type": "string" },
+    "archicadProject": { "type": ["string", "null"] },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "entries": {
+      "type": "object",
+      "propertyNames": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "archicadGuid": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" },
+          "kind": { "description": "element, attribute (capa, material, compuesto…) o navigator (vista, plano).", "enum": ["element", "attribute", "navigator", "story"] },
+          "category": { "type": "string" },
+          "route": { "$ref": "comun.schema.json#/$defs/ruta" },
+          "command": { "type": "string" },
+          "contentHash": { "description": "sha256 del elemento en model.json (forma canónica).", "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "importedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["archicadGuid", "kind", "category", "contentHash", "importedAt"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "documentUniqueId", "updatedAt", "entries"],
+  "additionalProperties": false
+}

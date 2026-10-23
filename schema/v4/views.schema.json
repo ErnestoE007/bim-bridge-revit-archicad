@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bimbridge.local/schema/v4/views.schema.json",
+  "title": "views.json · contrato .bimbridge v4",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": "4.0.0" },
+    "views": { "type": "array", "items": { "$ref": "#/$defs/vista" } }
+  },
+  "required": ["schemaVersion", "views"],
+  "additionalProperties": false,
+  "$defs": {
+    "vista": {
+      "type": "object",
+      "properties": {
+        "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+        "name": { "type": "string", "minLength": 1 },
+        "viewType": { "enum": ["FloorPlan", "CeilingPlan", "AreaPlan", "EngineeringPlan", "Section", "Elevation", "Detail", "DraftingView", "Legend", "ThreeD", "Schedule"] },
+        "route": { "$ref": "comun.schema.json#/$defs/ruta" },
+        "scale": { "description": "View.Scale (100 = 1:100).", "type": "integer", "minimum": 1 },
+        "levelUniqueId": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" },
+        "templateName": { "type": ["string", "null"] },
+        "origin": { "$ref": "comun.schema.json#/$defs/punto3" },
+        "viewDirection": { "$ref": "comun.schema.json#/$defs/vector3" },
+        "upDirection": { "$ref": "comun.schema.json#/$defs/vector3" },
+        "cropBox": {
+          "type": "object",
+          "properties": {
+            "min": { "$ref": "comun.schema.json#/$defs/punto3" },
+            "max": { "$ref": "comun.schema.json#/$defs/punto3" },
+            "active": { "type": "boolean" }
+          },
+          "required": ["min", "max", "active"],
+          "additionalProperties": false
+        },
+        "farClipOffset": { "$ref": "comun.schema.json#/$defs/longitud" },
+        "parentRoomUniqueId": { "description": "Alzados interiores: habitación de la que salen.", "$ref": "comun.schema.json#/$defs/uniqueIdRef" },
+        "annotations": { "type": "array", "items": { "$ref": "#/$defs/anotacion" } }
+      },
+      "required": ["uniqueId", "name", "viewType", "route", "scale"],
+      "allOf": [
+        { "if": { "properties": { "viewType": { "enum": ["FloorPlan", "CeilingPlan", "AreaPlan", "EngineeringPlan"] } } }, "then": { "required": ["levelUniqueId"] } },
+        { "if": { "properties": { "viewType": { "enum": ["Section", "Elevation", "Detail"] } } }, "then": { "required": ["origin", "viewDirection", "upDirection", "cropBox"] } }
+      ],
+      "additionalProperties": false
+    },
+    "anotacion": {
+      "description": "Coordenadas en el sistema del modelo (plantas) o del plano de la vista (vistas de dibujo).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+            "kind": { "const": "text" },
+            "position": { "$ref": "comun.schema.json#/$defs/punto2" },
+            "text": { "type": "string" },
+            "height": { "description": "Altura del texto en papel, en metros.", "type": "number", "exclusiveMinimum": 0 },
+            "angle": { "$ref": "comun.schema.json#/$defs/angulo" },
+            "justification": { "enum": ["Left", "Center", "Right"] }
+          },
+          "required": ["uniqueId", "kind", "position", "text"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+            "kind": { "const": "tag" },
+            "position": { "$ref": "comun.schema.json#/$defs/punto2" },
+            "taggedUniqueId": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" },
+            "text": { "type": "string" },
+            "hasLeader": { "type": "boolean" }
+          },
+          "required": ["uniqueId", "kind", "position", "taggedUniqueId", "text"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+            "kind": { "const": "dimension" },
+            "dimensionType": { "enum": ["linear", "aligned", "angular", "radial", "diameter", "arcLength", "spotElevation", "spotCoordinate"] },
+            "points": { "type": "array", "items": { "$ref": "comun.schema.json#/$defs/punto2" }, "minItems": 2 },
+            "referenceUniqueIds": { "type": "array", "items": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" } },
+            "linePosition": { "$ref": "comun.schema.json#/$defs/punto2" },
+            "valueText": { "type": "string" }
+          },
+          "required": ["uniqueId", "kind", "dimensionType", "points"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+            "kind": { "const": "detailCurve" },
+            "curve": { "$ref": "comun.schema.json#/$defs/curva2" },
+            "lineStyle": { "type": "string" }
+          },
+          "required": ["uniqueId", "kind", "curve"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+            "kind": { "const": "filledRegion" },
+            "outline": { "$ref": "comun.schema.json#/$defs/contorno" },
+            "regionType": { "type": "string" },
+            "foregroundPattern": { "type": ["string", "null"] },
+            "color": { "$ref": "comun.schema.json#/$defs/colorRGB" }
+          },
+          "required": ["uniqueId", "kind", "outline"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+            "kind": { "const": "keynote" },
+            "position": { "$ref": "comun.schema.json#/$defs/punto2" },
+            "key": { "type": "string" },
+            "text": { "type": "string" },
+            "taggedUniqueId": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" }
+          },
+          "required": ["uniqueId", "kind", "position", "key", "text"],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

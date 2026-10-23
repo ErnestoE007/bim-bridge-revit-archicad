@@ -1,0 +1,251 @@
+<Window x:Class="BimBridge.Revit.Interfaz.AsistenteExportar"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:BimBridge.Revit.Interfaz"
+        Title="Exportar a Archicad" Width="940" Height="680" MinWidth="760" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        AutomationProperties.Name="Exportar a Archicad">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Tema.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <local:OrigenABool x:Key="OrigenABool" />
+            <BooleanToVisibilityConverter x:Key="Visible" />
+        </ResourceDictionary>
+    </Window.Resources>
+    <Window.Style>
+        <StaticResource ResourceKey="Ventana" />
+    </Window.Style>
+
+    <DockPanel>
+        <!-- Cabecera e indicador de pasos -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Superficie}" BorderBrush="{StaticResource Borde}"
+                BorderThickness="0,0,0,1" Padding="20,14,20,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Titulo}" Text="Exportar a Archicad" />
+                <TextBlock x:Name="TextoModelo" Style="{StaticResource Suave}" Margin="0,2,0,10" />
+                <StackPanel Orientation="Horizontal" x:Name="Pasos" KeyboardNavigation.TabNavigation="Once"
+                            AutomationProperties.Name="Pasos del asistente" />
+            </StackPanel>
+        </Border>
+
+        <!-- Botones -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource Superficie}" BorderBrush="{StaticResource Borde}"
+                BorderThickness="0,1,0,0" Padding="20,10">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource Suave}"
+                           Text="{Binding IndicadorPaso}" AutomationProperties.LiveSetting="Polite" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="BotonCerrar" Content="_Cerrar" IsCancel="True" Margin="0,0,8,0" Click="Cerrar_Click"
+                            AutomationProperties.Name="Cerrar sin exportar" />
+                    <Button x:Name="BotonAtras" Content="_Atrás" Margin="0,0,8,0" Click="Atras_Click"
+                            IsEnabled="{Binding PuedeAtras}" AutomationProperties.Name="Paso anterior" />
+                    <Button x:Name="BotonSiguiente" Content="_Siguiente" Style="{StaticResource BotonPrincipal}" IsDefault="True"
+                            Click="Siguiente_Click" AutomationProperties.Name="Paso siguiente" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Margin="20,14">
+            <!-- Paso 1 · Qué exportar -->
+            <DockPanel x:Name="Paso1">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                    <Label Content="_Perfil:" Target="{Binding ElementName=Perfil}" VerticalAlignment="Center" Padding="0,0,8,0" />
+                    <ComboBox x:Name="Perfil" Width="200" ItemsSource="{Binding NombresPerfiles}" SelectedItem="{Binding Perfil}"
+                              AutomationProperties.Name="Perfil de exportación" />
+                    <TextBlock Style="{StaticResource Suave}" VerticalAlignment="Center" Margin="12,0,0,0"
+                               Text="El perfil marca grupos enteros; luego puedes quitar o poner casillas sueltas." />
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding Grupos}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Tarjeta}">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Suave}" Text="{Binding Resumen}" />
+                                            <TextBlock FontWeight="SemiBold" FontSize="14" Text="{Binding Nombre}" />
+                                        </DockPanel>
+                                        <ItemsControl ItemsSource="{Binding Filas}" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Columns="2" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding Marcada}" IsEnabled="{Binding Editable}"
+                                                              ToolTip="{Binding QueSale}"
+                                                              AutomationProperties.Name="{Binding Texto}"
+                                                              AutomationProperties.HelpText="{Binding QueSale}">
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Texto}" />
+                                                            <TextBlock Text="{Binding QueSale}" Style="{StaticResource Suave}" FontSize="11" />
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- Paso 2 · Mapeos -->
+            <DockPanel x:Name="Paso2" Visibility="Collapsed">
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <TextBlock Text="{Binding ResumenMapeos}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding AvisoSugerencias}" Style="{StaticResource Suave}" Margin="0,2,0,8" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Usar _todas las sugerencias" Click="UsarSugerencias_Click" Margin="0,0,8,0"
+                                AutomationProperties.Name="Usar todas las sugerencias" />
+                        <Button Content="_Importar mapeos…" Click="ImportarMapeos_Click" Margin="0,0,8,0"
+                                AutomationProperties.Name="Importar mapeos desde un archivo JSON" />
+                        <Button Content="_Exportar mapeos…" Click="ExportarMapeos_Click"
+                                AutomationProperties.Name="Exportar mapeos a un archivo JSON" />
+                    </StackPanel>
+                </StackPanel>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="2*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" FontWeight="SemiBold" Margin="0,4" Text="Tipo de Revit → favorito de Archicad" />
+                    <DataGrid Grid.Row="1" x:Name="TablaFavoritos" ItemsSource="{Binding FilasFavoritos}"
+                              RowStyle="{StaticResource FilaMapeo}" AutomationProperties.Name="Tipos de Revit y su favorito de Archicad">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Categoría" Binding="{Binding CategoriaTexto}" IsReadOnly="True" Width="120" />
+                            <DataGridTextColumn Header="Familia · tipo de Revit" Binding="{Binding Origen}" IsReadOnly="True" Width="2*" />
+                            <DataGridTextColumn Header="Uds." Binding="{Binding Cantidad}" IsReadOnly="True" Width="50" />
+                            <DataGridTextColumn Header="Favorito de Archicad (escribe)" Binding="{Binding Destino, UpdateSourceTrigger=PropertyChanged}" Width="2*" />
+                            <DataGridTextColumn Header="Estado" Binding="{Binding EstadoTexto}" IsReadOnly="True" Width="2*" />
+                            <DataGridTemplateColumn Header="" Width="70">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Usar" MinWidth="0" Padding="8,1" Click="UsarSugerencia_Click"
+                                                Visibility="{Binding HaySugerencia, Converter={StaticResource Visible}}"
+                                                AutomationProperties.Name="{Binding Sugerencia, StringFormat='Usar la sugerencia {0}'}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Grid.Row="2" FontWeight="SemiBold" Margin="0,10,0,4" Text="Familia de Revit → objeto GDL (si falta, va como Forma)" />
+                    <DataGrid Grid.Row="3" x:Name="TablaGdl" ItemsSource="{Binding FilasGdl}"
+                              RowStyle="{StaticResource FilaMapeo}" AutomationProperties.Name="Familias de Revit y su objeto GDL">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Categoría" Binding="{Binding CategoriaTexto}" IsReadOnly="True" Width="120" />
+                            <DataGridTextColumn Header="Familia de Revit" Binding="{Binding Origen}" IsReadOnly="True" Width="2*" />
+                            <DataGridTextColumn Header="Uds." Binding="{Binding Cantidad}" IsReadOnly="True" Width="50" />
+                            <DataGridTextColumn Header="Objeto GDL (escribe)" Binding="{Binding Destino, UpdateSourceTrigger=PropertyChanged}" Width="2*" />
+                            <DataGridTextColumn Header="Estado" Binding="{Binding EstadoTexto}" IsReadOnly="True" Width="2*" />
+                            <DataGridTemplateColumn Header="" Width="70">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Usar" MinWidth="0" Padding="8,1" Click="UsarSugerencia_Click"
+                                                Visibility="{Binding HaySugerencia, Converter={StaticResource Visible}}"
+                                                AutomationProperties.Name="{Binding Sugerencia, StringFormat='Usar la sugerencia {0}'}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </DockPanel>
+
+            <!-- Paso 3 · Opciones -->
+            <StackPanel x:Name="Paso3" Visibility="Collapsed" MaxWidth="720" HorizontalAlignment="Left">
+                <Border Style="{StaticResource Tarjeta}">
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Text="Origen de coordenadas" />
+                        <TextBlock Style="{StaticResource Suave}" Margin="0,0,0,4" Text="Archicad pondrá su origen en el punto que elijas." />
+                        <RadioButton GroupName="Origen" Content="Punto _base de proyecto (recomendado)"
+                                     IsChecked="{Binding Origen, Converter={StaticResource OrigenABool}, ConverterParameter=ProjectBasePoint}" />
+                        <RadioButton GroupName="Origen" Content="Punto de _reconocimiento (coordenadas compartidas)"
+                                     IsChecked="{Binding Origen, Converter={StaticResource OrigenABool}, ConverterParameter=SurveyPoint}" />
+                        <RadioButton GroupName="Origen" Content="_Origen interno de Revit"
+                                     IsChecked="{Binding Origen, Converter={StaticResource OrigenABool}, ConverterParameter=InternalOrigin}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tarjeta}">
+                    <StackPanel>
+                        <Label Content="Carpeta de _salida" Target="{Binding ElementName=Carpeta}" Padding="0" FontWeight="SemiBold" />
+                        <DockPanel Margin="0,4,0,0">
+                            <Button DockPanel.Dock="Right" Content="_Elegir…" Margin="8,0,0,0" Click="ElegirCarpeta_Click"
+                                    AutomationProperties.Name="Elegir carpeta de salida" />
+                            <TextBox x:Name="Carpeta" Text="{Binding Carpeta, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"
+                                     AutomationProperties.Name="Carpeta de salida" />
+                        </DockPanel>
+                        <TextBlock x:Name="TextoPaquete" Style="{StaticResource Suave}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tarjeta}">
+                    <CheckBox IsChecked="{Binding AbrirEnArchicad}" IsEnabled="{Binding PuedeAbrirEnArchicad}"
+                              AutomationProperties.Name="{Binding TextoAbrirEnArchicad}">
+                        <TextBlock Text="{Binding TextoAbrirEnArchicad}" TextWrapping="Wrap" />
+                    </CheckBox>
+                </Border>
+            </StackPanel>
+
+            <!-- Paso 4 · Revisión y exportar -->
+            <ScrollViewer x:Name="Paso4" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel>
+                    <Border Style="{StaticResource Tarjeta}">
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="Se va a exportar" Margin="0,0,0,4" />
+                            <ItemsControl ItemsSource="{Binding Resumen}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding AvisosRevision}" Focusable="False" Margin="0,0,0,8"
+                                  AutomationProperties.Name="Avisos antes de exportar">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Aviso}">
+                                    <TextBlock Text="{Binding StringFormat='⚠ {0}'}" TextWrapping="Wrap" Foreground="{StaticResource AmbarTexto}" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding Progreso}" Focusable="False" AutomationProperties.Name="Progreso por etapa">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="160" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Nombre}" VerticalAlignment="Center" />
+                                    <ProgressBar Grid.Column="1" Value="{Binding Porcentaje}" Maximum="100" VerticalAlignment="Center"
+                                                 AutomationProperties.Name="{Binding Nombre}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Estado}" Style="{StaticResource Suave}" Margin="10,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border x:Name="CajaFinal" Visibility="Collapsed" Padding="10,8" Margin="0,10,0,0" CornerRadius="4">
+                        <StackPanel>
+                            <TextBlock x:Name="TextoFinal" TextWrapping="Wrap" FontWeight="SemiBold"
+                                       AutomationProperties.LiveSetting="Assertive" />
+                            <Button x:Name="BotonAbrirCarpeta" Content="Abrir la _carpeta del paquete" HorizontalAlignment="Left"
+                                    Margin="0,8,0,0" Click="AbrirCarpeta_Click" Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</Window>

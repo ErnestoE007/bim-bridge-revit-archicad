@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "4.0.0",
+  "createMissing": true,
+  "namePrefix": "RVT - ",
+  "mappings": [
+    { "revitMaterial": "Hormigón armado", "buildingMaterial": "Hormigón - Estructural" },
+    { "revitMaterial": "Ladrillo macizo", "buildingMaterial": "Ladrillo" }
+  ]
+}

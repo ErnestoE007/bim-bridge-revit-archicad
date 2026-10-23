@@ -1,0 +1,541 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bimbridge.local/schema/v4/model.schema.json",
+  "title": "model.json · contrato .bimbridge v4",
+  "description": "Modelo exportado desde Revit 2026. Metros y radianes. Cada elemento se identifica por su UniqueId.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": "4.0.0" },
+    "project": { "$ref": "#/$defs/proyecto" },
+    "location": { "$ref": "#/$defs/ubicacion" },
+    "levels": { "type": "array", "items": { "$ref": "#/$defs/nivel" } },
+    "materials": { "type": "array", "items": { "$ref": "#/$defs/material" } },
+    "types": { "type": "array", "items": { "$ref": "#/$defs/tipo" } },
+    "parameterDefinitions": { "type": "array", "items": { "$ref": "#/$defs/definicionParametro" } },
+    "phases": { "type": "array", "items": { "type": "object", "properties": { "name": { "type": "string" }, "sequence": { "type": "integer" } }, "required": ["name", "sequence"], "additionalProperties": false } },
+    "designOptions": { "type": "array", "items": { "$ref": "#/$defs/opcionDiseno" } },
+    "groups": { "type": "array", "items": { "$ref": "#/$defs/grupo" } },
+    "links": { "type": "array", "items": { "$ref": "#/$defs/vinculo" } },
+    "geometries": {
+      "description": "Mallas de los elementos que viajan como Forma. Clave → malla. Las de familias van en coordenadas locales (se reutilizan por tipo); las de muros cortina, en coordenadas del modelo.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/malla" }
+    },
+    "elements": { "$ref": "#/$defs/elementos" }
+  },
+  "required": ["schemaVersion", "project", "location", "levels", "elements"],
+  "additionalProperties": false,
+
+  "$defs": {
+    "proyecto": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "number": { "type": "string" },
+        "clientName": { "type": "string" },
+        "address": { "type": "string" },
+        "status": { "type": "string" },
+        "issueDate": { "type": "string" },
+        "author": { "type": "string" },
+        "organizationName": { "type": "string" },
+        "buildingName": { "type": "string" },
+        "custom": { "description": "Otros parámetros de Información del proyecto.", "$ref": "comun.schema.json#/$defs/parametros" }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "ubicacion": {
+      "type": "object",
+      "properties": {
+        "origin": { "enum": ["projectBasePoint", "surveyPoint", "internalOrigin"] },
+        "originInInternal": { "description": "Posición del origen elegido respecto al origen interno de Revit.", "$ref": "comun.schema.json#/$defs/punto3" },
+        "angleToTrueNorth": { "description": "Giro del norte de proyecto respecto al norte real.", "$ref": "comun.schema.json#/$defs/angulo" },
+        "latitude": { "description": "Grados.", "type": "number", "minimum": -90, "maximum": 90 },
+        "longitude": { "description": "Grados.", "type": "number", "minimum": -180, "maximum": 180 },
+        "elevation": { "$ref": "comun.schema.json#/$defs/longitud" },
+        "placeName": { "type": "string" },
+        "timeZone": { "type": "number" }
+      },
+      "required": ["origin", "angleToTrueNorth"],
+      "additionalProperties": false
+    },
+    "nivel": {
+      "type": "object",
+      "properties": {
+        "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+        "name": { "type": "string", "minLength": 1 },
+        "elevation": { "description": "Respecto al origen elegido.", "$ref": "comun.schema.json#/$defs/longitud" },
+        "isBuildingStory": { "description": "LEVEL_IS_BUILDING_STORY. Solo los true se crean como pisos.", "type": "boolean" },
+        "computationHeight": { "$ref": "comun.schema.json#/$defs/longitud" }
+      },
+      "required": ["uniqueId", "name", "elevation", "isBuildingStory"],
+      "additionalProperties": false
+    },
+    "material": {
+      "type": "object",
+      "properties": {
+        "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+        "name": { "type": "string", "minLength": 1 },
+        "materialClass": { "type": "string" },
+        "color": { "$ref": "comun.schema.json#/$defs/colorRGB" },
+        "transparency": { "type": "number", "minimum": 0, "maximum": 1 },
+        "shininess": { "type": "number", "minimum": 0, "maximum": 1 },
+        "surfaceForegroundPattern": { "type": ["string", "null"] },
+        "cutForegroundPattern": { "type": ["string", "null"] },
+        "textureName": { "description": "Solo el nombre: las texturas no viajan.", "type": ["string", "null"] }
+      },
+      "required": ["uniqueId", "name", "color"],
+      "additionalProperties": false
+    },
+    "capaCompuesta": {
+      "type": "object",
+      "properties": {
+        "function": { "enum": ["Structure", "Substrate", "Insulation", "Finish1", "Finish2", "Membrane", "StructuralDeck"] },
+        "materialUniqueId": { "anyOf": [{ "$ref": "comun.schema.json#/$defs/uniqueIdRef" }, { "type": "null" }] },
+        "thickness": { "type": "number", "minimum": 0 },
+        "isCore": { "type": "boolean" }
+      },
+      "required": ["function", "thickness", "isCore"],
+      "additionalProperties": false
+    },
+    "tipo": {
+      "description": "Tipo de Revit (ElementType). Se traduce a favorito o a compuesto de Archicad.",
+      "type": "object",
+      "properties": {
+        "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+        "category": { "type": "string", "pattern": "^OST_[A-Za-z0-9_]+$" },
+        "familyName": { "type": "string" },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "description": "Para muros: Basic, Curtain o Stacked. Para el resto: Family o System.", "enum": ["Basic", "Curtain", "Stacked", "Family", "System"] },
+        "width": { "$ref": "comun.schema.json#/$defs/longitud" },
+        "layers": { "description": "CompoundStructure.GetLayers(), del exterior al interior (o de arriba a abajo).", "type": "array", "items": { "$ref": "#/$defs/capaCompuesta" } },
+        "parameters": { "$ref": "comun.schema.json#/$defs/parametros" }
+      },
+      "required": ["uniqueId", "category", "name", "kind"],
+      "additionalProperties": false
+    },
+    "definicionParametro": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "guid": { "description": "GUID de parámetro compartido, si lo es.", "type": ["string", "null"] },
+        "builtIn": { "description": "BuiltInParameter, si lo es.", "type": ["string", "null"] },
+        "dataType": { "description": "ForgeTypeId de la especificación, p. ej. autodesk.spec.aec:length-2.0.0.", "type": "string" },
+        "storageType": { "enum": ["String", "Double", "Integer", "ElementId", "None"] },
+        "unit": { "description": "Unidad del contrato del valor ya convertido (m, m2, m3, rad, '' si no tiene).", "type": "string" },
+        "group": { "type": "string" },
+        "isInstance": { "type": "boolean" },
+        "categories": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["name", "dataType", "storageType", "isInstance"],
+      "additionalProperties": false
+    },
+    "opcionDiseno": {
+      "type": "object",
+      "properties": {
+        "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+        "setName": { "type": "string" },
+        "name": { "type": "string" },
+        "isPrimary": { "type": "boolean" }
+      },
+      "required": ["uniqueId", "setName", "name", "isPrimary"],
+      "additionalProperties": false
+    },
+    "grupo": {
+      "type": "object",
+      "properties": {
+        "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+        "name": { "type": "string" },
+        "memberUniqueIds": { "type": "array", "items": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" } }
+      },
+      "required": ["uniqueId", "name", "memberUniqueIds"],
+      "additionalProperties": false
+    },
+    "vinculo": {
+      "type": "object",
+      "properties": {
+        "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+        "fileName": { "type": "string" },
+        "transform": { "$ref": "#/$defs/transformacion" },
+        "bimbridgeFile": { "description": "Paquete .bimbridge propio del vínculo (Fase 17).", "type": ["string", "null"] }
+      },
+      "required": ["uniqueId", "fileName", "transform"],
+      "additionalProperties": false
+    },
+    "transformacion": {
+      "type": "object",
+      "properties": {
+        "origin": { "$ref": "comun.schema.json#/$defs/punto3" },
+        "basisX": { "$ref": "comun.schema.json#/$defs/vector3" },
+        "basisY": { "$ref": "comun.schema.json#/$defs/vector3" },
+        "basisZ": { "$ref": "comun.schema.json#/$defs/vector3" }
+      },
+      "required": ["origin", "basisX", "basisY", "basisZ"],
+      "additionalProperties": false
+    },
+    "malla": {
+      "description": "Malla triangulada o poligonal cerrada (SolidUtils.TessellateSolidOrShell).",
+      "type": "object",
+      "properties": {
+        "vertices": { "type": "array", "items": { "$ref": "comun.schema.json#/$defs/punto3" }, "minItems": 4 },
+        "faces": { "type": "array", "items": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 3 }, "minItems": 4 },
+        "materialUniqueId": { "anyOf": [{ "$ref": "comun.schema.json#/$defs/uniqueIdRef" }, { "type": "null" }] },
+        "isClosed": { "type": "boolean" }
+      },
+      "required": ["vertices", "faces", "isClosed"],
+      "additionalProperties": false
+    },
+    "seccion": {
+      "description": "Sección de columna o viga en coordenadas locales de la familia, no en la caja global.",
+      "oneOf": [
+        { "type": "object", "properties": { "shape": { "const": "rectangular" }, "width": { "$ref": "comun.schema.json#/$defs/longitudPositiva" }, "depth": { "$ref": "comun.schema.json#/$defs/longitudPositiva" } }, "required": ["shape", "width", "depth"], "additionalProperties": false },
+        { "type": "object", "properties": { "shape": { "const": "circular" }, "diameter": { "$ref": "comun.schema.json#/$defs/longitudPositiva" } }, "required": ["shape", "diameter"], "additionalProperties": false },
+        { "type": "object", "properties": { "shape": { "const": "profile" }, "profileName": { "type": "string" }, "outline": { "$ref": "comun.schema.json#/$defs/contorno" } }, "required": ["shape", "profileName", "outline"], "additionalProperties": false }
+      ]
+    },
+
+    "elementos": {
+      "description": "Elementos por categoría. Cada lista puede faltar o estar vacía.",
+      "type": "object",
+      "properties": {
+        "walls": { "type": "array", "items": { "$ref": "#/$defs/muro" } },
+        "doors": { "type": "array", "items": { "$ref": "#/$defs/abertura" } },
+        "windows": { "type": "array", "items": { "$ref": "#/$defs/abertura" } },
+        "openings": { "type": "array", "items": { "$ref": "#/$defs/hueco" } },
+        "floors": { "type": "array", "items": { "$ref": "#/$defs/losa" } },
+        "ceilings": { "type": "array", "items": { "$ref": "#/$defs/losa" } },
+        "roofs": { "type": "array", "items": { "$ref": "#/$defs/cubierta" } },
+        "columns": { "type": "array", "items": { "$ref": "#/$defs/columna" } },
+        "beams": { "type": "array", "items": { "$ref": "#/$defs/viga" } },
+        "foundations": { "type": "array", "items": { "$ref": "#/$defs/cimentacion" } },
+        "stairs": { "type": "array", "items": { "$ref": "#/$defs/escalera" } },
+        "railings": { "type": "array", "items": { "$ref": "#/$defs/barandilla" } },
+        "rooms": { "type": "array", "items": { "$ref": "#/$defs/habitacion" } },
+        "topography": { "type": "array", "items": { "$ref": "#/$defs/topografia" } },
+        "familyInstances": { "description": "Mobiliario, sanitarios, equipos y otras familias cargables.", "type": "array", "items": { "$ref": "#/$defs/ejemplarFamilia" } },
+        "genericForms": { "description": "Modelos genéricos e in situ: solo geometría.", "type": "array", "items": { "$ref": "#/$defs/formaGenerica" } },
+        "mep": { "type": "array", "items": { "$ref": "#/$defs/mep" } },
+        "skipped": { "description": "Elementos que el exportador vio y no trasladó, con el motivo. Nada se pierde en silencio.", "type": "array", "items": { "$ref": "#/$defs/omitido" } }
+      },
+      "additionalProperties": false
+    },
+
+    "muro": {
+      "description": "Muro de Revit. Un muro apilado (Stacked) viaja con sus miembros (StackedMember), que son los que se crean. Un muro cortina (Curtain) viaja como Forma (route G): geometryKey apunta a una malla en coordenadas del modelo, las mismas de locationCurve, con z respecto al origen elegido.",
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "category": { "const": "OST_Walls" },
+        "kind": { "enum": ["Basic", "Curtain", "Stacked", "StackedMember"] },
+        "stackedParentUniqueId": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" },
+        "locationCurve": { "$ref": "comun.schema.json#/$defs/curva2" },
+        "locationLine": {
+          "description": "WALL_KEY_REF_PARAM de Revit, con sus nombres en inglés.",
+          "enum": ["WallCenterline", "CoreCenterline", "FinishFaceExterior", "FinishFaceInterior", "CoreFaceExterior", "CoreFaceInterior"]
+        },
+        "width": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "orientation": { "description": "Wall.Orientation: normal hacia el lado exterior, en planta. En muros curvos, la normal en el punto medio del arco.", "$ref": "comun.schema.json#/$defs/punto2" },
+        "flipped": { "type": "boolean" },
+        "baseOffset": { "description": "Respecto al nivel base (levelUniqueId).", "$ref": "comun.schema.json#/$defs/longitud" },
+        "height": { "description": "Altura real resuelta (restricciones o geometría).", "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "topLevelUniqueId": { "anyOf": [{ "$ref": "comun.schema.json#/$defs/uniqueIdRef" }, { "type": "null" }] },
+        "topOffset": { "$ref": "comun.schema.json#/$defs/longitud" },
+        "heightSource": { "description": "unconnected, topConstraint o geometry (unido a cubierta o losa: altura fija, unión no trasladada).", "enum": ["unconnected", "topConstraint", "geometry"] },
+        "isStructural": { "type": "boolean" }
+      },
+      "required": ["category", "kind", "levelUniqueId", "typeUniqueId", "locationCurve", "locationLine", "width", "orientation", "flipped", "baseOffset", "height", "heightSource"],
+      "unevaluatedProperties": false
+    },
+    "abertura": {
+      "description": "Puerta (OST_Doors) o ventana (OST_Windows) alojada en un muro.",
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "category": { "enum": ["OST_Doors", "OST_Windows"] },
+        "hostUniqueId": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" },
+        "location": { "$ref": "comun.schema.json#/$defs/punto3" },
+        "distanceAlongHost": { "description": "Desde el inicio del muro hasta el centro, medida sobre la línea del muro (longitud de arco en muros curvos).", "type": "number", "minimum": 0 },
+        "width": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "height": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "widthSource": { "description": "De dónde salió el ancho: parámetro de tipo, de ejemplar o geometría del hueco.", "enum": ["typeParameter", "instanceParameter", "geometry"] },
+        "heightSource": { "enum": ["typeParameter", "instanceParameter", "geometry"] },
+        "sillHeight": { "description": "INSTANCE_SILL_HEIGHT_PARAM.", "$ref": "comun.schema.json#/$defs/longitud" },
+        "facingFlipped": { "type": "boolean" },
+        "handFlipped": { "type": "boolean" },
+        "mirrored": { "type": "boolean" },
+        "facingOrientation": { "description": "FacingOrientation en planta (unitario): hacia ese lado abre la hoja.", "$ref": "comun.schema.json#/$defs/punto2" },
+        "handOrientation": { "description": "HandOrientation en planta (unitario): desde el centro, hacia ese lado queda la bisagra.", "$ref": "comun.schema.json#/$defs/punto2" }
+      },
+      "required": ["category", "hostUniqueId", "location", "distanceAlongHost", "width", "height", "widthSource", "heightSource", "sillHeight", "facingFlipped", "handFlipped", "familyName", "typeName"],
+      "unevaluatedProperties": false
+    },
+    "hueco": {
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "category": { "enum": ["OST_SWallRectOpening", "OST_FloorOpening", "OST_RoofOpening", "OST_ShaftOpening", "OST_StructuralFramingOpening", "OST_ColumnOpening", "OST_GenericModel"] },
+        "hostUniqueId": { "anyOf": [{ "$ref": "comun.schema.json#/$defs/uniqueIdRef" }, { "type": "null" }] },
+        "boundary": { "description": "Con muro anfitrión, en el alzado del muro: x = distancia desde el inicio de la línea del muro, y = cota. Sin muro (patinillo, suelo, cubierta): en planta.", "$ref": "comun.schema.json#/$defs/bucle" },
+        "isRectangular": { "type": "boolean" },
+        "bottomElevation": { "$ref": "comun.schema.json#/$defs/longitud" },
+        "topElevation": { "$ref": "comun.schema.json#/$defs/longitud" }
+      },
+      "required": ["category", "boundary", "isRectangular"],
+      "unevaluatedProperties": false
+    },
+    "caja3": {
+      "description": "Caja 3D del cuerpo en Revit, en coordenadas del modelo: para comprobar lo creado en Archicad.",
+      "type": "object",
+      "properties": { "min": { "$ref": "comun.schema.json#/$defs/punto3" }, "max": { "$ref": "comun.schema.json#/$defs/punto3" } },
+      "required": ["min", "max"],
+      "additionalProperties": false
+    },
+    "losa": {
+      "description": "Suelo (OST_Floors) o cielo raso (OST_Ceilings) por boceto.",
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "category": { "enum": ["OST_Floors", "OST_Ceilings", "OST_StructuralFoundation"] },
+        "outline": { "$ref": "comun.schema.json#/$defs/contorno" },
+        "offset": { "description": "Cara de referencia respecto al nivel: superior para suelos, inferior para cielos rasos.", "$ref": "comun.schema.json#/$defs/longitud" },
+        "referenceFace": { "enum": ["top", "bottom"] },
+        "thickness": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "isShapeEdited": { "description": "SlabShapeEditor con puntos modificados o pendiente: viaja como Forma (route G).", "type": "boolean" },
+        "slopeAngle": { "$ref": "comun.schema.json#/$defs/angulo" },
+        "isStructural": { "type": "boolean" },
+        "area": { "description": "HOST_AREA_COMPUTED de Revit (m²), para comprobar lo creado.", "type": "number", "minimum": 0 },
+        "boundingBox": { "$ref": "#/$defs/caja3" }
+      },
+      "required": ["category", "levelUniqueId", "typeUniqueId", "outline", "offset", "referenceFace", "thickness", "isShapeEdited"],
+      "unevaluatedProperties": false
+    },
+    "cubierta": {
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "category": { "const": "OST_Roofs" },
+        "kind": { "enum": ["footprint", "extrusion"] },
+        "baseOffset": { "$ref": "comun.schema.json#/$defs/longitud" },
+        "thickness": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "edges": {
+          "description": "FootPrintRoof: un borde por segmento del contorno.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "curve": { "$ref": "comun.schema.json#/$defs/curva2" },
+              "definesSlope": { "type": "boolean" },
+              "slopeAngle": { "$ref": "comun.schema.json#/$defs/angulo" },
+              "overhang": { "$ref": "comun.schema.json#/$defs/longitud" },
+              "offset": { "$ref": "comun.schema.json#/$defs/longitud" }
+            },
+            "required": ["curve", "definesSlope"],
+            "additionalProperties": false
+          },
+          "minItems": 3
+        },
+        "holes": { "type": "array", "items": { "$ref": "comun.schema.json#/$defs/bucle" } },
+        "boundingBox": { "$ref": "#/$defs/caja3" }
+      },
+      "required": ["category", "kind", "levelUniqueId", "typeUniqueId", "baseOffset", "thickness"],
+      "if": { "properties": { "kind": { "const": "footprint" } } },
+      "then": { "required": ["edges"] },
+      "else": { "required": ["geometryKey"] },
+      "unevaluatedProperties": false
+    },
+    "columna": {
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "category": { "enum": ["OST_Columns", "OST_StructuralColumns"] },
+        "location": { "description": "Centro de la sección en la base; z = cota absoluta de la base (nivel + baseOffset).", "$ref": "comun.schema.json#/$defs/punto3" },
+        "rotation": { "description": "Giro en planta de la sección (antihorario): width va por el eje x local girado.", "$ref": "comun.schema.json#/$defs/angulo" },
+        "section": { "$ref": "#/$defs/seccion" },
+        "baseOffset": { "$ref": "comun.schema.json#/$defs/longitud" },
+        "height": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "topLevelUniqueId": { "anyOf": [{ "$ref": "comun.schema.json#/$defs/uniqueIdRef" }, { "type": "null" }] },
+        "topOffset": { "$ref": "comun.schema.json#/$defs/longitud" },
+        "slanted": { "description": "Columna inclinada: eje 3D (LocationCurve).", "$ref": "comun.schema.json#/$defs/curva3" },
+        "isStructural": { "type": "boolean" },
+        "materialUniqueId": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" },
+        "boundingBox": { "$ref": "#/$defs/caja3" }
+      },
+      "required": ["category", "levelUniqueId", "typeUniqueId", "location", "rotation", "section", "baseOffset", "height"],
+      "unevaluatedProperties": false
+    },
+    "viga": {
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "category": { "const": "OST_StructuralFraming" },
+        "axis": { "description": "Eje en coordenadas absolutas (no relativas al nivel).", "$ref": "comun.schema.json#/$defs/curva3" },
+        "section": { "$ref": "#/$defs/seccion" },
+        "rotation": { "description": "Giro de la sección alrededor del eje.", "$ref": "comun.schema.json#/$defs/angulo" },
+        "zJustification": { "enum": ["Top", "Center", "Origin", "Bottom"] },
+        "yJustification": { "enum": ["Left", "Center", "Origin", "Right"] },
+        "zOffset": { "description": "Desfase Z de la justificación (Z_OFFSET_VALUE).", "$ref": "comun.schema.json#/$defs/longitud" },
+        "yOffset": { "description": "Desfase Y de la justificación (Y_OFFSET_VALUE).", "$ref": "comun.schema.json#/$defs/longitud" },
+        "materialUniqueId": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" },
+        "boundingBox": { "$ref": "#/$defs/caja3" }
+      },
+      "required": ["category", "levelUniqueId", "typeUniqueId", "axis", "section", "rotation", "zJustification"],
+      "unevaluatedProperties": false
+    },
+    "cimentacion": {
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "category": { "const": "OST_StructuralFoundation" },
+        "kind": { "enum": ["isolated", "wall", "slab"] },
+        "location": { "description": "Zapata aislada: centro de la cara superior (cota absoluta).", "$ref": "comun.schema.json#/$defs/punto3" },
+        "rotation": { "$ref": "comun.schema.json#/$defs/angulo" },
+        "width": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "length": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "thickness": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "hostWallUniqueId": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" },
+        "outline": { "description": "Zapata corrida o losa de cimentación: contorno en planta.", "$ref": "comun.schema.json#/$defs/contorno" },
+        "topElevation": { "description": "Cota absoluta de la cara superior.", "$ref": "comun.schema.json#/$defs/longitud" },
+        "materialUniqueId": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" },
+        "boundingBox": { "$ref": "#/$defs/caja3" }
+      },
+      "required": ["category", "kind", "levelUniqueId", "thickness", "topElevation"],
+      "if": { "properties": { "kind": { "const": "isolated" } } },
+      "then": { "required": ["location", "width", "length"] },
+      "else": { "required": ["outline"] },
+      "unevaluatedProperties": false
+    },
+    "escalera": {
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "category": { "const": "OST_Stairs" },
+        "topLevelUniqueId": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" },
+        "baseElevation": { "$ref": "comun.schema.json#/$defs/longitud" },
+        "topElevation": { "$ref": "comun.schema.json#/$defs/longitud" },
+        "actualRiserHeight": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "actualTreadDepth": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "boundingBox": { "$ref": "#/$defs/caja3" },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+              "path": { "description": "Eje del tramo en planta (centro de su ancho), de la primera contrahuella a la última; 2 puntos en un tramo recto.", "type": "array", "items": { "$ref": "comun.schema.json#/$defs/punto2" }, "minItems": 2 },
+              "width": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+              "riserCount": { "type": "integer", "minimum": 1 },
+              "baseElevation": { "description": "Cota absoluta donde arranca el tramo.", "$ref": "comun.schema.json#/$defs/longitud" },
+              "topElevation": { "description": "Cota absoluta donde termina el tramo.", "$ref": "comun.schema.json#/$defs/longitud" }
+            },
+            "required": ["uniqueId", "path", "width", "riserCount", "baseElevation", "topElevation"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "landings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+              "outline": { "$ref": "comun.schema.json#/$defs/bucle" },
+              "elevation": { "description": "Cota absoluta de la cara superior del descanso.", "$ref": "comun.schema.json#/$defs/longitud" },
+              "thickness": { "$ref": "comun.schema.json#/$defs/longitudPositiva" }
+            },
+            "required": ["uniqueId", "outline", "elevation", "thickness"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["category", "levelUniqueId", "baseElevation", "topElevation", "actualRiserHeight", "actualTreadDepth"],
+      "if": { "properties": { "route": { "const": "G" } }, "required": ["route"] },
+      "then": { "required": ["geometryKey"] },
+      "else": { "required": ["runs"] },
+      "unevaluatedProperties": false
+    },
+    "barandilla": {
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "category": { "const": "OST_StairsRailing" },
+        "path": { "type": "array", "items": { "$ref": "comun.schema.json#/$defs/curva3" }, "minItems": 1 },
+        "height": { "description": "Altura del pasamanos superior sobre el camino.", "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "hostUniqueId": { "anyOf": [{ "$ref": "comun.schema.json#/$defs/uniqueIdRef" }, { "type": "null" }] },
+        "boundingBox": { "$ref": "#/$defs/caja3" }
+      },
+      "required": ["category", "path", "height", "geometryKey"],
+      "unevaluatedProperties": false
+    },
+    "habitacion": {
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "category": { "const": "OST_Rooms" },
+        "name": { "type": "string" },
+        "number": { "type": "string" },
+        "department": { "type": ["string", "null"] },
+        "occupancy": { "type": ["string", "null"] },
+        "boundaryLocation": { "description": "SpatialElementBoundaryLocation usado para el contorno.", "enum": ["Finish", "Center", "CoreCenter", "CoreBoundary"] },
+        "boundary": { "$ref": "comun.schema.json#/$defs/contorno" },
+        "area": { "description": "m², tal como lo calcula Revit.", "type": "number", "minimum": 0 },
+        "perimeter": { "type": "number", "minimum": 0 },
+        "volume": { "type": ["number", "null"], "minimum": 0 },
+        "baseOffset": { "$ref": "comun.schema.json#/$defs/longitud" },
+        "upperLimitUniqueId": { "anyOf": [{ "$ref": "comun.schema.json#/$defs/uniqueIdRef" }, { "type": "null" }] },
+        "limitOffset": { "$ref": "comun.schema.json#/$defs/longitud" },
+        "unboundedHeight": { "$ref": "comun.schema.json#/$defs/longitud" },
+        "labelPoint": { "$ref": "comun.schema.json#/$defs/punto2" }
+      },
+      "required": ["category", "levelUniqueId", "name", "number", "boundaryLocation", "boundary", "area"],
+      "unevaluatedProperties": false
+    },
+    "topografia": {
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "category": { "enum": ["OST_Toposolid", "OST_Topography"] },
+        "boundary": { "description": "Contorno 3D exterior.", "type": "array", "items": { "$ref": "comun.schema.json#/$defs/punto3" }, "minItems": 3 },
+        "points": { "description": "Puntos interiores de la forma.", "type": "array", "items": { "$ref": "comun.schema.json#/$defs/punto3" } },
+        "thickness": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "subdivisionOfUniqueId": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" }
+      },
+      "required": ["category", "boundary", "points"],
+      "unevaluatedProperties": false
+    },
+    "ejemplarFamilia": {
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "location": { "$ref": "comun.schema.json#/$defs/punto3" },
+        "rotation": { "$ref": "comun.schema.json#/$defs/angulo" },
+        "mirrored": { "type": "boolean" },
+        "facingFlipped": { "type": "boolean" },
+        "handFlipped": { "type": "boolean" },
+        "size": { "description": "Caja en coordenadas locales de la familia (x ancho, y fondo, z alto).", "$ref": "comun.schema.json#/$defs/punto3" },
+        "hostUniqueId": { "anyOf": [{ "$ref": "comun.schema.json#/$defs/uniqueIdRef" }, { "type": "null" }] }
+      },
+      "required": ["category", "familyName", "typeName", "typeUniqueId", "location", "rotation", "mirrored", "size"],
+      "unevaluatedProperties": false
+    },
+    "formaGenerica": {
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "isInPlace": { "type": "boolean" },
+        "transform": { "$ref": "#/$defs/transformacion" }
+      },
+      "required": ["category", "geometryKey", "transform", "isInPlace"],
+      "unevaluatedProperties": false
+    },
+    "mep": {
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "system": { "enum": ["duct", "pipe", "cableTray", "equipment", "terminal", "fitting"] },
+        "axis": { "$ref": "comun.schema.json#/$defs/curva3" },
+        "location": { "$ref": "comun.schema.json#/$defs/punto3" },
+        "rotation": { "$ref": "comun.schema.json#/$defs/angulo" },
+        "section": { "$ref": "#/$defs/seccion" },
+        "systemName": { "type": ["string", "null"] }
+      },
+      "required": ["category", "system"],
+      "unevaluatedProperties": false
+    },
+    "omitido": {
+      "type": "object",
+      "properties": {
+        "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+        "category": { "type": "string" },
+        "reason": { "type": "string", "minLength": 1 },
+        "manualProcedure": { "type": ["string", "null"] }
+      },
+      "required": ["uniqueId", "category", "reason"],
+      "additionalProperties": false
+    }
+  }
+}

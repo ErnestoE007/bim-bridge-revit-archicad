@@ -1,0 +1,130 @@
+"""Fase 13 · Parámetros de Revit como propiedades de Archicad (grupo «Revit») y código de montaje como clasificación,
+con las reglas medidas en P15: valor por defecto obligatorio, disponibilidad, números con punto al escribir."""
+import json
+import shutil
+
+import pytest
+
+from bimbridge_ac import importacion, propiedades
+from bimbridge_ac.configuracion import cargar_configuracion
+from test_paleta import ArchicadFalso
+
+ETIQUETA = propiedades.ETIQUETA
+
+
+@pytest.fixture
+def paquete(raiz, tmp_path):
+    destino = tmp_path / "BIM Bridge" / "Caso Patron.bimbridge"
+    shutil.copytree(raiz / "caso_patron" / "paquete", destino)
+    return destino
+
+
+def _editar(paquete, cambio):
+    modelo = json.loads((paquete / "model.json").read_text(encoding="utf-8"))
+    cambio(modelo)
+    (paquete / "model.json").write_text(json.dumps(modelo, ensure_ascii=False), encoding="utf-8")
+    return modelo
+
+
+def _importar(falso, paquete):
+    prep = importacion.preparar(falso, paquete, config=cargar_configuracion(), carpeta_estado=paquete.parent / "estado")
+    informe = importacion.nuevo_informe(prep)
+    assert importacion.importar(falso, prep, informe)
+    return prep, [it for it in informe.items if it["category"] == ETIQUETA]
+
+
+def _valores(falso, nombre):
+    pid = next(g for g, p in falso.muros.props.items() if p["nombre"] == nombre)
+    return {g: t for (g, q), t in falso.muros.valores_prop.items() if q == pid}
+
+
+def test_los_parametros_llegan_como_propiedades_del_grupo_revit(paquete):
+    modelo = json.loads((paquete / "model.json").read_text(encoding="utf-8"))
+    con = [e for lista in modelo["elements"].values() for e in lista
+           if any(v is not None for v in (e.get("parameters") or {}).values())]
+    falso = ArchicadFalso()
+    prep, items = _importar(falso, paquete)
+    assert [it["message"] for it in items if it["status"] == "error"] == []
+    hechos = [it for it in items if it["status"] == "updated"]
+    assert len(hechos) + sum(1 for it in items if it["status"] == "skipped") == len(con)
+    assert len(hechos) >= 20
+    assert list(falso.muros.grupos_prop.values()) == ["Revit"]
+    assert {p["nombre"] for p in falso.muros.props.values()} >= {"Marca", "Función", "Resistencia al fuego"}
+    assert "Exterior" in _valores(falso, "Función").values()
+    assert prep.plan_propiedades.describir()[0].startswith("Escribir ")
+
+
+def test_reimportar_reutiliza_las_propiedades(paquete):
+    falso = ArchicadFalso()
+    _importar(falso, paquete)
+    antes = dict(falso.muros.props)
+    _prep, items = _importar(falso, paquete)
+    assert falso.muros.props.keys() == antes.keys()
+    assert [it["message"] for it in items if it["status"] == "error"] == []
+
+
+def test_cambiar_un_parametro_no_rehace_el_elemento(paquete):
+    falso = ArchicadFalso()
+    _importar(falso, paquete)
+    muros = set(falso.muros.muros)
+
+    def cambio(m):
+        m["elements"]["walls"][0]["parameters"]["Resistencia al fuego"] = "EI 240"
+    _editar(paquete, cambio)
+    _importar(falso, paquete)
+    assert set(falso.muros.muros) == muros
+    assert "EI 240" in _valores(falso, "Resistencia al fuego").values()
+
+
+def test_numeros_si_no_y_codigo_de_montaje(paquete):
+    def cambio(m):
+        w = m["elements"]["walls"][0]
+        w["parameters"].update({"Área": 14.88, "Estructural": True, "Código de montaje": "B2010",
+                                "Descripción de montaje": "Muros exteriores"})
+        m["parameterDefinitions"] += [
+            {"name": "Estructural", "dataType": "autodesk.spec:spec.bool-1.0.0", "storageType": "Integer", "unit": "", "isInstance": True},
+            {"name": "Código de montaje", "dataType": "autodesk.spec:spec.string-2.0.0", "storageType": "String", "unit": "", "isInstance": False},
+            {"name": "Descripción de montaje", "dataType": "autodesk.spec:spec.string-2.0.0", "storageType": "String", "unit": "", "isInstance": False}]
+    modelo = _editar(paquete, cambio)
+    falso = ArchicadFalso()
+    prep, items = _importar(falso, paquete)
+    assert [it["message"] for it in items if it["status"] == "error"] == []
+    tipos = {p.nombre: p.tipo for p in prep.plan_propiedades.propiedades}
+    assert tipos["Área"] == "area" and tipos["Estructural"] == "string"
+    guid = prep.estado.guid_de(modelo["elements"]["walls"][0]["uniqueId"])
+    assert _valores(falso, "Área")[guid] == "14,88"
+    assert _valores(falso, "Estructural")[guid] == "Sí"
+    sistema = next(g for g, s in falso.muros.sistemas.items() if s["name"] == propiedades.SISTEMA)
+    item = falso.muros.clasificaciones[(guid, sistema)]
+    assert next(i for i in falso.muros.items_planos(sistema) if i["guid"] == item)["id"] == "B2010"
+    muro = next(it for it in items if it["archicadGuid"] == guid)
+    assert "clasificado como B2010" in muro["message"]
+
+
+def test_detecta_un_valor_que_archicad_no_guardo(paquete):
+    falso = ArchicadFalso()
+    original = falso.muros._SetPropertyValuesOfElements
+
+    def pierde(p):
+        r = original(p)
+        for x in p["elementPropertyValues"]:
+            falso.muros.valores_prop.pop((x["elementId"]["guid"], x["propertyId"]["guid"]), None)
+        return r
+    falso.muros._SetPropertyValuesOfElements = pierde
+    _prep, items = _importar(falso, paquete)
+    assert any(it["status"] == "error" and "en Revit" in it["message"] for it in items)
+
+
+@pytest.mark.parametrize("leido, valor, tipo, esperado", [
+    ("2,75", 2.75, "length", True), ("2,76", 2.755, "length", True), ("2,70", 2.75, "length", False),
+    ("12.500", 12.5, "number", True), ("1.200,50", 1200.5, "area", True), ("7", 7, "integer", True),
+    ("Sí", True, "string", True), ("Exterior", "Exterior", "string", True),
+])
+def test_coincide(leido, valor, tipo, esperado):
+    assert propiedades.coincide(valor, leido, tipo) is esperado
+
+
+def test_texto_con_punto_decimal():
+    assert propiedades.texto(12.5, "number") == "12.5"
+    assert propiedades.texto(3.0, "area") == "3"
+    assert propiedades.texto(False, "string") == "No"

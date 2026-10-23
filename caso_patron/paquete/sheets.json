@@ -1,0 +1,290 @@
+{
+ "schemaVersion": "4.0.0",
+ "sheets": [
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000107d",
+   "number": "A-101",
+   "name": "Plantas",
+   "browserFolders": [
+    "Arquitectura",
+    "Plantas"
+   ],
+   "titleBlock": {
+    "familyName": "Cajetín A1",
+    "typeName": "A1 horizontal",
+    "width": 0.841,
+    "height": 0.594
+   },
+   "parameters": {
+    "Dibujado por": "EE",
+    "Revisado por": "JE",
+    "Fecha de emisión": "2026-10-15"
+   },
+   "viewports": [
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000107e",
+     "viewUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000106a",
+     "center": {
+      "x": 0.22,
+      "y": 0.32
+     },
+     "outline": {
+      "min": {
+       "x": 0.14,
+       "y": 0.26
+      },
+      "max": {
+       "x": 0.3,
+       "y": 0.38
+      }
+     },
+     "rotation": "None"
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000107f",
+     "viewUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000106b",
+     "center": {
+      "x": 0.55,
+      "y": 0.32
+     },
+     "outline": {
+      "min": {
+       "x": 0.47,
+       "y": 0.26
+      },
+      "max": {
+       "x": 0.63,
+       "y": 0.38
+      }
+     },
+     "rotation": "None"
+    }
+   ],
+   "schedules": [],
+   "revisions": [
+    {
+     "sequence": 1,
+     "number": "A",
+     "date": "2026-10-01",
+     "description": "Anteproyecto",
+     "issuedBy": "EE"
+    },
+    {
+     "sequence": 2,
+     "number": "B",
+     "date": "2026-10-15",
+     "description": "Revisión cliente",
+     "issuedBy": "EE"
+    }
+   ]
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001080",
+   "number": "A-201",
+   "name": "Secciones y alzados",
+   "browserFolders": [
+    "Arquitectura",
+    "Secciones"
+   ],
+   "titleBlock": {
+    "familyName": "Cajetín A1",
+    "typeName": "A1 horizontal",
+    "width": 0.841,
+    "height": 0.594
+   },
+   "parameters": {
+    "Dibujado por": "EE"
+   },
+   "viewports": [
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001081",
+     "viewUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000106c",
+     "center": {
+      "x": 0.2,
+      "y": 0.4
+     },
+     "outline": {
+      "min": {
+       "x": 0.05,
+       "y": 0.33
+      },
+      "max": {
+       "x": 0.35,
+       "y": 0.47
+      }
+     },
+     "rotation": "None"
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001082",
+     "viewUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000106d",
+     "center": {
+      "x": 0.2,
+      "y": 0.18
+     },
+     "outline": {
+      "min": {
+       "x": 0.05,
+       "y": 0.11
+      },
+      "max": {
+       "x": 0.35,
+       "y": 0.25
+      }
+     },
+     "rotation": "None"
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001083",
+     "viewUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000106e",
+     "center": {
+      "x": 0.58,
+      "y": 0.3
+     },
+     "outline": {
+      "min": {
+       "x": 0.455,
+       "y": 0.21
+      },
+      "max": {
+       "x": 0.705,
+       "y": 0.39
+      }
+     },
+     "rotation": "None"
+    }
+   ],
+   "schedules": [],
+   "revisions": [
+    {
+     "sequence": 1,
+     "number": "A",
+     "date": "2026-10-01",
+     "description": "Anteproyecto",
+     "issuedBy": "EE"
+    }
+   ]
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001084",
+   "number": "A-501",
+   "name": "Detalles",
+   "browserFolders": [
+    "Arquitectura",
+    "Detalles"
+   ],
+   "titleBlock": {
+    "familyName": "Cajetín A3",
+    "typeName": "A3 horizontal",
+    "width": 0.42,
+    "height": 0.297
+   },
+   "parameters": {},
+   "viewports": [
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001085",
+     "viewUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001071",
+     "center": {
+      "x": 0.1,
+      "y": 0.15
+     },
+     "outline": {
+      "min": {
+       "x": 0.05,
+       "y": 0.1
+      },
+      "max": {
+       "x": 0.15,
+       "y": 0.2
+      }
+     },
+     "rotation": "None"
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001086",
+     "viewUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001075",
+     "center": {
+      "x": 0.24,
+      "y": 0.15
+     },
+     "outline": {
+      "min": {
+       "x": 0.19,
+       "y": 0.1
+      },
+      "max": {
+       "x": 0.29,
+       "y": 0.2
+      }
+     },
+     "rotation": "None"
+    }
+   ],
+   "schedules": [],
+   "revisions": []
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001087",
+   "number": "A-601",
+   "name": "Tablas y leyendas",
+   "browserFolders": [
+    "Arquitectura"
+   ],
+   "titleBlock": {
+    "familyName": "Cajetín A3",
+    "typeName": "A3 horizontal",
+    "width": 0.42,
+    "height": 0.297
+   },
+   "parameters": {},
+   "viewports": [
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001088",
+     "viewUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001078",
+     "center": {
+      "x": 0.32,
+      "y": 0.2
+     },
+     "outline": {
+      "min": {
+       "x": 0.28,
+       "y": 0.16
+      },
+      "max": {
+       "x": 0.36,
+       "y": 0.24
+      }
+     },
+     "rotation": "None"
+    }
+   ],
+   "schedules": [
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001089",
+     "scheduleUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000107a",
+     "point": {
+      "x": 0.02,
+      "y": 0.28
+     }
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000108a",
+     "scheduleUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000107b",
+     "point": {
+      "x": 0.02,
+      "y": 0.19
+     }
+    },
+    {
+     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000108b",
+     "scheduleUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000107c",
+     "point": {
+      "x": 0.02,
+      "y": 0.1
+     }
+    }
+   ],
+   "revisions": []
+  }
+ ]
+}

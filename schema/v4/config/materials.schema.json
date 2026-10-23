@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bimbridge.local/schema/v4/config/materials.schema.json",
+  "title": "config/materials.json · material de Revit → atributos de Archicad",
+  "description": "Si un material de Revit tiene regla, se usa ese Material de construcción existente. Si no, se crea uno nuevo con el nombre y color de Revit (Fase 3).",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": "4.0.0" },
+    "createMissing": { "type": "boolean" },
+    "namePrefix": { "description": "Prefijo para los atributos creados, p. ej. 'RVT - '.", "type": "string" },
+    "mappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "revitMaterial": { "type": "string", "minLength": 1 },
+          "buildingMaterial": { "type": "string", "minLength": 1 },
+          "surface": { "type": "string" },
+          "cutFill": { "type": "string" }
+        },
+        "required": ["revitMaterial", "buildingMaterial"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "createMissing", "mappings"],
+  "additionalProperties": false
+}

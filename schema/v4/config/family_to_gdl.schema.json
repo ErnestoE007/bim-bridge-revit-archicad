@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bimbridge.local/schema/v4/config/family_to_gdl.schema.json",
+  "title": "config/family_to_gdl.json · familia de Revit → objeto GDL",
+  "description": "libraryPartName debe existir en GetAvailableLibraryParts de la biblioteca cargada (se comprueba al importar). Sin mapeo, el elemento va como Forma con su geometría exacta.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": "4.0.0" },
+    "mappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": { "type": "string", "pattern": "^OST_[A-Za-z0-9_]+$" },
+          "familyName": { "type": "string", "minLength": 1 },
+          "typeName": { "description": "Opcional: si falta, vale para todos los tipos de la familia.", "type": "string" },
+          "libraryPartName": { "type": "string", "minLength": 1 },
+          "parameterMap": {
+            "description": "Parámetro de Revit → parámetro GDL.",
+            "type": "object",
+            "additionalProperties": { "type": "string", "minLength": 1 }
+          }
+        },
+        "required": ["familyName", "libraryPartName"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "mappings"],
+  "additionalProperties": false
+}

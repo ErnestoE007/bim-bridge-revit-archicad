@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bimbridge.local/schema/v4/comun.schema.json",
+  "title": "Definiciones comunes del contrato .bimbridge v4",
+  "description": "Unidades: metros y radianes. Coordenadas en el sistema elegido en manifest.coordinateOrigin. Identificador de todo elemento: el UniqueId de Revit.",
+  "$defs": {
+    "uniqueId": {
+      "description": "UniqueId de Revit: GUID del documento + '-' + ElementId en hexadecimal (8 dígitos).",
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}-[0-9a-fA-F]{8}$"
+    },
+    "uniqueIdRef": {
+      "description": "Referencia a otro elemento por su UniqueId. Debe existir en el paquete (lo comprueba la verificación de referencias).",
+      "$ref": "#/$defs/uniqueId"
+    },
+    "longitud": { "description": "Metros.", "type": "number" },
+    "longitudPositiva": { "description": "Metros, mayor que cero.", "type": "number", "exclusiveMinimum": 0 },
+    "angulo": { "description": "Radianes.", "type": "number" },
+    "punto2": {
+      "type": "object",
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" } },
+      "required": ["x", "y"],
+      "additionalProperties": false
+    },
+    "punto3": {
+      "type": "object",
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" } },
+      "required": ["x", "y", "z"],
+      "additionalProperties": false
+    },
+    "vector3": {
+      "description": "Vector unitario.",
+      "$ref": "#/$defs/punto3"
+    },
+    "curva2": {
+      "description": "Segmento en planta. Un arco lleva arcAngle con signo: positivo si va en sentido antihorario de start a end, visto desde +Z.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": { "const": "line" },
+            "start": { "$ref": "#/$defs/punto2" },
+            "end": { "$ref": "#/$defs/punto2" }
+          },
+          "required": ["type", "start", "end"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "const": "arc" },
+            "start": { "$ref": "#/$defs/punto2" },
+            "end": { "$ref": "#/$defs/punto2" },
+            "center": { "$ref": "#/$defs/punto2" },
+            "radius": { "$ref": "#/$defs/longitudPositiva" },
+            "arcAngle": { "description": "Radianes, distinto de cero, con signo (antihorario positivo).", "type": "number", "not": { "const": 0 } }
+          },
+          "required": ["type", "start", "end", "center", "radius", "arcAngle"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "curva3": {
+      "description": "Segmento 3D (vigas, columnas inclinadas, caminos de barandilla).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": { "const": "line" },
+            "start": { "$ref": "#/$defs/punto3" },
+            "end": { "$ref": "#/$defs/punto3" }
+          },
+          "required": ["type", "start", "end"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "const": "arc" },
+            "start": { "$ref": "#/$defs/punto3" },
+            "end": { "$ref": "#/$defs/punto3" },
+            "center": { "$ref": "#/$defs/punto3" },
+            "radius": { "$ref": "#/$defs/longitudPositiva" },
+            "normal": { "$ref": "#/$defs/vector3" },
+            "arcAngle": { "type": "number", "not": { "const": 0 } }
+          },
+          "required": ["type", "start", "end", "center", "radius", "normal", "arcAngle"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "bucle": {
+      "description": "Contorno cerrado: puntos sin repetir el primero al final. arcs usa índices de points; arcAngle positivo = antihorario de begIndex a endIndex.",
+      "type": "object",
+      "properties": {
+        "points": { "type": "array", "items": { "$ref": "#/$defs/punto2" }, "minItems": 3 },
+        "arcs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "begIndex": { "type": "integer", "minimum": 0 },
+              "endIndex": { "type": "integer", "minimum": 0 },
+              "arcAngle": { "type": "number", "not": { "const": 0 } }
+            },
+            "required": ["begIndex", "endIndex", "arcAngle"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["points"],
+      "additionalProperties": false
+    },
+    "contorno": {
+      "description": "Primer bucle = exterior; los demás = huecos.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/bucle" },
+      "minItems": 1
+    },
+    "colorRGB": {
+      "description": "Componentes de 0 a 1.",
+      "type": "object",
+      "properties": {
+        "red": { "type": "number", "minimum": 0, "maximum": 1 },
+        "green": { "type": "number", "minimum": 0, "maximum": 1 },
+        "blue": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "required": ["red", "green", "blue"],
+      "additionalProperties": false
+    },
+    "valorParametro": {
+      "description": "Valor ya convertido a unidades del contrato (m, m², m³, rad). null = el parámetro existe pero no tiene valor.",
+      "type": ["string", "number", "integer", "boolean", "null"]
+    },
+    "parametros": {
+      "description": "Parámetros de la lista blanca: nombre → valor. Las definiciones están en model.parameterDefinitions.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/valorParametro" }
+    },
+    "ruta": {
+      "description": "Cómo se traslada: N nativo paramétrico, G nativo geométrico (Forma/Malla), 2D, H híbrido (IFC, módulo, DWG/PDF), X no traducible.",
+      "type": "string",
+      "enum": ["N", "G", "2D", "H", "X"]
+    },
+    "elementoBase": {
+      "description": "Campos comunes a todo elemento de modelo.",
+      "type": "object",
+      "properties": {
+        "uniqueId": { "$ref": "#/$defs/uniqueId" },
+        "elementId": { "description": "ElementId numérico de Revit (solo informativo; cambia entre copias del archivo).", "type": "integer" },
+        "category": { "description": "BuiltInCategory de Revit, p. ej. OST_Walls.", "type": "string", "pattern": "^OST_[A-Za-z0-9_]+$" },
+        "typeUniqueId": { "$ref": "#/$defs/uniqueIdRef" },
+        "familyName": { "type": "string" },
+        "typeName": { "type": "string" },
+        "levelUniqueId": { "$ref": "#/$defs/uniqueIdRef" },
+        "phaseCreated": { "type": ["string", "null"] },
+        "phaseDemolished": { "type": ["string", "null"] },
+        "designOptionUniqueId": { "anyOf": [{ "$ref": "#/$defs/uniqueIdRef" }, { "type": "null" }] },
+        "groupUniqueId": { "anyOf": [{ "$ref": "#/$defs/uniqueIdRef" }, { "type": "null" }] },
+        "workset": { "type": ["string", "null"] },
+        "mark": { "type": ["string", "null"] },
+        "comments": { "type": ["string", "null"] },
+        "route": { "$ref": "#/$defs/ruta" },
+        "parameters": { "$ref": "#/$defs/parametros" },
+        "geometryKey": { "description": "Clave en model.geometries cuando el elemento viaja como Forma (ruta G).", "type": "string" }
+      },
+      "required": ["uniqueId", "category", "route"]
+    }
+  }
+}

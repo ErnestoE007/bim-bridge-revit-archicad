@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bimbridge.local/schema/v4/manifest.schema.json",
+  "title": "manifest.json · contrato .bimbridge v4",
+  "description": "Primer archivo que lee el inyector: dice qué versión de contrato trae el paquete y de dónde salió.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "description": "Versión semántica del contrato. El inyector acepta el mismo número mayor.", "type": "string", "pattern": "^4\\.[0-9]+\\.[0-9]+$" },
+    "producer": {
+      "type": "object",
+      "properties": {
+        "name": { "const": "BimBridge.Revit" },
+        "version": { "type": "string" }
+      },
+      "required": ["name", "version"],
+      "additionalProperties": false
+    },
+    "revit": {
+      "type": "object",
+      "properties": {
+        "versionNumber": { "description": "Application.VersionNumber, p. ej. 2026.", "type": "string", "pattern": "^20[0-9]{2}$" },
+        "versionBuild": { "type": "string" },
+        "language": { "type": "string" }
+      },
+      "required": ["versionNumber", "versionBuild"],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "fileName": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "documentUniqueId": { "description": "GUID del documento: prefijo común de los UniqueId. Identifica el proyecto entre reimportaciones.", "type": "string" },
+        "isWorkshared": { "type": "boolean" }
+      },
+      "required": ["fileName", "documentUniqueId"],
+      "additionalProperties": false
+    },
+    "exportedAt": { "type": "string", "format": "date-time" },
+    "exportedBy": { "type": "string" },
+    "coordinateOrigin": { "enum": ["projectBasePoint", "surveyPoint", "internalOrigin"] },
+    "units": {
+      "type": "object",
+      "properties": {
+        "length": { "const": "m" },
+        "angle": { "const": "rad" }
+      },
+      "required": ["length", "angle"],
+      "additionalProperties": false
+    },
+    "profile": { "description": "Perfil de exportación elegido en la interfaz.", "type": "string" },
+    "contents": {
+      "description": "Archivos del paquete, con su huella para detectar corrupción.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["model", "views", "sheets", "schedule", "schedule-csv", "ifc", "pdf", "dwg", "log", "other"] },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        },
+        "required": ["path", "kind"],
+        "additionalProperties": false
+      }
+    },
+    "counts": { "description": "Conteo por categoría exportada.", "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+  },
+  "required": ["schemaVersion", "producer", "revit", "source", "exportedAt", "coordinateOrigin", "units", "contents"],
+  "additionalProperties": false
+}

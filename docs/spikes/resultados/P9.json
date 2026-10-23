@@ -1,0 +1,1434 @@
+{
+ "prueba": "P9",
+ "fecha": "2026-10-20T01:09:14+00:00",
+ "conclusion": "A: z 0.500…2.500 (relativa = 3.7…5.7), ancho x 0.510 (0.510 si width va por x). C: x 135.850…136.150. D: z 0.000…0.500. E: z 1.000…1.500. F: z 0.746…2.312. Todo borrado.",
+ "datos": {
+  "pisos": [
+   {
+    "index": -1,
+    "floorId": 4,
+    "dispOnSections": true,
+    "level": -3,
+    "height": 3,
+    "name": "Sótano",
+    "ifcId": "2Y4i92DxPCBvT$tUetL$Hd"
+   },
+   {
+    "index": 0,
+    "floorId": 1,
+    "dispOnSections": true,
+    "level": 0,
+    "height": 3.2,
+    "name": "Planta baja",
+    "ifcId": "1oZ0wPs_PE8ANCPg3bIs4j"
+   },
+   {
+    "index": 1,
+    "floorId": 2,
+    "dispOnSections": true,
+    "level": 3.2,
+    "height": 3.2,
+    "name": "Planta 1",
+    "ifcId": "2F0V3QPDDFMRTpJqxqPeZR"
+   },
+   {
+    "index": 2,
+    "floorId": 3,
+    "dispOnSections": true,
+    "level": 6.4,
+    "height": 3.2,
+    "name": "Planta 2",
+    "ifcId": "3y21AUC9X4yAqzLGUny16E"
+   },
+   {
+    "index": 3,
+    "floorId": 5,
+    "dispOnSections": true,
+    "level": 9.6,
+    "height": 3,
+    "name": "Cubierta",
+    "ifcId": "0qOOMwZaHDQOTzIgE7srXv"
+   }
+  ],
+  "elementos": [
+   {
+    "nombre": "A columna piso 1 z 0.5 30x50 giro 30",
+    "guid": "A5120AAE-9BA0-4EB8-8621-3DF44C30AD15",
+    "floorIndex": 1,
+    "detalles": {
+     "origin": {
+      "x": 130,
+      "y": 0
+     },
+     "coreAnchor": "Center",
+     "zCoordinate": 0.5,
+     "height": 2,
+     "bottomOffset": -2.7,
+     "axisRotationAngle": 0.523598776,
+     "isSlanted": false,
+     "slantAngle": 1.570796327,
+     "slantDirectionAngle": 0,
+     "isFlipped": false,
+     "wrapping": false,
+     "topOffset": -0.2,
+     "relativeTopStory": 0,
+     "cutFillPen": {
+      "overridden": false
+     },
+     "cutFillBackgroundPen": {
+      "overridden": false
+     },
+     "coverFill": {
+      "use": true,
+      "useFromSurface": false,
+      "orientationComesFrom3D": false,
+      "fillId": {
+       "guid": "1D87AE9A-3C74-4A1A-BE7C-56B7651F0F3C"
+      },
+      "foregroundPen": 88,
+      "backgroundPen": -1,
+      "transformationType": "Global",
+      "transformation": {
+       "origin": {
+        "x": 0,
+        "y": 0
+       },
+       "xAxis": {
+        "x": 1,
+        "y": 0
+       },
+       "yAxis": {
+        "x": 0,
+        "y": 1
+       }
+      }
+     },
+     "width": 0.3,
+     "depth": 0.5,
+     "isWidthAndHeightLinked": false,
+     "circleBased": false,
+     "buildingMaterialId": {
+      "guid": "922C639B-9875-48DF-A3FC-E0A8AC5F2839"
+     }
+    },
+    "caja": {
+     "xMin": 129.745096189,
+     "xMax": 130.254903811,
+     "yMin": -0.291506351,
+     "yMax": 0.291506351,
+     "zMin": 0.5,
+     "zMax": 2.5
+    }
+   },
+   {
+    "nombre": "B columna circular 40",
+    "guid": "B2E2E4D4-CB98-400F-B924-DAE08AED1191",
+    "floorIndex": 0,
+    "detalles": {
+     "origin": {
+      "x": 133,
+      "y": 0
+     },
+     "coreAnchor": "Center",
+     "zCoordinate": 0,
+     "height": 3.2,
+     "bottomOffset": 0,
+     "axisRotationAngle": 0,
+     "isSlanted": false,
+     "slantAngle": 1.570796327,
+     "slantDirectionAngle": 0,
+     "isFlipped": false,
+     "wrapping": false,
+     "topOffset": -0.2,
+     "relativeTopStory": 0,
+     "cutFillPen": {
+      "overridden": false
+     },
+     "cutFillBackgroundPen": {
+      "overridden": false
+     },
+     "coverFill": {
+      "use": true,
+      "useFromSurface": false,
+      "orientationComesFrom3D": false,
+      "fillId": {
+       "guid": "1D87AE9A-3C74-4A1A-BE7C-56B7651F0F3C"
+      },
+      "foregroundPen": 88,
+      "backgroundPen": -1,
+      "transformationType": "Global",
+      "transformation": {
+       "origin": {
+        "x": 0,
+        "y": 0
+       },
+       "xAxis": {
+        "x": 1,
+        "y": 0
+       },
+       "yAxis": {
+        "x": 0,
+        "y": 1
+       }
+      }
+     },
+     "width": 0.4,
+     "depth": 0.4,
+     "isWidthAndHeightLinked": true,
+     "circleBased": true,
+     "buildingMaterialId": {
+      "guid": "922C639B-9875-48DF-A3FC-E0A8AC5F2839"
+     }
+    },
+    "caja": {
+     "xMin": 132.8,
+     "xMax": 133.2,
+     "yMin": -0.2,
+     "yMax": 0.2,
+     "zMin": 0,
+     "zMax": 3.2
+    }
+   },
+   {
+    "nombre": "C columna inclinada 76",
+    "guid": "0BD7C587-C968-4370-8979-B6E892B9FB8D",
+    "floorIndex": 0,
+    "detalles": {
+     "origin": {
+      "x": 136,
+      "y": 0
+     },
+     "coreAnchor": "Center",
+     "zCoordinate": 0,
+     "height": 3.2,
+     "bottomOffset": 0,
+     "axisRotationAngle": 0,
+     "isSlanted": true,
+     "slantAngle": 1.326450232,
+     "slantDirectionAngle": 0,
+     "isFlipped": false,
+     "wrapping": false,
+     "topOffset": -0.2,
+     "relativeTopStory": 0,
+     "cutFillPen": {
+      "overridden": false
+     },
+     "cutFillBackgroundPen": {
+      "overridden": false
+     },
+     "coverFill": {
+      "use": true,
+      "useFromSurface": false,
+      "orientationComesFrom3D": false,
+      "fillId": {
+       "guid": "1D87AE9A-3C74-4A1A-BE7C-56B7651F0F3C"
+      },
+      "foregroundPen": 88,
+      "backgroundPen": -1,
+      "transformationType": "Global",
+      "transformation": {
+       "origin": {
+        "x": 0,
+        "y": 0
+       },
+       "xAxis": {
+        "x": 1,
+        "y": 0
+       },
+       "yAxis": {
+        "x": 0,
+        "y": 1
+       }
+      }
+     },
+     "width": 0.3,
+     "depth": 0.3,
+     "isWidthAndHeightLinked": false,
+     "circleBased": false,
+     "buildingMaterialId": {
+      "guid": "922C639B-9875-48DF-A3FC-E0A8AC5F2839"
+     }
+    },
+    "caja": {
+     "xMin": 135.85,
+     "xMax": 136.15,
+     "yMin": -0.154592044,
+     "yMax": 0.952441654,
+     "zMin": 0,
+     "zMax": 3.2
+    }
+   },
+   {
+    "nombre": "D viga piso 1 z 0.5 TopCenter",
+    "guid": "64692A07-FAB2-49F1-A365-06726C318B55",
+    "floorIndex": 1,
+    "detalles": {
+     "zCoordinate": 0.5,
+     "begCoordinate": {
+      "x": 130,
+      "y": 10
+     },
+     "endCoordinate": {
+      "x": 136,
+      "y": 10
+     },
+     "level": -2.7,
+     "offset": 0,
+     "slantAngle": 0,
+     "arcAngle": 0,
+     "verticalCurveHeight": 0,
+     "beamShape": "Straight",
+     "isSlanted": false,
+     "isFlipped": false,
+     "profileAngle": 0,
+     "anchorPoint": "TopCenter",
+     "cutFillPen": {
+      "overridden": false
+     },
+     "cutFillBackgroundPen": {
+      "overridden": false
+     },
+     "coverFill": {
+      "use": true,
+      "useFromSurface": false,
+      "orientationComesFrom3D": false,
+      "fillId": {
+       "guid": "1D87AE9A-3C74-4A1A-BE7C-56B7651F0F3C"
+      },
+      "foregroundPen": 90,
+      "backgroundPen": -1,
+      "transformationType": "Global",
+      "transformation": {
+       "origin": {
+        "x": 0,
+        "y": 0
+       },
+       "xAxis": {
+        "x": 1,
+        "y": 0
+       },
+       "yAxis": {
+        "x": 0,
+        "y": 1
+       }
+      }
+     },
+     "holes": [],
+     "width": 0.25,
+     "height": 0.5,
+     "isWidthAndHeightLinked": false,
+     "circleBased": false,
+     "buildingMaterialId": {
+      "guid": "922C639B-9875-48DF-A3FC-E0A8AC5F2839"
+     }
+    },
+    "caja": {
+     "xMin": 130,
+     "xMax": 136,
+     "yMin": 9.875,
+     "yMax": 10.125,
+     "zMin": 0,
+     "zMax": 0.5
+    }
+   },
+   {
+    "nombre": "E viga piso 0 z 1 BottomCenter",
+    "guid": "8D20FA6A-E8A7-40C8-96D7-14876046A82B",
+    "floorIndex": 0,
+    "detalles": {
+     "zCoordinate": 1,
+     "begCoordinate": {
+      "x": 130,
+      "y": 14
+     },
+     "endCoordinate": {
+      "x": 136,
+      "y": 14
+     },
+     "level": 1,
+     "offset": 0,
+     "slantAngle": 0,
+     "arcAngle": 0,
+     "verticalCurveHeight": 0,
+     "beamShape": "Straight",
+     "isSlanted": false,
+     "isFlipped": false,
+     "profileAngle": 0,
+     "anchorPoint": "BottomCenter",
+     "cutFillPen": {
+      "overridden": false
+     },
+     "cutFillBackgroundPen": {
+      "overridden": false
+     },
+     "coverFill": {
+      "use": true,
+      "useFromSurface": false,
+      "orientationComesFrom3D": false,
+      "fillId": {
+       "guid": "1D87AE9A-3C74-4A1A-BE7C-56B7651F0F3C"
+      },
+      "foregroundPen": 90,
+      "backgroundPen": -1,
+      "transformationType": "Global",
+      "transformation": {
+       "origin": {
+        "x": 0,
+        "y": 0
+       },
+       "xAxis": {
+        "x": 1,
+        "y": 0
+       },
+       "yAxis": {
+        "x": 0,
+        "y": 1
+       }
+      }
+     },
+     "holes": [],
+     "width": 0.25,
+     "height": 0.5,
+     "isWidthAndHeightLinked": false,
+     "circleBased": false,
+     "buildingMaterialId": {
+      "guid": "922C639B-9875-48DF-A3FC-E0A8AC5F2839"
+     }
+    },
+    "caja": {
+     "xMin": 130,
+     "xMax": 136,
+     "yMin": 13.875,
+     "yMax": 14.125,
+     "zMin": 1,
+     "zMax": 1.5
+    }
+   },
+   {
+    "nombre": "F viga inclinada 10",
+    "guid": "FEF1E1D4-242B-4546-99C2-063EF321CF9F",
+    "floorIndex": 0,
+    "detalles": {
+     "zCoordinate": 1,
+     "begCoordinate": {
+      "x": 130,
+      "y": 18
+     },
+     "endCoordinate": {
+      "x": 136,
+      "y": 18
+     },
+     "level": 1,
+     "offset": 0,
+     "slantAngle": 0.174532925,
+     "arcAngle": 0,
+     "verticalCurveHeight": 0,
+     "beamShape": "Straight",
+     "isSlanted": true,
+     "isFlipped": false,
+     "profileAngle": 0,
+     "anchorPoint": "Center",
+     "cutFillPen": {
+      "overridden": false
+     },
+     "cutFillBackgroundPen": {
+      "overridden": false
+     },
+     "coverFill": {
+      "use": true,
+      "useFromSurface": false,
+      "orientationComesFrom3D": false,
+      "fillId": {
+       "guid": "1D87AE9A-3C74-4A1A-BE7C-56B7651F0F3C"
+      },
+      "foregroundPen": 90,
+      "backgroundPen": -1,
+      "transformationType": "Global",
+      "transformation": {
+       "origin": {
+        "x": 0,
+        "y": 0
+       },
+       "xAxis": {
+        "x": 1,
+        "y": 0
+       },
+       "yAxis": {
+        "x": 0,
+        "y": 1
+       }
+      }
+     },
+     "holes": [],
+     "width": 0.25,
+     "height": 0.5,
+     "isWidthAndHeightLinked": false,
+     "circleBased": false,
+     "buildingMaterialId": {
+      "guid": "922C639B-9875-48DF-A3FC-E0A8AC5F2839"
+     }
+    },
+    "caja": {
+     "xMin": 130,
+     "xMax": 136,
+     "yMin": 17.875,
+     "yMax": 18.125,
+     "zMin": 0.746143347,
+     "zMax": 2.311818537
+    }
+   }
+  ]
+ },
+ "llamadas": [
+  {
+   "comando": "GetStories",
+   "parametros": null,
+   "respuesta": {
+    "firstStory": -1,
+    "lastStory": 3,
+    "actStory": 0,
+    "skipNullFloor": false,
+    "stories": [
+     {
+      "index": -1,
+      "floorId": 4,
+      "dispOnSections": true,
+      "level": -3,
+      "height": 3,
+      "name": "Sótano",
+      "ifcId": "2Y4i92DxPCBvT$tUetL$Hd"
+     },
+     {
+      "index": 0,
+      "floorId": 1,
+      "dispOnSections": true,
+      "level": 0,
+      "height": 3.2,
+      "name": "Planta baja",
+      "ifcId": "1oZ0wPs_PE8ANCPg3bIs4j"
+     },
+     {
+      "index": 1,
+      "floorId": 2,
+      "dispOnSections": true,
+      "level": 3.2,
+      "height": 3.2,
+      "name": "Planta 1",
+      "ifcId": "2F0V3QPDDFMRTpJqxqPeZR"
+     },
+     {
+      "index": 2,
+      "floorId": 3,
+      "dispOnSections": true,
+      "level": 6.4,
+      "height": 3.2,
+      "name": "Planta 2",
+      "ifcId": "3y21AUC9X4yAqzLGUny16E"
+     },
+     {
+      "index": 3,
+      "floorId": 5,
+      "dispOnSections": true,
+      "level": 9.6,
+      "height": 3,
+      "name": "Cubierta",
+      "ifcId": "0qOOMwZaHDQOTzIgE7srXv"
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "CreateColumns",
+   "parametros": {
+    "columnsData": [
+     {
+      "floorIndex": 1,
+      "coordinates": {
+       "x": 130,
+       "y": 0,
+       "z": 0.5
+      },
+      "height": 2.0,
+      "width": 0.3,
+      "depth": 0.5,
+      "isWidthAndHeightLinked": false,
+      "circleBased": false,
+      "axisRotationAngle": 0.5235987755982988,
+      "coreAnchor": "Center"
+     },
+     {
+      "floorIndex": 0,
+      "coordinates": {
+       "x": 133,
+       "y": 0,
+       "z": 0.0
+      },
+      "height": 3.2,
+      "width": 0.4,
+      "depth": 0.4,
+      "circleBased": true,
+      "coreAnchor": "Center"
+     },
+     {
+      "floorIndex": 0,
+      "coordinates": {
+       "x": 136,
+       "y": 0,
+       "z": 0.0
+      },
+      "height": 3.2,
+      "width": 0.3,
+      "depth": 0.3,
+      "isWidthAndHeightLinked": false,
+      "circleBased": false,
+      "coreAnchor": "Center"
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "A5120AAE-9BA0-4EB8-8621-3DF44C30AD15"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "B2E2E4D4-CB98-400F-B924-DAE08AED1191"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "0BD7C587-C968-4370-8979-B6E892B9FB8D"
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "CreateBeams",
+   "parametros": {
+    "beamsData": [
+     {
+      "floorIndex": 1,
+      "zCoordinate": 0.5,
+      "begCoordinate": {
+       "x": 130,
+       "y": 10
+      },
+      "endCoordinate": {
+       "x": 136,
+       "y": 10
+      },
+      "width": 0.25,
+      "height": 0.5,
+      "isWidthAndHeightLinked": false,
+      "anchorPoint": "TopCenter"
+     },
+     {
+      "floorIndex": 0,
+      "zCoordinate": 1.0,
+      "begCoordinate": {
+       "x": 130,
+       "y": 14
+      },
+      "endCoordinate": {
+       "x": 136,
+       "y": 14
+      },
+      "width": 0.25,
+      "height": 0.5,
+      "isWidthAndHeightLinked": false,
+      "anchorPoint": "BottomCenter"
+     },
+     {
+      "floorIndex": 0,
+      "zCoordinate": 1.0,
+      "begCoordinate": {
+       "x": 130,
+       "y": 18
+      },
+      "endCoordinate": {
+       "x": 136,
+       "y": 18
+      },
+      "width": 0.25,
+      "height": 0.5,
+      "isWidthAndHeightLinked": false,
+      "anchorPoint": "Center",
+      "slantAngle": 0.17453292519943295
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "64692A07-FAB2-49F1-A365-06726C318B55"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "8D20FA6A-E8A7-40C8-96D7-14876046A82B"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "FEF1E1D4-242B-4546-99C2-063EF321CF9F"
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "ModifyColumns",
+   "parametros": {
+    "columnsWithDetails": [
+     {
+      "elementId": {
+       "guid": "0BD7C587-C968-4370-8979-B6E892B9FB8D"
+      },
+      "isSlanted": true,
+      "slantAngle": 1.3264502315156905,
+      "slantDirectionAngle": 0.0
+     }
+    ]
+   },
+   "respuesta": {
+    "executionResults": [
+     {
+      "success": true
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "GetDetailsOfElements",
+   "parametros": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "A5120AAE-9BA0-4EB8-8621-3DF44C30AD15"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "B2E2E4D4-CB98-400F-B924-DAE08AED1191"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "0BD7C587-C968-4370-8979-B6E892B9FB8D"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "64692A07-FAB2-49F1-A365-06726C318B55"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "8D20FA6A-E8A7-40C8-96D7-14876046A82B"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "FEF1E1D4-242B-4546-99C2-063EF321CF9F"
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "detailsOfElements": [
+     {
+      "type": "Column",
+      "floorIndex": 1,
+      "layerIndex": 33,
+      "drawIndex": 7,
+      "id": "Pilar-001",
+      "details": {
+       "origin": {
+        "x": 130,
+        "y": 0
+       },
+       "coreAnchor": "Center",
+       "zCoordinate": 0.5,
+       "height": 2,
+       "bottomOffset": -2.7,
+       "axisRotationAngle": 0.523598776,
+       "isSlanted": false,
+       "slantAngle": 1.570796327,
+       "slantDirectionAngle": 0,
+       "isFlipped": false,
+       "wrapping": false,
+       "topOffset": -0.2,
+       "relativeTopStory": 0,
+       "cutFillPen": {
+        "overridden": false
+       },
+       "cutFillBackgroundPen": {
+        "overridden": false
+       },
+       "coverFill": {
+        "use": true,
+        "useFromSurface": false,
+        "orientationComesFrom3D": false,
+        "fillId": {
+         "guid": "1D87AE9A-3C74-4A1A-BE7C-56B7651F0F3C"
+        },
+        "foregroundPen": 88,
+        "backgroundPen": -1,
+        "transformationType": "Global",
+        "transformation": {
+         "origin": {
+          "x": 0,
+          "y": 0
+         },
+         "xAxis": {
+          "x": 1,
+          "y": 0
+         },
+         "yAxis": {
+          "x": 0,
+          "y": 1
+         }
+        }
+       },
+       "width": 0.3,
+       "depth": 0.5,
+       "isWidthAndHeightLinked": false,
+       "circleBased": false,
+       "buildingMaterialId": {
+        "guid": "922C639B-9875-48DF-A3FC-E0A8AC5F2839"
+       }
+      },
+      "floorPlanPolygons": [
+       {
+        "coordinates": [
+         {
+          "x": 129.995096189,
+          "y": -0.291506351
+         },
+         {
+          "x": 130.254903811,
+          "y": -0.141506351
+         },
+         {
+          "x": 130.004903811,
+          "y": 0.291506351
+         },
+         {
+          "x": 129.745096189,
+          "y": 0.141506351
+         },
+         {
+          "x": 129.995096189,
+          "y": -0.291506351
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "Column",
+      "floorIndex": 0,
+      "layerIndex": 33,
+      "drawIndex": 7,
+      "id": "Pilar-002",
+      "details": {
+       "origin": {
+        "x": 133,
+        "y": 0
+       },
+       "coreAnchor": "Center",
+       "zCoordinate": 0,
+       "height": 3.2,
+       "bottomOffset": 0,
+       "axisRotationAngle": 0,
+       "isSlanted": false,
+       "slantAngle": 1.570796327,
+       "slantDirectionAngle": 0,
+       "isFlipped": false,
+       "wrapping": false,
+       "topOffset": -0.2,
+       "relativeTopStory": 0,
+       "cutFillPen": {
+        "overridden": false
+       },
+       "cutFillBackgroundPen": {
+        "overridden": false
+       },
+       "coverFill": {
+        "use": true,
+        "useFromSurface": false,
+        "orientationComesFrom3D": false,
+        "fillId": {
+         "guid": "1D87AE9A-3C74-4A1A-BE7C-56B7651F0F3C"
+        },
+        "foregroundPen": 88,
+        "backgroundPen": -1,
+        "transformationType": "Global",
+        "transformation": {
+         "origin": {
+          "x": 0,
+          "y": 0
+         },
+         "xAxis": {
+          "x": 1,
+          "y": 0
+         },
+         "yAxis": {
+          "x": 0,
+          "y": 1
+         }
+        }
+       },
+       "width": 0.4,
+       "depth": 0.4,
+       "isWidthAndHeightLinked": true,
+       "circleBased": true,
+       "buildingMaterialId": {
+        "guid": "922C639B-9875-48DF-A3FC-E0A8AC5F2839"
+       }
+      },
+      "floorPlanPolygons": [
+       {
+        "coordinates": [
+         {
+          "x": 132.8,
+          "y": 0
+         },
+         {
+          "x": 133,
+          "y": -0.2
+         },
+         {
+          "x": 133.2,
+          "y": 0
+         },
+         {
+          "x": 133,
+          "y": 0.2
+         },
+         {
+          "x": 132.8,
+          "y": 0
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "Column",
+      "floorIndex": 0,
+      "layerIndex": 33,
+      "drawIndex": 7,
+      "id": "Pilar-003",
+      "details": {
+       "origin": {
+        "x": 136,
+        "y": 0
+       },
+       "coreAnchor": "Center",
+       "zCoordinate": 0,
+       "height": 3.2,
+       "bottomOffset": 0,
+       "axisRotationAngle": 0,
+       "isSlanted": true,
+       "slantAngle": 1.326450232,
+       "slantDirectionAngle": 0,
+       "isFlipped": false,
+       "wrapping": false,
+       "topOffset": -0.2,
+       "relativeTopStory": 0,
+       "cutFillPen": {
+        "overridden": false
+       },
+       "cutFillBackgroundPen": {
+        "overridden": false
+       },
+       "coverFill": {
+        "use": true,
+        "useFromSurface": false,
+        "orientationComesFrom3D": false,
+        "fillId": {
+         "guid": "1D87AE9A-3C74-4A1A-BE7C-56B7651F0F3C"
+        },
+        "foregroundPen": 88,
+        "backgroundPen": -1,
+        "transformationType": "Global",
+        "transformation": {
+         "origin": {
+          "x": 0,
+          "y": 0
+         },
+         "xAxis": {
+          "x": 1,
+          "y": 0
+         },
+         "yAxis": {
+          "x": 0,
+          "y": 1
+         }
+        }
+       },
+       "width": 0.3,
+       "depth": 0.3,
+       "isWidthAndHeightLinked": false,
+       "circleBased": false,
+       "buildingMaterialId": {
+        "guid": "922C639B-9875-48DF-A3FC-E0A8AC5F2839"
+       }
+      },
+      "floorPlanPolygons": [
+       {
+        "coordinates": [
+         {
+          "x": 136.15,
+          "y": 0.119668759
+         },
+         {
+          "x": 136.15,
+          "y": 0.428852848
+         },
+         {
+          "x": 135.85,
+          "y": 0.428852848
+         },
+         {
+          "x": 135.85,
+          "y": 0.119668759
+         },
+         {
+          "x": 136.15,
+          "y": 0.119668759
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "Beam",
+      "floorIndex": 1,
+      "layerIndex": 33,
+      "drawIndex": 9,
+      "id": "Viga-001",
+      "details": {
+       "zCoordinate": 0.5,
+       "begCoordinate": {
+        "x": 130,
+        "y": 10
+       },
+       "endCoordinate": {
+        "x": 136,
+        "y": 10
+       },
+       "level": -2.7,
+       "offset": 0,
+       "slantAngle": 0,
+       "arcAngle": 0,
+       "verticalCurveHeight": 0,
+       "beamShape": "Straight",
+       "isSlanted": false,
+       "isFlipped": false,
+       "profileAngle": 0,
+       "anchorPoint": "TopCenter",
+       "cutFillPen": {
+        "overridden": false
+       },
+       "cutFillBackgroundPen": {
+        "overridden": false
+       },
+       "coverFill": {
+        "use": true,
+        "useFromSurface": false,
+        "orientationComesFrom3D": false,
+        "fillId": {
+         "guid": "1D87AE9A-3C74-4A1A-BE7C-56B7651F0F3C"
+        },
+        "foregroundPen": 90,
+        "backgroundPen": -1,
+        "transformationType": "Global",
+        "transformation": {
+         "origin": {
+          "x": 0,
+          "y": 0
+         },
+         "xAxis": {
+          "x": 1,
+          "y": 0
+         },
+         "yAxis": {
+          "x": 0,
+          "y": 1
+         }
+        }
+       },
+       "holes": [],
+       "width": 0.25,
+       "height": 0.5,
+       "isWidthAndHeightLinked": false,
+       "circleBased": false,
+       "buildingMaterialId": {
+        "guid": "922C639B-9875-48DF-A3FC-E0A8AC5F2839"
+       }
+      }
+     },
+     {
+      "type": "Beam",
+      "floorIndex": 0,
+      "layerIndex": 33,
+      "drawIndex": 9,
+      "id": "Viga-002",
+      "details": {
+       "zCoordinate": 1,
+       "begCoordinate": {
+        "x": 130,
+        "y": 14
+       },
+       "endCoordinate": {
+        "x": 136,
+        "y": 14
+       },
+       "level": 1,
+       "offset": 0,
+       "slantAngle": 0,
+       "arcAngle": 0,
+       "verticalCurveHeight": 0,
+       "beamShape": "Straight",
+       "isSlanted": false,
+       "isFlipped": false,
+       "profileAngle": 0,
+       "anchorPoint": "BottomCenter",
+       "cutFillPen": {
+        "overridden": false
+       },
+       "cutFillBackgroundPen": {
+        "overridden": false
+       },
+       "coverFill": {
+        "use": true,
+        "useFromSurface": false,
+        "orientationComesFrom3D": false,
+        "fillId": {
+         "guid": "1D87AE9A-3C74-4A1A-BE7C-56B7651F0F3C"
+        },
+        "foregroundPen": 90,
+        "backgroundPen": -1,
+        "transformationType": "Global",
+        "transformation": {
+         "origin": {
+          "x": 0,
+          "y": 0
+         },
+         "xAxis": {
+          "x": 1,
+          "y": 0
+         },
+         "yAxis": {
+          "x": 0,
+          "y": 1
+         }
+        }
+       },
+       "holes": [],
+       "width": 0.25,
+       "height": 0.5,
+       "isWidthAndHeightLinked": false,
+       "circleBased": false,
+       "buildingMaterialId": {
+        "guid": "922C639B-9875-48DF-A3FC-E0A8AC5F2839"
+       }
+      },
+      "floorPlanPolygons": [
+       {
+        "coordinates": [
+         {
+          "x": 136,
+          "y": 14.125
+         },
+         {
+          "x": 130,
+          "y": 14.125
+         },
+         {
+          "x": 130,
+          "y": 13.875
+         },
+         {
+          "x": 136,
+          "y": 13.875
+         },
+         {
+          "x": 136,
+          "y": 14.125
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "Beam",
+      "floorIndex": 0,
+      "layerIndex": 33,
+      "drawIndex": 9,
+      "id": "Viga-003",
+      "details": {
+       "zCoordinate": 1,
+       "begCoordinate": {
+        "x": 130,
+        "y": 18
+       },
+       "endCoordinate": {
+        "x": 136,
+        "y": 18
+       },
+       "level": 1,
+       "offset": 0,
+       "slantAngle": 0.174532925,
+       "arcAngle": 0,
+       "verticalCurveHeight": 0,
+       "beamShape": "Straight",
+       "isSlanted": true,
+       "isFlipped": false,
+       "profileAngle": 0,
+       "anchorPoint": "Center",
+       "cutFillPen": {
+        "overridden": false
+       },
+       "cutFillBackgroundPen": {
+        "overridden": false
+       },
+       "coverFill": {
+        "use": true,
+        "useFromSurface": false,
+        "orientationComesFrom3D": false,
+        "fillId": {
+         "guid": "1D87AE9A-3C74-4A1A-BE7C-56B7651F0F3C"
+        },
+        "foregroundPen": 90,
+        "backgroundPen": -1,
+        "transformationType": "Global",
+        "transformation": {
+         "origin": {
+          "x": 0,
+          "y": 0
+         },
+         "xAxis": {
+          "x": 1,
+          "y": 0
+         },
+         "yAxis": {
+          "x": 0,
+          "y": 1
+         }
+        }
+       },
+       "holes": [],
+       "width": 0.25,
+       "height": 0.5,
+       "isWidthAndHeightLinked": false,
+       "circleBased": false,
+       "buildingMaterialId": {
+        "guid": "922C639B-9875-48DF-A3FC-E0A8AC5F2839"
+       }
+      },
+      "floorPlanPolygons": [
+       {
+        "coordinates": [
+         {
+          "x": 129.999999973,
+          "y": 18.125000001
+         },
+         {
+          "x": 129.999999973,
+          "y": 17.875
+         },
+         {
+          "x": 132.006820757,
+          "y": 17.875
+         },
+         {
+          "x": 132.006820757,
+          "y": 18.125000001
+         },
+         {
+          "x": 129.999999973,
+          "y": 18.125000001
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "Get3DBoundingBoxes",
+   "parametros": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "A5120AAE-9BA0-4EB8-8621-3DF44C30AD15"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "B2E2E4D4-CB98-400F-B924-DAE08AED1191"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "0BD7C587-C968-4370-8979-B6E892B9FB8D"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "64692A07-FAB2-49F1-A365-06726C318B55"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "8D20FA6A-E8A7-40C8-96D7-14876046A82B"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "FEF1E1D4-242B-4546-99C2-063EF321CF9F"
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "boundingBoxes3D": [
+     {
+      "boundingBox3D": {
+       "xMin": 129.745096189,
+       "xMax": 130.254903811,
+       "yMin": -0.291506351,
+       "yMax": 0.291506351,
+       "zMin": 0.5,
+       "zMax": 2.5
+      }
+     },
+     {
+      "boundingBox3D": {
+       "xMin": 132.8,
+       "xMax": 133.2,
+       "yMin": -0.2,
+       "yMax": 0.2,
+       "zMin": 0,
+       "zMax": 3.2
+      }
+     },
+     {
+      "boundingBox3D": {
+       "xMin": 135.85,
+       "xMax": 136.15,
+       "yMin": -0.154592044,
+       "yMax": 0.952441654,
+       "zMin": 0,
+       "zMax": 3.2
+      }
+     },
+     {
+      "boundingBox3D": {
+       "xMin": 130,
+       "xMax": 136,
+       "yMin": 9.875,
+       "yMax": 10.125,
+       "zMin": 0,
+       "zMax": 0.5
+      }
+     },
+     {
+      "boundingBox3D": {
+       "xMin": 130,
+       "xMax": 136,
+       "yMin": 13.875,
+       "yMax": 14.125,
+       "zMin": 1,
+       "zMax": 1.5
+      }
+     },
+     {
+      "boundingBox3D": {
+       "xMin": 130,
+       "xMax": 136,
+       "yMin": 17.875,
+       "yMax": 18.125,
+       "zMin": 0.746143347,
+       "zMax": 2.311818537
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "DeleteElements",
+   "parametros": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "A5120AAE-9BA0-4EB8-8621-3DF44C30AD15"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "B2E2E4D4-CB98-400F-B924-DAE08AED1191"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "0BD7C587-C968-4370-8979-B6E892B9FB8D"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "64692A07-FAB2-49F1-A365-06726C318B55"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "8D20FA6A-E8A7-40C8-96D7-14876046A82B"
+      }
+     },
+     {
+      "elementId": {
+       "guid": "FEF1E1D4-242B-4546-99C2-063EF321CF9F"
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "executionResults": [
+     {
+      "success": true
+     },
+     {
+      "success": true
+     },
+     {
+      "success": true
+     },
+     {
+      "success": true
+     },
+     {
+      "success": true
+     },
+     {
+      "success": true
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "4.0.0",
+  "propertyGroup": "Revit",
+  "includeTypeParameters": true,
+  "common": ["Marca", "Comentarios", "Fase de creación", "Código de montaje", "Descripción de montaje"],
+  "byCategory": {
+    "OST_Walls": ["Resistencia al fuego", "Función", "Área", "Volumen", "Longitud"],
+    "OST_Doors": ["Ancho", "Altura", "Resistencia al fuego", "Fabricante", "Modelo"],
+    "OST_Windows": ["Ancho", "Altura", "Altura de alféizar", "Fabricante"],
+    "OST_Floors": ["Área", "Volumen", "Espesor"],
+    "OST_Rooms": ["Departamento", "Ocupación", "Acabado de suelo", "Acabado de muro", "Acabado de techo"]
+  }
+}

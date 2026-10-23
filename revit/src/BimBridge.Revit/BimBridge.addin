@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>BIM Bridge · Revit a Archicad</Name>
+    <Assembly>BimBridge\BimBridge.Revit.dll</Assembly>
+    <AddInId>6B3D2A51-8E0C-4F6A-9B7E-2C5D1F0A9E41</AddInId>
+    <FullClassName>BimBridge.Revit.App</FullClassName>
+    <VendorId>BIMB</VendorId>
+    <VendorDescription>Puente BIM Revit 2026 a Archicad 29</VendorDescription>
+  </AddIn>
+</RevitAddIns>

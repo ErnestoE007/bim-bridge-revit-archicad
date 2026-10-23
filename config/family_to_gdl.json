@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "4.0.0",
+  "mappings": [
+    {
+      "category": "OST_Furniture",
+      "familyName": "Mesa rectangular",
+      "libraryPartName": "Mesa Rectangular 29",
+      "parameterMap": { "Ancho": "A", "Fondo": "B", "Altura": "ZZYZX" }
+    }
+  ]
+}

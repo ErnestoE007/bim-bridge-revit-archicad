@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Add-in de Revit 2026 (.NET 8). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Permite compilar (no ejecutar) el add-in en Linux para las pruebas automáticas. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>BimBridge.Revit</RootNamespace>
+    <AssemblyName>BimBridge.Revit</AssemblyName>
+    <Version>0.5.0</Version>
+    <!-- Carpeta de add-ins de Revit 2026 para el usuario actual. -->
+    <RevitAddinsDir>$(AppData)\Autodesk\Revit\Addins\2026</RevitAddinsDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Ensamblados de referencia de la API de Revit 2026; no se copian (Revit ya los carga). -->
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2026.0.4" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2026.0.4" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BimBridge.Core\BimBridge.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="BimBridge.addin" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- En Windows, "dotnet build -c Debug -p:Instalar=true" copia el add-in a la carpeta de Revit. -->
+  <Target Name="InstalarEnRevit" AfterTargets="Build" Condition="'$(Instalar)' == 'true' And '$(OS)' == 'Windows_NT'">
+    <ItemGroup>
+      <ArchivosAddin Include="$(OutDir)BimBridge.*.dll;$(OutDir)BimBridge.*.pdb" />
+    </ItemGroup>
+    <Copy SourceFiles="$(OutDir)BimBridge.addin" DestinationFolder="$(RevitAddinsDir)" />
+    <Copy SourceFiles="@(ArchivosAddin)" DestinationFolder="$(RevitAddinsDir)\BimBridge" />
+    <!-- El asistente busca aquí config\ (mapeos) y archicad\ (importación en Archicad). -->
+    <WriteLinesToFile File="$(RevitAddinsDir)\BimBridge\repositorio.txt" Lines="$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\..'))" Overwrite="true" />
+    <Message Importance="high" Text="Add-in instalado en $(RevitAddinsDir)" />
+  </Target>
+</Project>

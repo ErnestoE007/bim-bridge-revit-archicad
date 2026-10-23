@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lógica pura, sin referencias a Revit: se prueba sin abrir Revit. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>BimBridge.Core</RootNamespace>
+  </PropertyGroup>
+</Project>

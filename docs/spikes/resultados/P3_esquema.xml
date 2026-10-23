@@ -1,0 +1,4908 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<Scheme_Settings ID="EIE-03" Last_Modified="1757191013" Name="Esquema de Puertas" Scheme_Type="Element_List" Version="29.0.0">
+	<View_Settings>
+		<Hide_Main_Header value="false"/>
+		<Hide_Column_Header value="false"/>
+		<Picture_Draw_Type value="1"/>
+		<Keep_Components_Together value="false"/>
+		<Zoom value="0.75"/>
+		<List_All_Items value="false"/>
+		<Records_by_Rows value="1"/>
+		<Summarize_Reference_Row value="-1"/>
+		<Page_Break value="1"/>
+		<Use_First_Par_As value="false"/>
+		<Headline_Number value="1"/>
+		<Insert_Separation_Row value="false"/>
+		<Use_Name_As_Subtitle_Prefix value="false"/>
+		<Separator value=", "/>
+	</View_Settings>
+	<Criteria_Settings>
+		<Complex_Criteria>
+			<Criterion>
+				<Param_Type value="232"/>
+				<Relation_Index value="17"/>
+				<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+				<ACPropertyName value="Clasificación de Archicad - v 2.0"/>
+				<ACPropertyGroup value="ClassificationSystemPropertyDefinitionGroup"/>
+				<ACPropertyType value="1.5"/>
+				<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+				<UniValue>
+					<HasVariant>true</HasVariant>
+					<ByValue>false</ByValue>
+					<ClassificationValue>
+						<ClassificationItemUserID>Puerta</ClassificationItemUserID>
+					</ClassificationValue>
+				</UniValue>
+				<Extended_Criteria_string/>
+				<Variable_Type_ID value="0"/>
+				<Variable value=""/>
+				<Name/>
+				<Before_Brackets value="0"/>
+				<After_Brackets value="0"/>
+				<AndNext value="1"/>
+				<ExtendedElem_ElemClassId value="00000000-0000-0000-0000-000000000000"/>
+				<ExtendedElem_CreatorUnID value="{00000000-0000-0000-0000-000000000000}-{00000000-0000-0000-0000-000000000000}"/>
+				<ExtendedElem_SpecialType value="3"/>
+				<IFCClassificationName value=""/>
+				<IFCClassificationLocation value=""/>
+				<IFCClassificationIdentification value=""/>
+				<IFCClassificationDescription value=""/>
+				<IFCClassificationSort value=""/>
+				<IFCClassificationReferenceName value=""/>
+				<IFCClassificationSource value=""/>
+				<IFCClassificationEdition value=""/>
+				<IFCClassificationEditionDate value=""/>
+				<IFCClassificationSourceName value=""/>
+				<IFCClassificationSourceDescription value=""/>
+				<IFCClassificationSourceLocation value=""/>
+				<IFCType value="0"/>
+				<IFCAssignmentType value="0"/>
+				<IFCAssignmentName value=""/>
+				<IFCTypeProductType value="0"/>
+				<IFCTypeProductSpecificType value="0"/>
+				<IFCTypeProductName value=""/>
+				<CustomDataSchemeName value="00000000-0000-0000-0000-000000000000"/>
+				<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			</Criterion>
+		</Complex_Criteria>
+	</Criteria_Settings>
+	<W2D_Settings>
+		<Default_Pen value="1"/>
+		<ApplyBackgroundColorsTo value="1"/>
+		<Row_Types>
+			<Row Type="Header">
+				<Font_Size value="2"/>
+				<Font_Type>Arial Western</Font_Type>
+				<Font_Pen value="121"/>
+				<Row_Height value="3"/>
+				<Column_Width value="28.75"/>
+				<Font_Face value="0"/>
+				<Align_laid_table value="3"/>
+				<LeadingFactor value="-1"/>
+				<WidthFactor value="1"/>
+				<SpacingFactor value="1"/>
+				<TextEffects value="0"/>
+				<Wrap_Text value="true"/>
+				<External_Borderr value="true"/>
+				<Horizontal_Separator value="true"/>
+				<Vertical_Separator value="true"/>
+				<Line_Pen value="121"/>
+				<Line_Type value="1"/>
+				<Cell_Background_Color>
+					<Enabled value="true"/>
+					<Color>
+						<Red>178</Red>
+						<Green>178</Green>
+						<Blue>178</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Cell_Background_Color>
+				<Stripe_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Stripe_Background_Color>
+			</Row>
+			<Row Type="Picture">
+				<Font_Size value="2"/>
+				<Font_Type>Arial</Font_Type>
+				<Font_Pen value="1"/>
+				<Row_Height value="30"/>
+				<Column_Width value="28.75"/>
+				<Font_Face value="0"/>
+				<Align_laid_table value="3"/>
+				<LeadingFactor value="-1"/>
+				<WidthFactor value="1"/>
+				<SpacingFactor value="1"/>
+				<TextEffects value="0"/>
+				<Wrap_Text value="false"/>
+				<External_Borderr value="true"/>
+				<Horizontal_Separator value="true"/>
+				<Vertical_Separator value="true"/>
+				<Line_Pen value="102"/>
+				<Line_Type value="1"/>
+				<Cell_Background_Color>
+					<Enabled value="true"/>
+					<Color>
+						<Red>244</Red>
+						<Green>252</Green>
+						<Blue>240</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Cell_Background_Color>
+				<Stripe_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Stripe_Background_Color>
+			</Row>
+			<Row Type="Value">
+				<Font_Size value="2"/>
+				<Font_Type>Arial Western</Font_Type>
+				<Font_Pen value="1"/>
+				<Row_Height value="4"/>
+				<Column_Width value="28.75"/>
+				<Font_Face value="0"/>
+				<Align_laid_table value="2"/>
+				<LeadingFactor value="-1"/>
+				<WidthFactor value="1"/>
+				<SpacingFactor value="1"/>
+				<TextEffects value="0"/>
+				<Wrap_Text value="false"/>
+				<External_Borderr value="true"/>
+				<Horizontal_Separator value="true"/>
+				<Vertical_Separator value="true"/>
+				<Line_Pen value="102"/>
+				<Line_Type value="1"/>
+				<Cell_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Cell_Background_Color>
+				<Stripe_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>242</Red>
+						<Green>242</Green>
+						<Blue>242</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Stripe_Background_Color>
+			</Row>
+			<Row Type="Gridheader">
+				<Font_Size value="2"/>
+				<Font_Type>Arial</Font_Type>
+				<Font_Pen value="1"/>
+				<Row_Height value="3"/>
+				<Column_Width value="28.75"/>
+				<Font_Face value="0"/>
+				<Align_laid_table value="3"/>
+				<LeadingFactor value="-1"/>
+				<WidthFactor value="1"/>
+				<SpacingFactor value="1"/>
+				<TextEffects value="0"/>
+				<Wrap_Text value="false"/>
+				<External_Borderr value="true"/>
+				<Horizontal_Separator value="true"/>
+				<Vertical_Separator value="true"/>
+				<Line_Pen value="61"/>
+				<Line_Type value="1"/>
+				<Cell_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Cell_Background_Color>
+				<Stripe_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Stripe_Background_Color>
+			</Row>
+			<Row Type="Total">
+				<Font_Size value="2"/>
+				<Font_Type>Arial Western</Font_Type>
+				<Font_Pen value="1"/>
+				<Row_Height value="3"/>
+				<Column_Width value="28.75"/>
+				<Font_Face value="0"/>
+				<Align_laid_table value="3"/>
+				<LeadingFactor value="-1"/>
+				<WidthFactor value="1"/>
+				<SpacingFactor value="1"/>
+				<TextEffects value="0"/>
+				<Wrap_Text value="false"/>
+				<External_Borderr value="true"/>
+				<Horizontal_Separator value="true"/>
+				<Vertical_Separator value="true"/>
+				<Line_Pen value="61"/>
+				<Line_Type value="1"/>
+				<Cell_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Cell_Background_Color>
+				<Stripe_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Stripe_Background_Color>
+			</Row>
+			<Row Type="Headline">
+				<Font_Size value="2"/>
+				<Font_Type>Arial Western</Font_Type>
+				<Font_Pen value="1"/>
+				<Row_Height value="3"/>
+				<Column_Width value="28.75"/>
+				<Font_Face value="0"/>
+				<Align_laid_table value="3"/>
+				<LeadingFactor value="-1"/>
+				<WidthFactor value="1"/>
+				<SpacingFactor value="1"/>
+				<TextEffects value="0"/>
+				<Wrap_Text value="false"/>
+				<External_Borderr value="true"/>
+				<Horizontal_Separator value="true"/>
+				<Vertical_Separator value="true"/>
+				<Line_Pen value="61"/>
+				<Line_Type value="1"/>
+				<Cell_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Cell_Background_Color>
+				<Stripe_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Stripe_Background_Color>
+			</Row>
+			<Row Type="Grandtotal">
+				<Font_Size value="2"/>
+				<Font_Type>Arial Western</Font_Type>
+				<Font_Pen value="1"/>
+				<Row_Height value="3"/>
+				<Column_Width value="28.75"/>
+				<Font_Face value="0"/>
+				<Align_laid_table value="3"/>
+				<LeadingFactor value="-1"/>
+				<WidthFactor value="1"/>
+				<SpacingFactor value="1"/>
+				<TextEffects value="0"/>
+				<Wrap_Text value="false"/>
+				<External_Borderr value="true"/>
+				<Horizontal_Separator value="true"/>
+				<Vertical_Separator value="true"/>
+				<Line_Pen value="61"/>
+				<Line_Type value="1"/>
+				<Cell_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Cell_Background_Color>
+				<Stripe_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Stripe_Background_Color>
+			</Row>
+			<Row Type="Footer">
+				<Font_Size value="2"/>
+				<Font_Type>Arial Western</Font_Type>
+				<Font_Pen value="1"/>
+				<Row_Height value="3"/>
+				<Column_Width value="28.75"/>
+				<Font_Face value="0"/>
+				<Align_laid_table value="3"/>
+				<LeadingFactor value="-1"/>
+				<WidthFactor value="1"/>
+				<SpacingFactor value="1"/>
+				<TextEffects value="0"/>
+				<Wrap_Text value="false"/>
+				<External_Borderr value="true"/>
+				<Horizontal_Separator value="true"/>
+				<Vertical_Separator value="true"/>
+				<Line_Pen value="61"/>
+				<Line_Type value="1"/>
+				<Cell_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Cell_Background_Color>
+				<Stripe_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Stripe_Background_Color>
+			</Row>
+			<Row Type="Pagenum">
+				<Font_Size value="2"/>
+				<Font_Type>Arial</Font_Type>
+				<Font_Pen value="1"/>
+				<Row_Height value="3"/>
+				<Column_Width value="28.75"/>
+				<Font_Face value="0"/>
+				<Align_laid_table value="3"/>
+				<LeadingFactor value="-1"/>
+				<WidthFactor value="1"/>
+				<SpacingFactor value="1"/>
+				<TextEffects value="0"/>
+				<Wrap_Text value="false"/>
+				<External_Borderr value="true"/>
+				<Horizontal_Separator value="true"/>
+				<Vertical_Separator value="true"/>
+				<Line_Pen value="61"/>
+				<Line_Type value="1"/>
+				<Cell_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Cell_Background_Color>
+				<Stripe_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Stripe_Background_Color>
+			</Row>
+			<Row Type="Headline_Separator">
+				<Font_Size value="2"/>
+				<Font_Type>Arial</Font_Type>
+				<Font_Pen value="1"/>
+				<Row_Height value="6"/>
+				<Column_Width value="28.75"/>
+				<Font_Face value="0"/>
+				<Align_laid_table value="3"/>
+				<LeadingFactor value="-1"/>
+				<WidthFactor value="1"/>
+				<SpacingFactor value="1"/>
+				<TextEffects value="0"/>
+				<Wrap_Text value="false"/>
+				<External_Borderr value="true"/>
+				<Horizontal_Separator value="true"/>
+				<Vertical_Separator value="true"/>
+				<Line_Pen value="61"/>
+				<Line_Type value="1"/>
+				<Cell_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Cell_Background_Color>
+				<Stripe_Background_Color>
+					<Enabled value="false"/>
+					<Color>
+						<Red>255</Red>
+						<Green>255</Green>
+						<Blue>255</Blue>
+						<Alpha>255</Alpha>
+					</Color>
+				</Stripe_Background_Color>
+			</Row>
+		</Row_Types>
+	</W2D_Settings>
+	<Header_Items>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="-1"/>
+			<ID_of_Item value="18546273792"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="0"/>
+			<ID_of_firstChild value="18544879104"/>
+			<ID_of_previous value="0"/>
+			<ID_of_next value="0"/>
+			<Caption>Esquema de Puertas</Caption>
+			<Width_of_cell_portrait value="296.22"/>
+			<Width_of_cell_landscape value="30"/>
+			<Height_of_cell_landscape value="8"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="0"/>
+			<Parameter_Index value="0"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name/>
+			<Parameter_Flags value="0"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>true</ByValue>
+				<Variant Type="NumVariant">
+					<Status>Normal</Status>
+					<Value>0</Value>
+				</Variant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="13E729C2-85B2-4BB7-93BC-8FBEE165B012"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Custom</Source>
+				<Color>
+					<Red>127</Red>
+					<Green>127</Green>
+					<Blue>127</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="0"/>
+			<Index_of_Columns value="-1"/>
+			<ID_of_Item value="18544879104"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18546273792"/>
+			<ID_of_firstChild value="17423901184"/>
+			<ID_of_previous value="0"/>
+			<ID_of_next value="17431107584"/>
+			<Caption>Identificación</Caption>
+			<Width_of_cell_portrait value="147.404"/>
+			<Width_of_cell_landscape value="20"/>
+			<Height_of_cell_landscape value="-6"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="false"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="0"/>
+			<Parameter_Index value="0"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name/>
+			<Parameter_Flags value="0"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="6BC31A0C-AF44-F840-9C30-A5FD97F67C87"/>
+			<MergeParameters>
+				<AffectsMerge>false</AffectsMerge>
+				<Action>Concatenate</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Custom</Source>
+				<Color>
+					<Red>161</Red>
+					<Green>179</Green>
+					<Blue>98</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="1"/>
+			<ID_of_Item value="17423901184"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18544879104"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="0"/>
+			<ID_of_next value="17423369728"/>
+			<Caption>ID Elemento</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Element ID</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="7E221F33-829B-4FBC-A670-E74DABCE6289"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>true</ByValue>
+				<Variant Type="NumVariant">
+					<Status>Normal</Status>
+					<Value>0</Value>
+				</Variant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="757ABCDB-BBE3-4664-AAED-F61648DACB92"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="2"/>
+			<ID_of_Item value="17423369728"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18544879104"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="17423901184"/>
+			<ID_of_next value="17423892992"/>
+			<Caption>Clasificación</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Archicad Classification - v 2.0</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value="Clasificación de Archicad - v 2.0"/>
+			<ACPropertyGroup value="ClassificationSystemPropertyDefinitionGroup"/>
+			<ACPropertyType value="1.5"/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="F3E783E5-2B66-A44D-970A-D0A4037F2896"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="3"/>
+			<ID_of_Item value="17423892992"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18544879104"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="17423369728"/>
+			<ID_of_next value="18544939008"/>
+			<Caption>Nombre Abertura</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Library Part Name</Parameter_Desc_Name>
+			<Parameter_Flags value="192"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="B8CFC590-58A3-43CF-A159-1B23BD3E8596"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>true</ByValue>
+				<Variant Type="NumVariant">
+					<Status>Normal</Status>
+					<Value>0</Value>
+				</Variant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="83B6DE25-FA98-453C-AA99-15FB8AE7389E"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="4"/>
+			<ID_of_Item value="18544939008"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18544879104"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="17423892992"/>
+			<ID_of_next value="17430949888"/>
+			<Caption>Cantidad</Caption>
+			<Width_of_cell_portrait value="15.748"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="false"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="1"/>
+			<Parameter_Index value="-1003"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Quantity</Parameter_Desc_Name>
+			<Parameter_Flags value="64"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>true</ByValue>
+				<Variant Type="NumVariant">
+					<Status>Normal</Status>
+					<Value>0</Value>
+				</Variant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="7116BBDE-D7D0-471B-8506-22721393B726"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>None</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="5"/>
+			<ID_of_Item value="17430949888"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18544879104"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="18544939008"/>
+			<ID_of_next value="18540846080"/>
+			<Caption>Tamaño A x H</Caption>
+			<Width_of_cell_portrait value="21.082"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="false"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>W x H Size</Parameter_Desc_Name>
+			<Parameter_Flags value="192"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="C0CA0FC8-E1EF-41E8-A8C5-6B1E1CA6B865"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>true</ByValue>
+				<Variant Type="NumVariant">
+					<Status>Normal</Status>
+					<Value>0</Value>
+				</Variant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="EE0B3750-FD45-4565-A714-287DE33D9C02"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="6"/>
+			<ID_of_Item value="18540846080"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18544879104"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="17430949888"/>
+			<ID_of_next value="0"/>
+			<Caption>Orientación</Caption>
+			<Width_of_cell_portrait value="20.574"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="false"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Orientation</Parameter_Desc_Name>
+			<Parameter_Flags value="192"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="3C5E6BC4-E8E9-4B34-AAC4-637532D440EB"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>true</ByValue>
+				<Variant Type="NumVariant">
+					<Status>Normal</Status>
+					<Value>0</Value>
+				</Variant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="98B3EBAB-A423-4DD6-B4C6-FBE2B3637643"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="0"/>
+			<Index_of_Columns value="-1"/>
+			<ID_of_Item value="17431107584"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18546273792"/>
+			<ID_of_firstChild value="18544505344"/>
+			<ID_of_previous value="18544879104"/>
+			<ID_of_next value="17423440384"/>
+			<Caption>Símbolo</Caption>
+			<Width_of_cell_portrait value="59.972"/>
+			<Width_of_cell_landscape value="20"/>
+			<Height_of_cell_landscape value="21"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="false"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="0"/>
+			<Parameter_Index value="0"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name/>
+			<Parameter_Flags value="0"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="379CAE24-5855-3742-993A-04C8F62DD284"/>
+			<MergeParameters>
+				<AffectsMerge>false</AffectsMerge>
+				<Action>Concatenate</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Custom</Source>
+				<Color>
+					<Red>249</Red>
+					<Green>163</Green>
+					<Blue>134</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="7"/>
+			<ID_of_Item value="18544505344"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17431107584"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="0"/>
+			<ID_of_next value="18544692224"/>
+			<Caption>Planta</Caption>
+			<Width_of_cell_portrait value="29.972"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="22"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="false"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="0"/>
+			<Parameter_Index value="-1599"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>2D Symbol</Parameter_Desc_Name>
+			<Parameter_Flags value="64"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>true</ByValue>
+				<Variant Type="NumVariant">
+					<Status>Normal</Status>
+					<Value>0</Value>
+				</Variant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="416D1F9B-5048-49DC-B6FE-8E8D1D0D84BF"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="8"/>
+			<ID_of_Item value="18544692224"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17431107584"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="18544505344"/>
+			<ID_of_next value="0"/>
+			<Caption>Alzado</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="0"/>
+			<Parameter_Index value="-1044"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>3D Back View</Parameter_Desc_Name>
+			<Parameter_Flags value="0"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="2BCFF44F-6C39-554A-8B4C-853085AD9AEF"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="0"/>
+			<Index_of_Columns value="-1"/>
+			<ID_of_Item value="17423440384"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18546273792"/>
+			<ID_of_firstChild value="17431090176"/>
+			<ID_of_previous value="17431107584"/>
+			<ID_of_next value="18545497600"/>
+			<Caption>Posición</Caption>
+			<Width_of_cell_portrait value="150"/>
+			<Width_of_cell_landscape value="20"/>
+			<Height_of_cell_landscape value="-5"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="false"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="0"/>
+			<Parameter_Index value="0"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name/>
+			<Parameter_Flags value="0"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="B23A4879-B4D0-F549-86C7-F3B386198C05"/>
+			<MergeParameters>
+				<AffectsMerge>false</AffectsMerge>
+				<Action>Concatenate</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Custom</Source>
+				<Color>
+					<Red>135</Red>
+					<Green>200</Green>
+					<Blue>247</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="9"/>
+			<ID_of_Item value="17431090176"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423440384"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="0"/>
+			<ID_of_next value="18541323264"/>
+			<Caption>Posición</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Position</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="53402BE5-29D9-44A5-B6D6-4FA90938DDC9"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="BAB165D4-B1B4-434F-9673-981CB7C0010D"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="10"/>
+			<ID_of_Item value="18541323264"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423440384"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="17431090176"/>
+			<ID_of_next value="18544764416"/>
+			<Caption>Nombre del Piso de Origen</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="0"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Home Story Name</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="8583BC95-C85D-48A3-9C2E-1EBED328BBFE"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="33AEC7CF-4E5E-214D-ABEB-AB2A35AC10E2"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="11"/>
+			<ID_of_Item value="18544764416"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423440384"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="18541323264"/>
+			<ID_of_next value="17423754752"/>
+			<Caption>Elevación al Piso de Origen</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Elevation to Linked/Home Story</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="1F477A91-E8B9-4F47-9EE6-18EDDB569BDA"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="C754E8C1-88A2-5646-9C90-6C6C1BB2540F"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>None</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="12"/>
+			<ID_of_Item value="17423754752"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423440384"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="18544764416"/>
+			<ID_of_next value="17423741440"/>
+			<Caption>De Zona </Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>From Zone</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="EDC44824-1A6D-407A-9E39-693066622E7D"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="DBE4D5DB-5551-4345-B279-49A59AE0DAAB"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="13"/>
+			<ID_of_Item value="17423741440"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423440384"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="17423754752"/>
+			<ID_of_next value="0"/>
+			<Caption>A Zona </Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>To Zone</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="679A16CA-D380-4945-9484-4F8510F93491"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="21BAD45A-1C76-F545-B4DB-EC263E388385"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="0"/>
+			<Index_of_Columns value="-1"/>
+			<ID_of_Item value="18545497600"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18546273792"/>
+			<ID_of_firstChild value="17431368704"/>
+			<ID_of_previous value="17423440384"/>
+			<ID_of_next value="17423774720"/>
+			<Caption>Muro</Caption>
+			<Width_of_cell_portrait value="209.662"/>
+			<Width_of_cell_landscape value="20"/>
+			<Height_of_cell_landscape value="-6"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="false"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="0"/>
+			<Parameter_Index value="0"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name/>
+			<Parameter_Flags value="0"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="FB68CE12-B091-4647-9AE6-2780F4B687DD"/>
+			<MergeParameters>
+				<AffectsMerge>false</AffectsMerge>
+				<Action>Concatenate</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Custom</Source>
+				<Color>
+					<Red>233</Red>
+					<Green>135</Green>
+					<Blue>139</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="14"/>
+			<ID_of_Item value="17431368704"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18545497600"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="0"/>
+			<ID_of_next value="17430967808"/>
+			<Caption>Altura Antepecho</Caption>
+			<Width_of_cell_portrait value="43.18"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>W/D nominal sill height</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="F110B340-CF55-4634-ADE1-352093207C7A"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>false</ByValue>
+				<Value>
+					<Variant Type="NumVariant">
+						<Status>Normal</Status>
+						<Value>0</Value>
+					</Variant>
+				</Value>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="6F91EC32-67F3-42CE-AAB7-FF7BC3922236"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>None</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="15"/>
+			<ID_of_Item value="17430967808"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18545497600"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="17431368704"/>
+			<ID_of_next value="18544382464"/>
+			<Caption>Altura Dintel</Caption>
+			<Width_of_cell_portrait value="46.482"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>W/D nominal head height</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="945CD93E-F4C4-4F1D-B97A-F50C23B101F9"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>false</ByValue>
+				<Value>
+					<Variant Type="NumVariant">
+						<Status>Normal</Status>
+						<Value>0</Value>
+					</Variant>
+				</Value>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="1CF0EB82-491B-490B-B32A-8F8D5A794133"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>None</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="16"/>
+			<ID_of_Item value="18544382464"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18545497600"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="17430967808"/>
+			<ID_of_next value="17423181824"/>
+			<Caption>Espesor del Muro</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Wall Thickness</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="552097D6-DE80-4876-88BF-74159FF9956A"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="0F84B22D-2B0F-CB4D-B62D-C848FFB5A0AE"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>None</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="17"/>
+			<ID_of_Item value="17423181824"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18545497600"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="18544382464"/>
+			<ID_of_next value="18545189376"/>
+			<Caption>Estructura Muro</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Wall Structure</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="5D982588-539E-4781-A35C-428768DD666F"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="6B089044-DF2B-D44E-8930-7E7621FCEFCF"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="18"/>
+			<ID_of_Item value="18545189376"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18545497600"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="17423181824"/>
+			<ID_of_next value="18545190912"/>
+			<Caption>Espesor del Marco</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Frame Thickness</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="D0DE52C1-AC02-4566-9B79-CE0231299AD2"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="054C31AA-F89C-4C41-A0DD-DBF1321C2777"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>None</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="19"/>
+			<ID_of_Item value="18545190912"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18545497600"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="18545189376"/>
+			<ID_of_next value="0"/>
+			<Caption>Dimensiones Salida</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Egress Dimensions</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="E33C4A2A-99BD-4AC3-8D05-4E6E2C891CF2"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="BDBCF653-9B66-0649-9E2A-0122D6B454BF"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="0"/>
+			<Index_of_Columns value="-1"/>
+			<ID_of_Item value="17423774720"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18546273792"/>
+			<ID_of_firstChild value="17431352832"/>
+			<ID_of_previous value="18545497600"/>
+			<ID_of_next value="17423679488"/>
+			<Caption>Superficie</Caption>
+			<Width_of_cell_portrait value="60"/>
+			<Width_of_cell_landscape value="20"/>
+			<Height_of_cell_landscape value="-2"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="false"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="0"/>
+			<Parameter_Index value="0"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name/>
+			<Parameter_Flags value="0"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="E9391EF1-9A74-3A46-91D6-4F96450D39B1"/>
+			<MergeParameters>
+				<AffectsMerge>false</AffectsMerge>
+				<Action>Concatenate</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Custom</Source>
+				<Color>
+					<Red>161</Red>
+					<Green>179</Green>
+					<Blue>98</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="20"/>
+			<ID_of_Item value="17431352832"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423774720"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="0"/>
+			<ID_of_next value="17431354368"/>
+			<Caption>Área Nominal de la Superficie</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>W/D Opening Nominal Surface Area</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="7078057E-4A3F-4023-B968-9D7EEA197B3A"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="6ADF64BD-9834-EF47-ACFD-25AC74D2BC7C"/>
+			<MergeParameters>
+				<AffectsMerge>false</AffectsMerge>
+				<Action>Concatenate</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>None</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="21"/>
+			<ID_of_Item value="17431354368"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423774720"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="17431352832"/>
+			<ID_of_next value="0"/>
+			<Caption>Superficies (Todas)</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Surfaces (All)</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="1194ECB8-05C5-4EA2-9CC6-8096849840C8"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="45E1C2BD-30A5-1D4F-B808-6A51CD31D1E6"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="0"/>
+			<Index_of_Columns value="-1"/>
+			<ID_of_Item value="17423679488"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18546273792"/>
+			<ID_of_firstChild value="17423681024"/>
+			<ID_of_previous value="17423774720"/>
+			<ID_of_next value="18540187648"/>
+			<Caption>Opción de Diseño</Caption>
+			<Width_of_cell_portrait value="60"/>
+			<Width_of_cell_landscape value="20"/>
+			<Height_of_cell_landscape value="-2"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="false"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="0"/>
+			<Parameter_Index value="0"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name/>
+			<Parameter_Flags value="0"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="F520FCB4-246C-9C45-A913-49B89DA27243"/>
+			<MergeParameters>
+				<AffectsMerge>false</AffectsMerge>
+				<Action>Concatenate</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Custom</Source>
+				<Color>
+					<Red>252</Red>
+					<Green>204</Green>
+					<Blue>99</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="22"/>
+			<ID_of_Item value="17423681024"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423679488"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="0"/>
+			<ID_of_next value="18540186112"/>
+			<Caption>Conjunto de Opciones de Diseño</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Design Option Set</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="29914344-AE69-41BE-983F-856EFD41AC33"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="7BC79013-E2D8-CA41-A9AD-AAB1D860C560"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="23"/>
+			<ID_of_Item value="18540186112"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423679488"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="17423681024"/>
+			<ID_of_next value="0"/>
+			<Caption>Estado de la Opción de Diseño</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Design Option Status</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="5C3FB768-C349-49E7-B6E6-7675A26A2AEC"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="1863D7DF-BD09-CA4B-9077-2A489C944A05"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="0"/>
+			<Index_of_Columns value="-1"/>
+			<ID_of_Item value="18540187648"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18546273792"/>
+			<ID_of_firstChild value="18544533504"/>
+			<ID_of_previous value="17423679488"/>
+			<ID_of_next value="17423746048"/>
+			<Caption>Rehabilitación</Caption>
+			<Width_of_cell_portrait value="60"/>
+			<Width_of_cell_landscape value="20"/>
+			<Height_of_cell_landscape value="-2"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="false"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="0"/>
+			<Parameter_Index value="0"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name/>
+			<Parameter_Flags value="0"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="27FA44A7-E5A3-654D-A758-8E4D45172D63"/>
+			<MergeParameters>
+				<AffectsMerge>false</AffectsMerge>
+				<Action>Concatenate</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Custom</Source>
+				<Color>
+					<Red>182</Red>
+					<Green>168</Green>
+					<Blue>233</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="24"/>
+			<ID_of_Item value="18544533504"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18540187648"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="0"/>
+			<ID_of_next value="18544535040"/>
+			<Caption>Estado de Rehabilitación</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Renovation Status</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="9CF14061-6E9C-45BE-BD8F-D3BCF59D218E"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="A3120D4E-EF0E-3F45-9762-CC5D6731537F"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="25"/>
+			<ID_of_Item value="18544535040"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18540187648"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="18544533504"/>
+			<ID_of_next value="0"/>
+			<Caption>Mostrar Fase de Rehabilitación</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Show On Renovation Filter</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="3FC77583-1284-478B-BA80-9C81F0A091B1"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="8F5F68E0-74EA-3B41-9F25-9510321F4E73"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="0"/>
+			<Index_of_Columns value="-1"/>
+			<ID_of_Item value="17423746048"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18546273792"/>
+			<ID_of_firstChild value="17423747584"/>
+			<ID_of_previous value="18540187648"/>
+			<ID_of_next value="17429393408"/>
+			<Caption>Calificaciones</Caption>
+			<Width_of_cell_portrait value="180"/>
+			<Width_of_cell_landscape value="20"/>
+			<Height_of_cell_landscape value="18"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="false"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="0"/>
+			<Parameter_Index value="0"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name/>
+			<Parameter_Flags value="0"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="13F1E6AA-D6F2-E34F-84DB-F14CB48CC40C"/>
+			<MergeParameters>
+				<AffectsMerge>false</AffectsMerge>
+				<Action>Concatenate</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Custom</Source>
+				<Color>
+					<Red>205</Red>
+					<Green>183</Green>
+					<Blue>167</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="26"/>
+			<ID_of_Item value="17423747584"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423746048"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="0"/>
+			<ID_of_next value="18545205248"/>
+			<Caption>Accesible para Minusválidos</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Handicap Accessible</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value="Accesible para Minusválidos"/>
+			<ACPropertyGroup value="ABERTURAS"/>
+			<ACPropertyType value="1.4"/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>true</ByValue>
+				<Variant Type="NumVariant">
+					<Status>Normal</Status>
+					<Value>0</Value>
+				</Variant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="548FCE92-8593-4DB6-A746-BCA1B95FE116"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="27"/>
+			<ID_of_Item value="18545205248"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423746048"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="17423747584"/>
+			<ID_of_next value="18545206784"/>
+			<Caption>Salida Incendios</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Fire Exit</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value="Salida Incendios"/>
+			<ACPropertyGroup value="ABERTURAS"/>
+			<ACPropertyType value="1.4"/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>true</ByValue>
+				<Variant Type="NumVariant">
+					<Status>Normal</Status>
+					<Value>0</Value>
+				</Variant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="FC12EB74-687E-4044-BF37-5F86553A47BA"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="28"/>
+			<ID_of_Item value="18545206784"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423746048"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="18545205248"/>
+			<ID_of_next value="17423818240"/>
+			<Caption>Coeficiente Resistencia al Fuego [minutos]</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="0"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Fire Resistance Rating</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value="Índice Resistencia al Fuego"/>
+			<ACPropertyGroup value="CLASIFICACIONES GENERALES"/>
+			<ACPropertyType value="3.3"/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>true</ByValue>
+				<Variant Type="NumVariant">
+					<Status>Normal</Status>
+					<Value>0</Value>
+				</Variant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="2811ED2E-FC85-4250-A4FA-E94D8D25764F"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="29"/>
+			<ID_of_Item value="17423818240"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423746048"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="18545206784"/>
+			<ID_of_next value="17423819776"/>
+			<Caption>Transmitancia Térmica [W/m²K]</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="0"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Thermal Transmittance</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value="Transmitancia Térmica"/>
+			<ACPropertyGroup value="CLASIFICACIONES GENERALES"/>
+			<ACPropertyType value="1.3"/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>true</ByValue>
+				<Variant Type="NumVariant">
+					<Status>Normal</Status>
+					<Value>0</Value>
+				</Variant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="52E61F3F-A820-4B5E-92F3-C391BB85640E"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="30"/>
+			<ID_of_Item value="17423819776"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423746048"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="17423818240"/>
+			<ID_of_next value="17429391872"/>
+			<Caption>Clase Transmisión Sonora</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="0"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Sound Transmission Class</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value="Clase Transmisión Sonora"/>
+			<ACPropertyGroup value="CLASIFICACIONES GENERALES"/>
+			<ACPropertyType value="1.3"/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>true</ByValue>
+				<Variant Type="NumVariant">
+					<Status>Normal</Status>
+					<Value>0</Value>
+				</Variant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="8F99537F-FFD5-4729-B88C-144811AAFC37"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="31"/>
+			<ID_of_Item value="17429391872"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17423746048"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="17423819776"/>
+			<ID_of_next value="0"/>
+			<Caption>Índice de Seguridad</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="0"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Security Rating</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value="Índice de Seguridad"/>
+			<ACPropertyGroup value="ABERTURAS"/>
+			<ACPropertyType value="1.3"/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>true</HasVariant>
+				<ByValue>true</ByValue>
+				<Variant Type="NumVariant">
+					<Status>Normal</Status>
+					<Value>0</Value>
+				</Variant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="D3D93170-6ED4-4E96-9EA0-E7C6AFE98DBE"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="0"/>
+			<Index_of_Columns value="-1"/>
+			<ID_of_Item value="17429393408"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="18546273792"/>
+			<ID_of_firstChild value="18545114112"/>
+			<ID_of_previous value="17423746048"/>
+			<ID_of_next value="0"/>
+			<Caption>Info del Producto</Caption>
+			<Width_of_cell_portrait value="150"/>
+			<Width_of_cell_landscape value="20"/>
+			<Height_of_cell_landscape value="-5"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="false"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="0"/>
+			<Parameter_Index value="0"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name/>
+			<Parameter_Flags value="0"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="1BA6E6B0-8C43-5448-92E7-7D8B98BEB076"/>
+			<MergeParameters>
+				<AffectsMerge>false</AffectsMerge>
+				<Action>Concatenate</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Custom</Source>
+				<Color>
+					<Red>230</Red>
+					<Green>201</Green>
+					<Blue>240</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="32"/>
+			<ID_of_Item value="18545114112"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17429393408"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="0"/>
+			<ID_of_next value="18545115648"/>
+			<Caption>Fabricante</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Manufacturer</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value="Fabricante"/>
+			<ACPropertyGroup value="FABRICACIÓN"/>
+			<ACPropertyType value="1.3"/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="A1DE7D8A-403F-A34D-9EEA-F9482E33C2FD"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="33"/>
+			<ID_of_Item value="18545115648"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17429393408"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="18545114112"/>
+			<ID_of_next value="18545148928"/>
+			<Caption>Modelo</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Model</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value="Modelo"/>
+			<ACPropertyGroup value="INFO DEL PRODUCTO"/>
+			<ACPropertyType value="1.3"/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="883D2BF9-30F3-8E49-9F53-5E09F62B6055"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="34"/>
+			<ID_of_Item value="18545148928"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17429393408"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="18545115648"/>
+			<ID_of_next value="18545150464"/>
+			<Caption>País de Origen</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Country of Origin</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value="País de Origen"/>
+			<ACPropertyGroup value="FABRICACIÓN"/>
+			<ACPropertyType value="1.3"/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="371A9613-A41B-A64A-9E7E-B99B3A2EEA37"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="35"/>
+			<ID_of_Item value="18545150464"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17429393408"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="18545148928"/>
+			<ID_of_next value="18544923136"/>
+			<Caption>Sitio Web del Producto</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="-1"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="180"/>
+			<Parameter_Index value="-1604"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Product Website</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value="Sitio Web del Producto"/>
+			<ACPropertyGroup value="FABRICACIÓN"/>
+			<ACPropertyType value="1.3"/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="F07B7D63-4507-EC42-B9A7-B9A3C5F33079"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+		<Header_Item>
+			<Numbers_of_Columns value="36"/>
+			<Index_of_Columns value="36"/>
+			<ID_of_Item value="18544923136"/>
+			<ID_of_Ancient value="18546273792"/>
+			<ID_of_Parent value="17429393408"/>
+			<ID_of_firstChild value="0"/>
+			<ID_of_previous value="18545150464"/>
+			<ID_of_next value="0"/>
+			<Caption>Notas</Caption>
+			<Width_of_cell_portrait value="30"/>
+			<Width_of_cell_landscape value="41"/>
+			<Height_of_cell_landscape value="26.0000000000001"/>
+			<Height_of_cell_portrait value="0"/>
+			<Align_below value="1"/>
+			<AlignPicture value="0"/>
+			<Align value="1"/>
+			<LeadingFactor value="-1"/>
+			<WidthFactor value="1"/>
+			<SpacingFactor value="1"/>
+			<TextEffects value="0"/>
+			<Face value="1"/>
+			<Sort_below value="1"/>
+			<Total value="0"/>
+			<SubTotal_Prefix value=""/>
+			<SubTotal_Postfix value=""/>
+			<SubTotal_ShowUnit value="true"/>
+			<GrandTotal_Prefix value=""/>
+			<GrandTotal_Postfix value=""/>
+			<GrandTotal_ShowUnit value="true"/>
+			<SubTotal_CustomText value=""/>
+			<GrandTotal_CustomText value=""/>
+			<Unit value=""/>
+			<Has_Unit value="true"/>
+			<Has_Flag value="false"/>
+			<Parameter_Type value="12"/>
+			<Parameter_Index value="-1236"/>
+			<Parameter_Type_Mod value="0"/>
+			<Parameter_Name value=""/>
+			<Parameter_Desc_Name>Custom text  1</Parameter_Desc_Name>
+			<Parameter_Flags value="128"/>
+			<IFCPropertySetName value=""/>
+			<IFCTypeForProperties value="0"/>
+			<IFCClassificationField value="0"/>
+			<IFCPropertyType value="0"/>
+			<IFCAssignmentType value="0"/>
+			<IFCAssignmentName value=""/>
+			<IFCTypeProductType value="0"/>
+			<IFCTypeProductSpecificType value="0"/>
+			<IFCTypeProductName value=""/>
+			<DatabaseGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyGuid value="00000000-0000-0000-0000-000000000000"/>
+			<ACPropertyName value=""/>
+			<ACPropertyGroup value=""/>
+			<ACPropertyType value=""/>
+			<ACPropertyFieldSelector value="00000000-0000-0000-0000-000000000000"/>
+			<UniValue>
+				<HasVariant>false</HasVariant>
+			</UniValue>
+			<GraphicOverrideCombination value="00000000-0000-0000-0000-000000000000"/>
+			<UniqueID value="069EA5A1-4A36-BE43-8DFB-FBCC125BADBB"/>
+			<MergeParameters>
+				<AffectsMerge>true</AffectsMerge>
+				<Action>None</Action>
+				<SeparatorString>, </SeparatorString>
+				<ShowNumberOfItemsMerged>false</ShowNumberOfItemsMerged>
+				<Allowance>ConcatenateMandatory</Allowance>
+				<OneItemPerLine>false</OneItemPerLine>
+			</MergeParameters>
+			<FieldBackgroundColor>
+				<Source>Default</Source>
+				<Color>
+					<Red>248</Red>
+					<Green>248</Green>
+					<Blue>75</Blue>
+					<Alpha>255</Alpha>
+				</Color>
+			</FieldBackgroundColor>
+			<SpecialValueCustomization>
+				<ZeroValueReplacingOptions>
+					<IsZeroReplacingActive>false</IsZeroReplacingActive>
+					<ZeroReplacementString>0</ZeroReplacementString>
+					<AppliedToTypes>
+						<CellFormatType>Value</CellFormatType>
+						<CellFormatType>Total</CellFormatType>
+						<CellFormatType>GrandTotal</CellFormatType>
+					</AppliedToTypes>
+				</ZeroValueReplacingOptions>
+				<NotAvailableValueReplacingOptions>
+					<IsNotAvailableReplacingActive>false</IsNotAvailableReplacingActive>
+					<NotAvailableReplacementString>---</NotAvailableReplacementString>
+				</NotAvailableValueReplacingOptions>
+			</SpecialValueCustomization>
+		</Header_Item>
+	</Header_Items>
+	<DimensionSettings>
+		<DimensionSetting>
+			<AutomaticDimensioning value="false"/>
+			<IESDimensionInfoDimPosition value="9"/>
+			<IESDimensionInfoDimType value="3"/>
+			<DimDistance value="300"/>
+		</DimensionSetting>
+		<DimensionSetting>
+			<AutomaticDimensioning value="false"/>
+			<IESDimensionInfoDimPosition value="9"/>
+			<IESDimensionInfoDimType value="3"/>
+			<DimDistance value="300"/>
+		</DimensionSetting>
+		<DimensionSetting>
+			<AutomaticDimensioning value="false"/>
+			<IESDimensionInfoDimPosition value="9"/>
+			<IESDimensionInfoDimType value="3"/>
+			<DimDistance value="300"/>
+		</DimensionSetting>
+		<DimensionSetting>
+			<AutomaticDimensioning value="false"/>
+			<IESDimensionInfoDimPosition value="9"/>
+			<IESDimensionInfoDimType value="3"/>
+			<DimDistance value="300"/>
+		</DimensionSetting>
+		<DimensionSetting>
+			<AutomaticDimensioning value="false"/>
+			<IESDimensionInfoDimPosition value="9"/>
+			<IESDimensionInfoDimType value="1"/>
+			<DimDistance value="300"/>
+		</DimensionSetting>
+		<DimensionSetting>
+			<AutomaticDimensioning value="false"/>
+			<IESDimensionInfoDimPosition value="9"/>
+			<IESDimensionInfoDimType value="1"/>
+			<DimDistance value="300"/>
+		</DimensionSetting>
+		<DimensionSetting>
+			<AutomaticDimensioning value="false"/>
+			<IESDimensionInfoDimPosition value="9"/>
+			<IESDimensionInfoDimType value="1"/>
+			<DimDistance value="300"/>
+		</DimensionSetting>
+	</DimensionSettings>
+	<FieldCustomDataStore>
+		<NumberOf value="1"/>
+		<FieldCustomData>
+			<FieldIndex value="604"/>
+			<FieldPropertyId value="632C30E5-2B82-4A75-BFAD-D52FEBCE9A4A"/>
+			<FieldPropertyGroupName value="ClassificationSystemPropertyDefinitionGroup"/>
+			<FieldPropertyName value="Clasificación de Archicad - v 2.0"/>
+			<ColumnId value="F3E783E5-2B66-A44D-970A-D0A4037F2896"/>
+			<FieldClassificationData>
+				<SelectorState value="0"/>
+				<ForceElementAsSource value="false"/>
+			</FieldClassificationData>
+		</FieldCustomData>
+	</FieldCustomDataStore>
+</Scheme_Settings>

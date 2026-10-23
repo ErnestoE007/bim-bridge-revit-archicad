@@ -1,0 +1,2554 @@
+{
+ "prueba": "P2",
+ "fecha": "2026-10-16T01:39:22+00:00",
+ "conclusion": "6 de 6 elementos 2D quedaron dentro de su hoja o detalle. El 2D nativo es viable.",
+ "datos": {
+  "Hoja de trabajo": {
+   "databaseId": "106974CE-E6C3-42B1-86E3-70E9A9EB29B6",
+   "elementos": {
+    "CreateTexts": {
+     "creado": true,
+     "guid": "E64BD19A-BD6D-4A0B-A0B1-64ED00A1CB3B",
+     "dentroDeLaBase": true
+    },
+    "CreateLineElements": {
+     "creado": true,
+     "guid": "08AFD5F1-D745-4041-A970-0603C0406A22",
+     "dentroDeLaBase": true
+    },
+    "CreateHatches": {
+     "creado": true,
+     "guid": "F39BE886-83F8-4456-8442-D48F7F1DBEFA",
+     "dentroDeLaBase": true
+    }
+   }
+  },
+  "Detalle": {
+   "databaseId": "766FFB37-CA8D-4667-A750-DBF14FFD0B71",
+   "elementos": {
+    "CreateTexts": {
+     "creado": true,
+     "guid": "E2BFCB34-181F-4DCF-8BA8-E31D9AD0C512",
+     "dentroDeLaBase": true
+    },
+    "CreateLineElements": {
+     "creado": true,
+     "guid": "61D7A7F5-ACB6-424B-94CE-AB62FD9D0884",
+     "dentroDeLaBase": true
+    },
+    "CreateHatches": {
+     "creado": true,
+     "guid": "4F1973E7-628B-4D5F-8325-E6439D7C483D",
+     "dentroDeLaBase": true
+    }
+   }
+  }
+ },
+ "llamadas": [
+  {
+   "comando": "CreateWorksheets",
+   "parametros": {
+    "worksheetsData": [
+     {
+      "name": "P2 prueba Hoja de trabajo 203921",
+      "referenceId": "P2-Hoj-203921"
+     }
+    ]
+   },
+   "respuesta": {
+    "databases": [
+     {
+      "databaseId": {
+       "guid": "106974CE-E6C3-42B1-86E3-70E9A9EB29B6"
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "GetNavigatorItemTree",
+   "parametros": {
+    "navigatorMapId": "ProjectMap"
+   },
+   "respuesta": {
+    "navigatorItemTree": {
+     "type": "FolderItem",
+     "name": "???",
+     "navigatorItemId": {
+      "guid": "641C65C4-5E29-44E6-A9FC-E816563B1553"
+     },
+     "prefix": "",
+     "uiId": "",
+     "customUiId": false,
+     "customName": false,
+     "isIndependent": false,
+     "children": [
+      {
+       "navigatorItem": {
+        "type": "ProjectItem",
+        "name": "Sin Título",
+        "navigatorItemId": {
+         "guid": "C3B3EB83-1A09-4E21-AB1C-F5A8F4A38DAB"
+        },
+        "prefix": "",
+        "uiId": "",
+        "customUiId": false,
+        "customName": false,
+        "isIndependent": false,
+        "children": [
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Pisos",
+           "navigatorItemId": {
+            "guid": "8A3BBC57-86D6-407E-8B3C-3A862E32DF3A"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "StoryItem",
+              "name": "Piso",
+              "navigatorItemId": {
+               "guid": "CE10BBFC-AE97-4B76-B509-0D79691DAA75"
+              },
+              "prefix": "2",
+              "uiId": "2.",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "StoryItem",
+              "name": "Piso",
+              "navigatorItemId": {
+               "guid": "3D74DBB6-29B4-4ED7-AB9B-874C9D6E6AA6"
+              },
+              "prefix": "1",
+              "uiId": "1.",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "StoryItem",
+              "name": "Planta Baja",
+              "navigatorItemId": {
+               "guid": "E439C0C5-650C-4F04-B9A8-67D6A0FF1394"
+              },
+              "prefix": "0",
+              "uiId": "0.",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Secciones",
+           "navigatorItemId": {
+            "guid": "BB0F0CC3-23D7-422D-80A9-243FD993E3A3"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Alzados",
+           "navigatorItemId": {
+            "guid": "C7294757-6640-4B47-B4E9-7FC9275F9E6D"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "ElevationItem",
+              "name": "Alzado Este",
+              "navigatorItemId": {
+               "guid": "5ACA9061-2827-4282-A813-A81352C7FFFE"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "ElevationItem",
+              "name": "Alzado Norte",
+              "navigatorItemId": {
+               "guid": "02889779-CAEA-4CEA-9764-DA82CD1EAB8C"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "ElevationItem",
+              "name": "Alzado Oeste",
+              "navigatorItemId": {
+               "guid": "62EC8FE2-B906-4BFF-BAE1-7D05F9F70C92"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "ElevationItem",
+              "name": "Alzado Sur",
+              "navigatorItemId": {
+               "guid": "EC847BE1-309E-483D-AE7B-FEA2A7B9A580"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Alzados Interiores",
+           "navigatorItemId": {
+            "guid": "2A9BBF8F-B33A-47AA-87BA-928E007756DF"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Hojas de Trabajo",
+           "navigatorItemId": {
+            "guid": "EE0277C1-ECA7-49C6-A0F8-E2A96A3E82D1"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "WorksheetDrawingItem",
+              "name": "P2 prueba Hoja de trabajo",
+              "navigatorItemId": {
+               "guid": "A71176BB-C827-4C26-B64C-D9199CF8712F"
+              },
+              "prefix": "",
+              "uiId": "P2-Hoj",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": true
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "WorksheetDrawingItem",
+              "name": "P2 prueba Hoja de trabajo 203921",
+              "navigatorItemId": {
+               "guid": "3AF8894E-7D21-4E25-A91B-A3468C21FB46"
+              },
+              "prefix": "",
+              "uiId": "P2-Hoj-203921",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": true
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Detalles",
+           "navigatorItemId": {
+            "guid": "2AFA9DD8-39B8-46F8-B83F-90632AB714E8"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Documentos 3D",
+           "navigatorItemId": {
+            "guid": "23DDF3D7-FE29-465F-A9DB-923C58D19AB8"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "3D",
+           "navigatorItemId": {
+            "guid": "CD8F90A5-0ED4-4DEC-9B84-6F07ECFDDA74"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "PerspectiveItem",
+              "name": "Perspectiva Cónica",
+              "navigatorItemId": {
+               "guid": "2DCFB47B-DA54-47F7-96F8-7D6EB9A86342"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "AxonometryItem",
+              "name": "Perspectiva Axonométrica",
+              "navigatorItemId": {
+               "guid": "99ECFAEC-1319-4227-A40D-59AFC464D951"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Esquemas",
+           "navigatorItemId": {
+            "guid": "FF717D60-0370-4FC0-BFB3-81C2204176A8"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Elementos",
+              "navigatorItemId": {
+               "guid": "7BCF1C3E-0115-4379-A6AC-77FC9089DBCF"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": true,
+              "isIndependent": false,
+              "children": [
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Esquema de Muros",
+                 "navigatorItemId": {
+                  "guid": "5C69C2FF-7734-49E5-AE95-3EA5216E7695"
+                 },
+                 "prefix": "",
+                 "uiId": "EIE-01",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "9C574FFE-9B20-403B-AAC4-6C8A5135ED7E"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Esquema de Todas las Aberturas",
+                 "navigatorItemId": {
+                  "guid": "6E1B5C69-9D2D-412A-B638-455349B0A990"
+                 },
+                 "prefix": "",
+                 "uiId": "EIE-02",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "1053659B-2818-43B3-A956-31174E23963F"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Esquema de Puertas",
+                 "navigatorItemId": {
+                  "guid": "26FAA532-3C41-433C-B2F4-EC87A95AAD02"
+                 },
+                 "prefix": "",
+                 "uiId": "EIE-03",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "128E7DDA-C21F-44C0-9F53-F45329A456C9"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Esquema de Ventanas",
+                 "navigatorItemId": {
+                  "guid": "E431F6B8-90E3-4A5F-93E3-2929BC661372"
+                 },
+                 "prefix": "",
+                 "uiId": "EIE-04",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "3E0F2DB9-D0A7-4984-8E2B-1FEB15EA5755"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Inventario de Objetos",
+                 "navigatorItemId": {
+                  "guid": "8F850899-452D-4C24-B523-DBB8E48E62C2"
+                 },
+                 "prefix": "",
+                 "uiId": "EIE-05",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "1EF43B28-C857-448E-A87C-A67B43B2F0B5"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Por Defecto para salida BIMx",
+                 "navigatorItemId": {
+                  "guid": "33B95A3F-B54A-4E17-9152-959F57295145"
+                 },
+                 "prefix": "",
+                 "uiId": "EIE-BX",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "774A2106-BA42-49EF-BB09-D4191B0CD3E0"
+                 }
+                }
+               }
+              ]
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Componentes",
+              "navigatorItemId": {
+               "guid": "B1829635-5498-4828-88DE-99DF453D758D"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": true,
+              "isIndependent": false,
+              "children": [
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Esquema de Todos los Componentes",
+                 "navigatorItemId": {
+                  "guid": "6DCBED14-62E8-4FB0-AE79-ABF46A5CF976"
+                 },
+                 "prefix": "",
+                 "uiId": "EIC-01",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "15C35BF0-5368-49EB-893C-ADE4AC0F23DE"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Componentes por Elementos",
+                 "navigatorItemId": {
+                  "guid": "345925A3-43CD-4BF0-A073-6E42B89A7337"
+                 },
+                 "prefix": "",
+                 "uiId": "EIC-02",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "328A409E-075A-4C97-A0DF-69AC9CA89F18"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Componentes por Capas",
+                 "navigatorItemId": {
+                  "guid": "B8AE179E-D681-46E1-8CCB-601FE35FC6FA"
+                 },
+                 "prefix": "",
+                 "uiId": "EIC-03",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "46D4E07E-C177-421C-BFE2-3E137EEC4AD8"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Componentes por Tipo",
+                 "navigatorItemId": {
+                  "guid": "2DB6A735-6892-4153-A734-F95618A6E8AF"
+                 },
+                 "prefix": "",
+                 "uiId": "ICS-04",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "AE58F644-ED98-4A36-8BF6-CF35794D9A05"
+                 }
+                }
+               }
+              ]
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Superficies",
+              "navigatorItemId": {
+               "guid": "606D1FC5-5C75-4F3D-B04C-C31C7280AC93"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": true,
+              "isIndependent": false,
+              "children": [
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Todos los Acabados",
+                 "navigatorItemId": {
+                  "guid": "7E8162AE-E5D1-4178-A745-F62EB4C2D1E0"
+                 },
+                 "prefix": "",
+                 "uiId": "EIS-01",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "A7A3BEF6-0DB3-45B5-8F9B-FB1DCF029C27"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Acabados por Elementos",
+                 "navigatorItemId": {
+                  "guid": "1473DF91-31A7-4062-9045-938A9E231F6B"
+                 },
+                 "prefix": "",
+                 "uiId": "EIS-02",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "72AA8F32-9834-424C-B315-E89D94032EAE"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Acabados de Puertas y Ventanas",
+                 "navigatorItemId": {
+                  "guid": "5F22C003-53F5-4BFF-82CC-63BB56A6F35F"
+                 },
+                 "prefix": "",
+                 "uiId": "EIS-03",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "414C3549-ABFF-4D19-94AB-0A64C11904F0"
+                 }
+                }
+               }
+              ]
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Índices de Proyecto",
+           "navigatorItemId": {
+            "guid": "4C9B20C6-6209-45C1-903B-0430E759932C"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "TocItem",
+              "name": "Historial de Entregas",
+              "navigatorItemId": {
+               "guid": "EE99F5B8-9773-4C20-B1DB-C1B86CFEB68B"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false,
+              "sourceNavigatorItemId": {
+               "guid": "D45F6251-FAEE-4292-B5CD-3151D5C71DB1"
+              }
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "TocItem",
+              "name": "Índice de Hojas",
+              "navigatorItemId": {
+               "guid": "41573A7E-B1BF-4C93-8E31-5697121E3AAA"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false,
+              "sourceNavigatorItemId": {
+               "guid": "90D3CDE1-B143-4DEB-8EB9-53E37550EED2"
+              }
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "TocItem",
+              "name": "Listado de Cambios",
+              "navigatorItemId": {
+               "guid": "299FA747-F577-40DC-AD8A-467426DA3BE9"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false,
+              "sourceNavigatorItemId": {
+               "guid": "16B983A6-5ABA-4F2E-BFF7-1ACEFABBABF6"
+              }
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "TocItem",
+              "name": "Listado de Dibujos",
+              "navigatorItemId": {
+               "guid": "82B1A582-0AE4-4698-A616-6E443F65C627"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false,
+              "sourceNavigatorItemId": {
+               "guid": "1ACB4973-789B-4307-BA05-E58B2DC8204B"
+              }
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "TocItem",
+              "name": "Listado de Vistas",
+              "navigatorItemId": {
+               "guid": "AF1E5610-29B4-40B3-A3EA-395DAE56E5C0"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false,
+              "sourceNavigatorItemId": {
+               "guid": "E9B50CBB-0234-4037-8AE0-F6A771C351DD"
+              }
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Listados",
+           "navigatorItemId": {
+            "guid": "1627A559-4ED2-4C3D-9698-CC5BD5DDFFBA"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Elementos",
+              "navigatorItemId": {
+               "guid": "F314F1A1-7481-46D6-9AA1-6F87EFCA3126"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": true,
+              "isIndependent": false,
+              "children": [
+               {
+                "navigatorItem": {
+                 "type": "TextListItem",
+                 "name": "Basico",
+                 "navigatorItemId": {
+                  "guid": "1BE25AF3-ACDF-9884-85E8-654259258953"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Lista General de Elementos",
+                 "navigatorItemId": {
+                  "guid": "C6E68640-47A9-0BAC-1AC8-D2E66D17CCC9"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Omisión",
+                 "navigatorItemId": {
+                  "guid": "B777C74D-603B-EB38-1C5A-B8D1BF1F42B5"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               }
+              ]
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Componentes",
+              "navigatorItemId": {
+               "guid": "1B9AA4EC-A429-4138-8D45-0F22710388CC"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": true,
+              "isIndependent": false,
+              "children": [
+               {
+                "navigatorItem": {
+                 "type": "TextListItem",
+                 "name": "Basico",
+                 "navigatorItemId": {
+                  "guid": "5AD4791F-C676-ACC4-447F-D85185CFBED6"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Componentes/Claves",
+                 "navigatorItemId": {
+                  "guid": "97D005F6-3BDA-E210-7457-0FFD1181A6B7"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Descriptores/Claves",
+                 "navigatorItemId": {
+                  "guid": "FBADAE07-6611-FC6F-0AFA-25A6B6423E18"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Omisión",
+                 "navigatorItemId": {
+                  "guid": "91C8C45C-913B-4AA9-B21A-716D12F35603"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               }
+              ]
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Zonas",
+              "navigatorItemId": {
+               "guid": "BC6512E0-27E0-4422-B1EE-6FAB4B2F615D"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": true,
+              "isIndependent": false,
+              "children": [
+               {
+                "navigatorItem": {
+                 "type": "TextListItem",
+                 "name": "Basico",
+                 "navigatorItemId": {
+                  "guid": "9321E5AD-7B51-29E6-88F2-F3C419279999"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Lista de Zonas por Pisos",
+                 "navigatorItemId": {
+                  "guid": "061103A5-925C-7BD1-D845-7406ACD7BB99"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Lista de Zonas/Categorías",
+                 "navigatorItemId": {
+                  "guid": "D42A3899-BD5A-ADB1-A4F6-D646553024CC"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Omisión",
+                 "navigatorItemId": {
+                  "guid": "4709AFBC-C7B8-307E-C55F-8331EA8C312C"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               }
+              ]
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "InfoItem",
+           "name": "Info",
+           "navigatorItemId": {
+            "guid": "8A4826F2-E82D-4A20-A34B-0B6384B9D427"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Notas de Proyecto",
+              "navigatorItemId": {
+               "guid": "F193743F-8441-4EE0-BD7B-F56A2925DF54"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Informe",
+              "navigatorItemId": {
+               "guid": "C9E6698D-3FA0-4ABB-8A83-338625B540CD"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Lista de Superficies",
+           "navigatorItemId": {
+            "guid": "B42C919C-E986-4534-86E0-2FFDA72738D9"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": false,
+           "isIndependent": false
+          }
+         }
+        ]
+       }
+      },
+      {
+       "navigatorItem": {
+        "type": "HelpItem",
+        "name": "Ayuda",
+        "navigatorItemId": {
+         "guid": "7BA28C12-4577-4E19-AEDE-36B327CA0489"
+        },
+        "prefix": "",
+        "uiId": "",
+        "customUiId": false,
+        "customName": true,
+        "isIndependent": false,
+        "children": [
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Acerca de",
+           "navigatorItemId": {
+            "guid": "57D067F7-9F87-421F-AE3E-550D24627DDC"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Ayuda",
+           "navigatorItemId": {
+            "guid": "B4D4D045-84D9-432D-A8F8-25D9F52ECDE2"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "www.graphisoft.com",
+           "navigatorItemId": {
+            "guid": "A1EBD612-99F2-4E10-A2B1-3259A63F4AC0"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "ChangeWindow",
+   "parametros": {
+    "navigatorItemId": {
+     "guid": "3AF8894E-7D21-4E25-A91B-A3468C21FB46"
+    }
+   },
+   "respuesta": {
+    "success": true
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "CreateTexts",
+   "parametros": {
+    "textsData": [
+     {
+      "coordinate": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "text": "P2 Hoja de trabajo"
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "E64BD19A-BD6D-4A0B-A0B1-64ED00A1CB3B"
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "GetElementsByType",
+   "parametros": {
+    "elementType": "Text",
+    "databases": [
+     {
+      "databaseId": {
+       "guid": "106974CE-E6C3-42B1-86E3-70E9A9EB29B6"
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "E64BD19A-BD6D-4A0B-A0B1-64ED00A1CB3B"
+      }
+     }
+    ],
+    "executionResultForDatabases": [
+     {
+      "success": true
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "CreateLineElements",
+   "parametros": {
+    "linesData": [
+     {
+      "begCoordinate": {
+       "x": 0.0,
+       "y": -0.5
+      },
+      "endCoordinate": {
+       "x": 2.0,
+       "y": -0.5
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "08AFD5F1-D745-4041-A970-0603C0406A22"
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "GetElementsByType",
+   "parametros": {
+    "elementType": "Line",
+    "databases": [
+     {
+      "databaseId": {
+       "guid": "106974CE-E6C3-42B1-86E3-70E9A9EB29B6"
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "08AFD5F1-D745-4041-A970-0603C0406A22"
+      }
+     }
+    ],
+    "executionResultForDatabases": [
+     {
+      "success": true
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "CreateHatches",
+   "parametros": {
+    "hatchesData": [
+     {
+      "coordinates": [
+       {
+        "x": 0.0,
+        "y": -2.0
+       },
+       {
+        "x": 1.0,
+        "y": -2.0
+       },
+       {
+        "x": 1.0,
+        "y": -1.0
+       },
+       {
+        "x": 0.0,
+        "y": -1.0
+       }
+      ]
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "F39BE886-83F8-4456-8442-D48F7F1DBEFA"
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "GetElementsByType",
+   "parametros": {
+    "elementType": "Hatch",
+    "databases": [
+     {
+      "databaseId": {
+       "guid": "106974CE-E6C3-42B1-86E3-70E9A9EB29B6"
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "F39BE886-83F8-4456-8442-D48F7F1DBEFA"
+      }
+     }
+    ],
+    "executionResultForDatabases": [
+     {
+      "success": true
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "CreateDetails",
+   "parametros": {
+    "detailsData": [
+     {
+      "name": "P2 prueba Detalle 203921",
+      "referenceId": "P2-Det-203921"
+     }
+    ]
+   },
+   "respuesta": {
+    "databases": [
+     {
+      "databaseId": {
+       "guid": "766FFB37-CA8D-4667-A750-DBF14FFD0B71"
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "GetNavigatorItemTree",
+   "parametros": {
+    "navigatorMapId": "ProjectMap"
+   },
+   "respuesta": {
+    "navigatorItemTree": {
+     "type": "FolderItem",
+     "name": "???",
+     "navigatorItemId": {
+      "guid": "641C65C4-5E29-44E6-A9FC-E816563B1553"
+     },
+     "prefix": "",
+     "uiId": "",
+     "customUiId": false,
+     "customName": false,
+     "isIndependent": false,
+     "children": [
+      {
+       "navigatorItem": {
+        "type": "ProjectItem",
+        "name": "Sin Título",
+        "navigatorItemId": {
+         "guid": "C3B3EB83-1A09-4E21-AB1C-F5A8F4A38DAB"
+        },
+        "prefix": "",
+        "uiId": "",
+        "customUiId": false,
+        "customName": false,
+        "isIndependent": false,
+        "children": [
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Pisos",
+           "navigatorItemId": {
+            "guid": "8A3BBC57-86D6-407E-8B3C-3A862E32DF3A"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "StoryItem",
+              "name": "Piso",
+              "navigatorItemId": {
+               "guid": "CE10BBFC-AE97-4B76-B509-0D79691DAA75"
+              },
+              "prefix": "2",
+              "uiId": "2.",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "StoryItem",
+              "name": "Piso",
+              "navigatorItemId": {
+               "guid": "3D74DBB6-29B4-4ED7-AB9B-874C9D6E6AA6"
+              },
+              "prefix": "1",
+              "uiId": "1.",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "StoryItem",
+              "name": "Planta Baja",
+              "navigatorItemId": {
+               "guid": "E439C0C5-650C-4F04-B9A8-67D6A0FF1394"
+              },
+              "prefix": "0",
+              "uiId": "0.",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Secciones",
+           "navigatorItemId": {
+            "guid": "BB0F0CC3-23D7-422D-80A9-243FD993E3A3"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Alzados",
+           "navigatorItemId": {
+            "guid": "C7294757-6640-4B47-B4E9-7FC9275F9E6D"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "ElevationItem",
+              "name": "Alzado Este",
+              "navigatorItemId": {
+               "guid": "5ACA9061-2827-4282-A813-A81352C7FFFE"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "ElevationItem",
+              "name": "Alzado Norte",
+              "navigatorItemId": {
+               "guid": "02889779-CAEA-4CEA-9764-DA82CD1EAB8C"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "ElevationItem",
+              "name": "Alzado Oeste",
+              "navigatorItemId": {
+               "guid": "62EC8FE2-B906-4BFF-BAE1-7D05F9F70C92"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "ElevationItem",
+              "name": "Alzado Sur",
+              "navigatorItemId": {
+               "guid": "EC847BE1-309E-483D-AE7B-FEA2A7B9A580"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Alzados Interiores",
+           "navigatorItemId": {
+            "guid": "2A9BBF8F-B33A-47AA-87BA-928E007756DF"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Hojas de Trabajo",
+           "navigatorItemId": {
+            "guid": "EE0277C1-ECA7-49C6-A0F8-E2A96A3E82D1"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "WorksheetDrawingItem",
+              "name": "P2 prueba Hoja de trabajo",
+              "navigatorItemId": {
+               "guid": "A71176BB-C827-4C26-B64C-D9199CF8712F"
+              },
+              "prefix": "",
+              "uiId": "P2-Hoj",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": true
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "WorksheetDrawingItem",
+              "name": "P2 prueba Hoja de trabajo 203921",
+              "navigatorItemId": {
+               "guid": "3AF8894E-7D21-4E25-A91B-A3468C21FB46"
+              },
+              "prefix": "",
+              "uiId": "P2-Hoj-203921",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": true
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Detalles",
+           "navigatorItemId": {
+            "guid": "2AFA9DD8-39B8-46F8-B83F-90632AB714E8"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "DetailDrawingItem",
+              "name": "P2 prueba Detalle 203921",
+              "navigatorItemId": {
+               "guid": "0FF4A073-4966-4F17-AFAA-E488B23E06F8"
+              },
+              "prefix": "",
+              "uiId": "P2-Det-203921",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": true
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Documentos 3D",
+           "navigatorItemId": {
+            "guid": "23DDF3D7-FE29-465F-A9DB-923C58D19AB8"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "3D",
+           "navigatorItemId": {
+            "guid": "CD8F90A5-0ED4-4DEC-9B84-6F07ECFDDA74"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "PerspectiveItem",
+              "name": "Perspectiva Cónica",
+              "navigatorItemId": {
+               "guid": "2DCFB47B-DA54-47F7-96F8-7D6EB9A86342"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "AxonometryItem",
+              "name": "Perspectiva Axonométrica",
+              "navigatorItemId": {
+               "guid": "99ECFAEC-1319-4227-A40D-59AFC464D951"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Esquemas",
+           "navigatorItemId": {
+            "guid": "FF717D60-0370-4FC0-BFB3-81C2204176A8"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Elementos",
+              "navigatorItemId": {
+               "guid": "7BCF1C3E-0115-4379-A6AC-77FC9089DBCF"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": true,
+              "isIndependent": false,
+              "children": [
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Esquema de Muros",
+                 "navigatorItemId": {
+                  "guid": "5C69C2FF-7734-49E5-AE95-3EA5216E7695"
+                 },
+                 "prefix": "",
+                 "uiId": "EIE-01",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "9C574FFE-9B20-403B-AAC4-6C8A5135ED7E"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Esquema de Todas las Aberturas",
+                 "navigatorItemId": {
+                  "guid": "6E1B5C69-9D2D-412A-B638-455349B0A990"
+                 },
+                 "prefix": "",
+                 "uiId": "EIE-02",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "1053659B-2818-43B3-A956-31174E23963F"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Esquema de Puertas",
+                 "navigatorItemId": {
+                  "guid": "26FAA532-3C41-433C-B2F4-EC87A95AAD02"
+                 },
+                 "prefix": "",
+                 "uiId": "EIE-03",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "128E7DDA-C21F-44C0-9F53-F45329A456C9"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Esquema de Ventanas",
+                 "navigatorItemId": {
+                  "guid": "E431F6B8-90E3-4A5F-93E3-2929BC661372"
+                 },
+                 "prefix": "",
+                 "uiId": "EIE-04",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "3E0F2DB9-D0A7-4984-8E2B-1FEB15EA5755"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Inventario de Objetos",
+                 "navigatorItemId": {
+                  "guid": "8F850899-452D-4C24-B523-DBB8E48E62C2"
+                 },
+                 "prefix": "",
+                 "uiId": "EIE-05",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "1EF43B28-C857-448E-A87C-A67B43B2F0B5"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Por Defecto para salida BIMx",
+                 "navigatorItemId": {
+                  "guid": "33B95A3F-B54A-4E17-9152-959F57295145"
+                 },
+                 "prefix": "",
+                 "uiId": "EIE-BX",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "774A2106-BA42-49EF-BB09-D4191B0CD3E0"
+                 }
+                }
+               }
+              ]
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Componentes",
+              "navigatorItemId": {
+               "guid": "B1829635-5498-4828-88DE-99DF453D758D"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": true,
+              "isIndependent": false,
+              "children": [
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Esquema de Todos los Componentes",
+                 "navigatorItemId": {
+                  "guid": "6DCBED14-62E8-4FB0-AE79-ABF46A5CF976"
+                 },
+                 "prefix": "",
+                 "uiId": "EIC-01",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "15C35BF0-5368-49EB-893C-ADE4AC0F23DE"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Componentes por Elementos",
+                 "navigatorItemId": {
+                  "guid": "345925A3-43CD-4BF0-A073-6E42B89A7337"
+                 },
+                 "prefix": "",
+                 "uiId": "EIC-02",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "328A409E-075A-4C97-A0DF-69AC9CA89F18"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Componentes por Capas",
+                 "navigatorItemId": {
+                  "guid": "B8AE179E-D681-46E1-8CCB-601FE35FC6FA"
+                 },
+                 "prefix": "",
+                 "uiId": "EIC-03",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "46D4E07E-C177-421C-BFE2-3E137EEC4AD8"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Componentes por Tipo",
+                 "navigatorItemId": {
+                  "guid": "2DB6A735-6892-4153-A734-F95618A6E8AF"
+                 },
+                 "prefix": "",
+                 "uiId": "ICS-04",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "AE58F644-ED98-4A36-8BF6-CF35794D9A05"
+                 }
+                }
+               }
+              ]
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Superficies",
+              "navigatorItemId": {
+               "guid": "606D1FC5-5C75-4F3D-B04C-C31C7280AC93"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": true,
+              "isIndependent": false,
+              "children": [
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Todos los Acabados",
+                 "navigatorItemId": {
+                  "guid": "7E8162AE-E5D1-4178-A745-F62EB4C2D1E0"
+                 },
+                 "prefix": "",
+                 "uiId": "EIS-01",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "A7A3BEF6-0DB3-45B5-8F9B-FB1DCF029C27"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Acabados por Elementos",
+                 "navigatorItemId": {
+                  "guid": "1473DF91-31A7-4062-9045-938A9E231F6B"
+                 },
+                 "prefix": "",
+                 "uiId": "EIS-02",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "72AA8F32-9834-424C-B315-E89D94032EAE"
+                 }
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ScheduleItem",
+                 "name": "Acabados de Puertas y Ventanas",
+                 "navigatorItemId": {
+                  "guid": "5F22C003-53F5-4BFF-82CC-63BB56A6F35F"
+                 },
+                 "prefix": "",
+                 "uiId": "EIS-03",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false,
+                 "sourceNavigatorItemId": {
+                  "guid": "414C3549-ABFF-4D19-94AB-0A64C11904F0"
+                 }
+                }
+               }
+              ]
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Índices de Proyecto",
+           "navigatorItemId": {
+            "guid": "4C9B20C6-6209-45C1-903B-0430E759932C"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "TocItem",
+              "name": "Historial de Entregas",
+              "navigatorItemId": {
+               "guid": "EE99F5B8-9773-4C20-B1DB-C1B86CFEB68B"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false,
+              "sourceNavigatorItemId": {
+               "guid": "D45F6251-FAEE-4292-B5CD-3151D5C71DB1"
+              }
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "TocItem",
+              "name": "Índice de Hojas",
+              "navigatorItemId": {
+               "guid": "41573A7E-B1BF-4C93-8E31-5697121E3AAA"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false,
+              "sourceNavigatorItemId": {
+               "guid": "90D3CDE1-B143-4DEB-8EB9-53E37550EED2"
+              }
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "TocItem",
+              "name": "Listado de Cambios",
+              "navigatorItemId": {
+               "guid": "299FA747-F577-40DC-AD8A-467426DA3BE9"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false,
+              "sourceNavigatorItemId": {
+               "guid": "16B983A6-5ABA-4F2E-BFF7-1ACEFABBABF6"
+              }
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "TocItem",
+              "name": "Listado de Dibujos",
+              "navigatorItemId": {
+               "guid": "82B1A582-0AE4-4698-A616-6E443F65C627"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false,
+              "sourceNavigatorItemId": {
+               "guid": "1ACB4973-789B-4307-BA05-E58B2DC8204B"
+              }
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "TocItem",
+              "name": "Listado de Vistas",
+              "navigatorItemId": {
+               "guid": "AF1E5610-29B4-40B3-A3EA-395DAE56E5C0"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false,
+              "sourceNavigatorItemId": {
+               "guid": "E9B50CBB-0234-4037-8AE0-F6A771C351DD"
+              }
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Listados",
+           "navigatorItemId": {
+            "guid": "1627A559-4ED2-4C3D-9698-CC5BD5DDFFBA"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Elementos",
+              "navigatorItemId": {
+               "guid": "F314F1A1-7481-46D6-9AA1-6F87EFCA3126"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": true,
+              "isIndependent": false,
+              "children": [
+               {
+                "navigatorItem": {
+                 "type": "TextListItem",
+                 "name": "Basico",
+                 "navigatorItemId": {
+                  "guid": "1BE25AF3-ACDF-9884-85E8-654259258953"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Lista General de Elementos",
+                 "navigatorItemId": {
+                  "guid": "C6E68640-47A9-0BAC-1AC8-D2E66D17CCC9"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Omisión",
+                 "navigatorItemId": {
+                  "guid": "B777C74D-603B-EB38-1C5A-B8D1BF1F42B5"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               }
+              ]
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Componentes",
+              "navigatorItemId": {
+               "guid": "1B9AA4EC-A429-4138-8D45-0F22710388CC"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": true,
+              "isIndependent": false,
+              "children": [
+               {
+                "navigatorItem": {
+                 "type": "TextListItem",
+                 "name": "Basico",
+                 "navigatorItemId": {
+                  "guid": "5AD4791F-C676-ACC4-447F-D85185CFBED6"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Componentes/Claves",
+                 "navigatorItemId": {
+                  "guid": "97D005F6-3BDA-E210-7457-0FFD1181A6B7"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Descriptores/Claves",
+                 "navigatorItemId": {
+                  "guid": "FBADAE07-6611-FC6F-0AFA-25A6B6423E18"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Omisión",
+                 "navigatorItemId": {
+                  "guid": "91C8C45C-913B-4AA9-B21A-716D12F35603"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               }
+              ]
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Zonas",
+              "navigatorItemId": {
+               "guid": "BC6512E0-27E0-4422-B1EE-6FAB4B2F615D"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": true,
+              "isIndependent": false,
+              "children": [
+               {
+                "navigatorItem": {
+                 "type": "TextListItem",
+                 "name": "Basico",
+                 "navigatorItemId": {
+                  "guid": "9321E5AD-7B51-29E6-88F2-F3C419279999"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Lista de Zonas por Pisos",
+                 "navigatorItemId": {
+                  "guid": "061103A5-925C-7BD1-D845-7406ACD7BB99"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Lista de Zonas/Categorías",
+                 "navigatorItemId": {
+                  "guid": "D42A3899-BD5A-ADB1-A4F6-D646553024CC"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               },
+               {
+                "navigatorItem": {
+                 "type": "ListItem",
+                 "name": "Omisión",
+                 "navigatorItemId": {
+                  "guid": "4709AFBC-C7B8-307E-C55F-8331EA8C312C"
+                 },
+                 "prefix": "",
+                 "uiId": "",
+                 "customUiId": false,
+                 "customName": false,
+                 "isIndependent": false
+                }
+               }
+              ]
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "InfoItem",
+           "name": "Info",
+           "navigatorItemId": {
+            "guid": "8A4826F2-E82D-4A20-A34B-0B6384B9D427"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false,
+           "children": [
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Notas de Proyecto",
+              "navigatorItemId": {
+               "guid": "F193743F-8441-4EE0-BD7B-F56A2925DF54"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            },
+            {
+             "navigatorItem": {
+              "type": "UndefinedItem",
+              "name": "Informe",
+              "navigatorItemId": {
+               "guid": "C9E6698D-3FA0-4ABB-8A83-338625B540CD"
+              },
+              "prefix": "",
+              "uiId": "",
+              "customUiId": false,
+              "customName": false,
+              "isIndependent": false
+             }
+            }
+           ]
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Lista de Superficies",
+           "navigatorItemId": {
+            "guid": "B42C919C-E986-4534-86E0-2FFDA72738D9"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": false,
+           "isIndependent": false
+          }
+         }
+        ]
+       }
+      },
+      {
+       "navigatorItem": {
+        "type": "HelpItem",
+        "name": "Ayuda",
+        "navigatorItemId": {
+         "guid": "7BA28C12-4577-4E19-AEDE-36B327CA0489"
+        },
+        "prefix": "",
+        "uiId": "",
+        "customUiId": false,
+        "customName": true,
+        "isIndependent": false,
+        "children": [
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Acerca de",
+           "navigatorItemId": {
+            "guid": "57D067F7-9F87-421F-AE3E-550D24627DDC"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "Ayuda",
+           "navigatorItemId": {
+            "guid": "B4D4D045-84D9-432D-A8F8-25D9F52ECDE2"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false
+          }
+         },
+         {
+          "navigatorItem": {
+           "type": "UndefinedItem",
+           "name": "www.graphisoft.com",
+           "navigatorItemId": {
+            "guid": "A1EBD612-99F2-4E10-A2B1-3259A63F4AC0"
+           },
+           "prefix": "",
+           "uiId": "",
+           "customUiId": false,
+           "customName": true,
+           "isIndependent": false
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "ChangeWindow",
+   "parametros": {
+    "navigatorItemId": {
+     "guid": "0FF4A073-4966-4F17-AFAA-E488B23E06F8"
+    }
+   },
+   "respuesta": {
+    "success": true
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "CreateTexts",
+   "parametros": {
+    "textsData": [
+     {
+      "coordinate": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "text": "P2 Detalle"
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "E2BFCB34-181F-4DCF-8BA8-E31D9AD0C512"
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "GetElementsByType",
+   "parametros": {
+    "elementType": "Text",
+    "databases": [
+     {
+      "databaseId": {
+       "guid": "766FFB37-CA8D-4667-A750-DBF14FFD0B71"
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "E2BFCB34-181F-4DCF-8BA8-E31D9AD0C512"
+      }
+     }
+    ],
+    "executionResultForDatabases": [
+     {
+      "success": true
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "CreateLineElements",
+   "parametros": {
+    "linesData": [
+     {
+      "begCoordinate": {
+       "x": 0.0,
+       "y": -0.5
+      },
+      "endCoordinate": {
+       "x": 2.0,
+       "y": -0.5
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "61D7A7F5-ACB6-424B-94CE-AB62FD9D0884"
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "GetElementsByType",
+   "parametros": {
+    "elementType": "Line",
+    "databases": [
+     {
+      "databaseId": {
+       "guid": "766FFB37-CA8D-4667-A750-DBF14FFD0B71"
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "61D7A7F5-ACB6-424B-94CE-AB62FD9D0884"
+      }
+     }
+    ],
+    "executionResultForDatabases": [
+     {
+      "success": true
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "CreateHatches",
+   "parametros": {
+    "hatchesData": [
+     {
+      "coordinates": [
+       {
+        "x": 0.0,
+        "y": -2.0
+       },
+       {
+        "x": 1.0,
+        "y": -2.0
+       },
+       {
+        "x": 1.0,
+        "y": -1.0
+       },
+       {
+        "x": 0.0,
+        "y": -1.0
+       }
+      ]
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "4F1973E7-628B-4D5F-8325-E6439D7C483D"
+      }
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "GetElementsByType",
+   "parametros": {
+    "elementType": "Hatch",
+    "databases": [
+     {
+      "databaseId": {
+       "guid": "766FFB37-CA8D-4667-A750-DBF14FFD0B71"
+      }
+     }
+    ]
+   },
+   "respuesta": {
+    "elements": [
+     {
+      "elementId": {
+       "guid": "4F1973E7-628B-4D5F-8325-E6439D7C483D"
+      }
+     }
+    ],
+    "executionResultForDatabases": [
+     {
+      "success": true
+     }
+    ]
+   },
+   "difiereDelEsquema": []
+  },
+  {
+   "comando": "ChangeWindow",
+   "parametros": {
+    "windowType": "FloorPlan",
+    "storyIndex": 0
+   },
+   "respuesta": {
+    "success": true
+   },
+   "difiereDelEsquema": []
+  }
+ ]
+}

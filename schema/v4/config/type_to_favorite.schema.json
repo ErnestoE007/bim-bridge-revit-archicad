@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bimbridge.local/schema/v4/config/type_to_favorite.schema.json",
+  "title": "config/type_to_favorite.json · tipo de Revit → favorito de Archicad",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": "4.0.0" },
+    "defaults": {
+      "description": "Favorito por categoría cuando el tipo no tiene mapeo (con aviso en el informe).",
+      "type": "object",
+      "propertyNames": { "pattern": "^OST_[A-Za-z0-9_]+$" },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "mappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": { "type": "string", "pattern": "^OST_[A-Za-z0-9_]+$" },
+          "familyName": { "type": "string" },
+          "typeName": { "type": "string", "minLength": 1 },
+          "favoriteName": { "type": "string", "minLength": 1 }
+        },
+        "required": ["category", "typeName", "favoriteName"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "defaults", "mappings"],
+  "additionalProperties": false
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bimbridge.local/schema/v4/sheets.schema.json",
+  "title": "sheets.json · contrato .bimbridge v4",
+  "description": "Hojas de Revit. Coordenadas de hoja en metros, origen en la esquina inferior izquierda del cajetín.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": "4.0.0" },
+    "sheets": { "type": "array", "items": { "$ref": "#/$defs/hoja" } }
+  },
+  "required": ["schemaVersion", "sheets"],
+  "additionalProperties": false,
+  "$defs": {
+    "hoja": {
+      "type": "object",
+      "properties": {
+        "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+        "number": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "browserFolders": { "description": "Ruta de carpetas del navegador de hojas, de la más externa a la más interna.", "type": "array", "items": { "type": "string" } },
+        "titleBlock": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "familyName": { "type": "string" },
+                "typeName": { "type": "string" },
+                "width": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+                "height": { "$ref": "comun.schema.json#/$defs/longitudPositiva" }
+              },
+              "required": ["familyName", "typeName", "width", "height"],
+              "additionalProperties": false
+            },
+            { "type": "null" }
+          ]
+        },
+        "parameters": { "$ref": "comun.schema.json#/$defs/parametros" },
+        "viewports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+              "viewUniqueId": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" },
+              "center": { "description": "Viewport.GetBoxCenter() en coordenadas de hoja.", "$ref": "comun.schema.json#/$defs/punto2" },
+              "outline": { "type": "object", "properties": { "min": { "$ref": "comun.schema.json#/$defs/punto2" }, "max": { "$ref": "comun.schema.json#/$defs/punto2" } }, "required": ["min", "max"], "additionalProperties": false },
+              "rotation": { "enum": ["None", "Clockwise", "Counterclockwise"] },
+              "detailNumber": { "type": "string" }
+            },
+            "required": ["uniqueId", "viewUniqueId", "center", "outline"],
+            "additionalProperties": false
+          }
+        },
+        "schedules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+              "scheduleUniqueId": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" },
+              "point": { "description": "ScheduleSheetInstance.Point: esquina superior izquierda.", "$ref": "comun.schema.json#/$defs/punto2" }
+            },
+            "required": ["uniqueId", "scheduleUniqueId", "point"],
+            "additionalProperties": false
+          }
+        },
+        "revisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sequence": { "type": "integer" },
+              "number": { "type": "string" },
+              "date": { "type": "string" },
+              "description": { "type": "string" },
+              "issuedBy": { "type": "string" },
+              "issuedTo": { "type": "string" }
+            },
+            "required": ["sequence", "number", "date", "description"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["uniqueId", "number", "name", "titleBlock", "viewports"],
+      "additionalProperties": false
+    }
+  }
+}

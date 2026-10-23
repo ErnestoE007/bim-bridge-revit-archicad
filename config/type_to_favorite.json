@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "4.0.0",
+  "defaults": {
+    "OST_Walls": "Muro genérico",
+    "OST_Doors": "Puerta genérica",
+    "OST_Windows": "Ventana genérica",
+    "OST_Floors": "Losa genérica",
+    "OST_Rooms": "Zona genérica"
+  },
+  "mappings": [
+    { "category": "OST_Walls", "familyName": "Muro básico", "typeName": "Ladrillo 25", "favoriteName": "Muro ladrillo 25" },
+    { "category": "OST_Walls", "familyName": "Muro básico", "typeName": "Tabique 10", "favoriteName": "Tabique 10" },
+    { "category": "OST_Doors", "familyName": "Puerta simple", "typeName": "90 x 210", "favoriteName": "Puerta 90x210" },
+    { "category": "OST_Windows", "familyName": "Ventana fija", "typeName": "120 x 120", "favoriteName": "Ventana 120x120" }
+  ]
+}

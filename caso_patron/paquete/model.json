@@ -1,0 +1,4328 @@
+{
+ "schemaVersion": "4.0.0",
+ "project": {
+  "name": "Caso Patrón",
+  "number": "CP-001",
+  "clientName": "Banco de pruebas",
+  "address": "Calle Falsa 123",
+  "status": "Diseño",
+  "issueDate": "2026-10-15",
+  "author": "BIM Bridge",
+  "custom": {
+   "Arquitecto responsable": "E. Escobar"
+  }
+ },
+ "location": {
+  "origin": "projectBasePoint",
+  "originInInternal": {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  "angleToTrueNorth": 0.20943951,
+  "latitude": -12.0464,
+  "longitude": -77.0428,
+  "elevation": 150.0,
+  "placeName": "Lima",
+  "timeZone": -5
+ },
+ "levels": [
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001001",
+   "name": "Sótano",
+   "elevation": -3.0,
+   "isBuildingStory": true
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+   "name": "Planta baja",
+   "elevation": 0.0,
+   "isBuildingStory": true
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+   "name": "Planta 1",
+   "elevation": 3.2,
+   "isBuildingStory": true
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001004",
+   "name": "Planta 2",
+   "elevation": 6.4,
+   "isBuildingStory": true
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001005",
+   "name": "Ref. alero",
+   "elevation": 8.9,
+   "isBuildingStory": false
+  }
+ ],
+ "materials": [
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001006",
+   "name": "Ladrillo macizo",
+   "color": {
+    "red": 0.7,
+    "green": 0.33,
+    "blue": 0.22
+   },
+   "cutForegroundPattern": "Ladrillo"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001007",
+   "name": "Hormigón armado",
+   "color": {
+    "red": 0.66,
+    "green": 0.66,
+    "blue": 0.64
+   },
+   "cutForegroundPattern": "Hormigón"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001008",
+   "name": "Yeso",
+   "color": {
+    "red": 0.95,
+    "green": 0.95,
+    "blue": 0.93
+   }
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001009",
+   "name": "Lana mineral",
+   "color": {
+    "red": 0.98,
+    "green": 0.85,
+    "blue": 0.4
+   },
+   "cutForegroundPattern": "Aislante"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100a",
+   "name": "Vidrio",
+   "color": {
+    "red": 0.7,
+    "green": 0.85,
+    "blue": 0.9
+   },
+   "transparency": 0.8
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100b",
+   "name": "Madera roble",
+   "color": {
+    "red": 0.6,
+    "green": 0.45,
+    "blue": 0.28
+   },
+   "textureName": "Roble natural"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100c",
+   "name": "Teja cerámica",
+   "color": {
+    "red": 0.65,
+    "green": 0.25,
+    "blue": 0.15
+   }
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100d",
+   "name": "Tierra",
+   "color": {
+    "red": 0.45,
+    "green": 0.36,
+    "blue": 0.25
+   }
+  }
+ ],
+ "types": [
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100e",
+   "category": "OST_Walls",
+   "familyName": "Muro básico",
+   "name": "Ladrillo 25",
+   "kind": "Basic",
+   "width": 0.25,
+   "layers": [
+    {
+     "function": "Finish1",
+     "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001008",
+     "thickness": 0.015,
+     "isCore": false
+    },
+    {
+     "function": "Structure",
+     "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001006",
+     "thickness": 0.15,
+     "isCore": true
+    },
+    {
+     "function": "Insulation",
+     "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001009",
+     "thickness": 0.07,
+     "isCore": false
+    },
+    {
+     "function": "Finish2",
+     "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001008",
+     "thickness": 0.015,
+     "isCore": false
+    }
+   ]
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100f",
+   "category": "OST_Walls",
+   "familyName": "Muro básico",
+   "name": "Tabique 10",
+   "kind": "Basic",
+   "width": 0.1,
+   "layers": [
+    {
+     "function": "Structure",
+     "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001006",
+     "thickness": 0.1,
+     "isCore": true
+    }
+   ]
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001010",
+   "category": "OST_Walls",
+   "familyName": "Muro apilado",
+   "name": "Zócalo hormigón + ladrillo",
+   "kind": "Stacked",
+   "width": 0.3
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001011",
+   "category": "OST_Walls",
+   "familyName": "Muro básico",
+   "name": "Hormigón 30",
+   "kind": "Basic",
+   "width": 0.3,
+   "layers": [
+    {
+     "function": "Structure",
+     "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001007",
+     "thickness": 0.3,
+     "isCore": true
+    }
+   ]
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001012",
+   "category": "OST_Walls",
+   "familyName": "Muro cortina",
+   "name": "Fachada vidrio 1,5 m",
+   "kind": "Curtain"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001013",
+   "category": "OST_Floors",
+   "familyName": "Suelo",
+   "name": "Losa HA 20",
+   "kind": "System",
+   "width": 0.2,
+   "layers": [
+    {
+     "function": "Structure",
+     "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001007",
+     "thickness": 0.2,
+     "isCore": true
+    }
+   ]
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001014",
+   "category": "OST_Ceilings",
+   "familyName": "Techo compuesto",
+   "name": "Yeso 1,5",
+   "kind": "System",
+   "width": 0.015
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001015",
+   "category": "OST_Roofs",
+   "familyName": "Cubierta básica",
+   "name": "Teja 25",
+   "kind": "System",
+   "width": 0.25
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001016",
+   "category": "OST_StructuralColumns",
+   "familyName": "Pilar hormigón rectangular",
+   "name": "30 x 30",
+   "kind": "Family"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001017",
+   "category": "OST_StructuralColumns",
+   "familyName": "Pilar hormigón circular",
+   "name": "Ø40",
+   "kind": "Family"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001018",
+   "category": "OST_StructuralFraming",
+   "familyName": "Viga hormigón rectangular",
+   "name": "25 x 50",
+   "kind": "Family"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001019",
+   "category": "OST_Doors",
+   "familyName": "Puerta simple",
+   "name": "90 x 210",
+   "kind": "Family"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000101a",
+   "category": "OST_Windows",
+   "familyName": "Ventana fija",
+   "name": "120 x 120",
+   "kind": "Family"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000101b",
+   "category": "OST_Windows",
+   "familyName": "Ventana corredera (sin WINDOW_WIDTH)",
+   "name": "Estándar",
+   "kind": "Family"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000101c",
+   "category": "OST_Furniture",
+   "familyName": "Mesa rectangular",
+   "name": "160 x 80",
+   "kind": "Family"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000101d",
+   "category": "OST_Furniture",
+   "familyName": "Silla oficina",
+   "name": "Estándar",
+   "kind": "Family"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000101e",
+   "category": "OST_Furniture",
+   "familyName": "Sofá 3 plazas",
+   "name": "210",
+   "kind": "Family"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000101f",
+   "category": "OST_Furniture",
+   "familyName": "Cama doble",
+   "name": "150 x 190",
+   "kind": "Family"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001020",
+   "category": "OST_PlumbingFixtures",
+   "familyName": "Inodoro",
+   "name": "Suspendido",
+   "kind": "Family"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001021",
+   "category": "OST_Stairs",
+   "familyName": "Escalera ensamblada",
+   "name": "Hormigón",
+   "kind": "System"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001022",
+   "category": "OST_StairsRailing",
+   "familyName": "Barandilla",
+   "name": "900 mm tubo",
+   "kind": "System"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001023",
+   "category": "OST_Toposolid",
+   "familyName": "Toposólido",
+   "name": "Terreno 1 m",
+   "kind": "System"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00008001",
+   "category": "OST_StructuralFoundation",
+   "familyName": "Zapata aislada rectangular",
+   "name": "120 x 120 x 50",
+   "kind": "Family"
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00008002",
+   "category": "OST_StructuralFoundation",
+   "familyName": "Zapata de muro",
+   "name": "Corrida 60 x 40",
+   "kind": "System"
+  }
+ ],
+ "parameterDefinitions": [
+  {
+   "name": "Marca",
+   "builtIn": "ALL_MODEL_MARK",
+   "dataType": "autodesk.spec:spec.string-2.0.0",
+   "storageType": "String",
+   "unit": "",
+   "isInstance": true
+  },
+  {
+   "name": "Función",
+   "builtIn": "FUNCTION_PARAM",
+   "dataType": "autodesk.spec:spec.int64-2.0.0",
+   "storageType": "Integer",
+   "unit": "",
+   "isInstance": false
+  },
+  {
+   "name": "Resistencia al fuego",
+   "builtIn": "FIRE_RATING",
+   "dataType": "autodesk.spec:spec.string-2.0.0",
+   "storageType": "String",
+   "unit": "",
+   "isInstance": false
+  },
+  {
+   "name": "Fabricante",
+   "builtIn": "ALL_MODEL_MANUFACTURER",
+   "dataType": "autodesk.spec:spec.string-2.0.0",
+   "storageType": "String",
+   "unit": "",
+   "isInstance": false
+  },
+  {
+   "name": "Área",
+   "builtIn": "HOST_AREA_COMPUTED",
+   "dataType": "autodesk.spec.aec:area-2.0.0",
+   "storageType": "Double",
+   "unit": "m2",
+   "isInstance": true
+  },
+  {
+   "name": "Volumen",
+   "builtIn": "HOST_VOLUME_COMPUTED",
+   "dataType": "autodesk.spec.aec:volume-2.0.0",
+   "storageType": "Double",
+   "unit": "m3",
+   "isInstance": true
+  },
+  {
+   "name": "Departamento",
+   "builtIn": "ROOM_DEPARTMENT",
+   "dataType": "autodesk.spec:spec.string-2.0.0",
+   "storageType": "String",
+   "unit": "",
+   "isInstance": true
+  },
+  {
+   "name": "Acabado de suelo",
+   "builtIn": "ROOM_FINISH_FLOOR",
+   "dataType": "autodesk.spec:spec.string-2.0.0",
+   "storageType": "String",
+   "unit": "",
+   "isInstance": true
+  }
+ ],
+ "phases": [
+  {
+   "name": "Existente",
+   "sequence": 1
+  },
+  {
+   "name": "Nueva construcción",
+   "sequence": 2
+  }
+ ],
+ "designOptions": [
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000105f",
+   "setName": "Distribución dormitorio",
+   "name": "A - Cama al norte",
+   "isPrimary": true
+  },
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001060",
+   "setName": "Distribución dormitorio",
+   "name": "B - Cama al este",
+   "isPrimary": false
+  }
+ ],
+ "groups": [
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001061",
+   "name": "Mesa con silla",
+   "memberUniqueIds": [
+    "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001054",
+    "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001055"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001062",
+   "fileName": "Caso Patron - Estructura vecina.rvt",
+   "bimbridgeFile": null,
+   "transform": {
+    "origin": {
+     "x": 30,
+     "y": 0,
+     "z": 0
+    },
+    "basisX": {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    "basisY": {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    "basisZ": {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    }
+   }
+  }
+ ],
+ "geometries": {
+  "muro_cortina": {
+   "vertices": [
+    {
+     "x": 0,
+     "y": 11.975,
+     "z": 0
+    },
+    {
+     "x": 6.0,
+     "y": 11.975,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 12.025,
+     "z": 0
+    },
+    {
+     "x": 6.0,
+     "y": 12.025,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 11.975,
+     "z": 3.2
+    },
+    {
+     "x": 6.0,
+     "y": 11.975,
+     "z": 3.2
+    },
+    {
+     "x": 0,
+     "y": 12.025,
+     "z": 3.2
+    },
+    {
+     "x": 6.0,
+     "y": 12.025,
+     "z": 3.2
+    }
+   ],
+   "faces": [
+    [
+     0,
+     2,
+     3,
+     1
+    ],
+    [
+     4,
+     5,
+     7,
+     6
+    ],
+    [
+     0,
+     1,
+     5,
+     4
+    ],
+    [
+     2,
+     6,
+     7,
+     3
+    ],
+    [
+     0,
+     4,
+     6,
+     2
+    ],
+    [
+     1,
+     3,
+     7,
+     5
+    ]
+   ],
+   "isClosed": true
+  },
+  "losa_pendiente": {
+   "vertices": [
+    {
+     "x": 14.5,
+     "y": 0.0,
+     "z": -0.2
+    },
+    {
+     "x": 18.5,
+     "y": 0.0,
+     "z": -0.2
+    },
+    {
+     "x": 14.5,
+     "y": 3.0,
+     "z": -0.2
+    },
+    {
+     "x": 18.5,
+     "y": 3.0,
+     "z": -0.2
+    },
+    {
+     "x": 14.5,
+     "y": 0.0,
+     "z": 0.0
+    },
+    {
+     "x": 18.5,
+     "y": 0.0,
+     "z": 0.0
+    },
+    {
+     "x": 14.5,
+     "y": 3.0,
+     "z": 0.0
+    },
+    {
+     "x": 18.5,
+     "y": 3.0,
+     "z": 0.0
+    }
+   ],
+   "faces": [
+    [
+     0,
+     2,
+     3,
+     1
+    ],
+    [
+     4,
+     5,
+     7,
+     6
+    ],
+    [
+     0,
+     1,
+     5,
+     4
+    ],
+    [
+     2,
+     6,
+     7,
+     3
+    ],
+    [
+     0,
+     4,
+     6,
+     2
+    ],
+    [
+     1,
+     3,
+     7,
+     5
+    ]
+   ],
+   "isClosed": true
+  },
+  "cubierta_extrusion": {
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 4.0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 6.0,
+     "z": 0
+    },
+    {
+     "x": 4.0,
+     "y": 6.0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1.5
+    },
+    {
+     "x": 4.0,
+     "y": 0,
+     "z": 1.5
+    },
+    {
+     "x": 0,
+     "y": 6.0,
+     "z": 1.5
+    },
+    {
+     "x": 4.0,
+     "y": 6.0,
+     "z": 1.5
+    }
+   ],
+   "faces": [
+    [
+     0,
+     2,
+     3,
+     1
+    ],
+    [
+     4,
+     5,
+     7,
+     6
+    ],
+    [
+     0,
+     1,
+     5,
+     4
+    ],
+    [
+     2,
+     6,
+     7,
+     3
+    ],
+    [
+     0,
+     4,
+     6,
+     2
+    ],
+    [
+     1,
+     3,
+     7,
+     5
+    ]
+   ],
+   "isClosed": true
+  },
+  "barandilla_900": {
+   "vertices": [
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0.05,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 4.48,
+     "z": 0
+    },
+    {
+     "x": 0.05,
+     "y": 4.48,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0.9
+    },
+    {
+     "x": 0.05,
+     "y": 0,
+     "z": 0.9
+    },
+    {
+     "x": 0,
+     "y": 4.48,
+     "z": 0.9
+    },
+    {
+     "x": 0.05,
+     "y": 4.48,
+     "z": 0.9
+    }
+   ],
+   "faces": [
+    [
+     0,
+     2,
+     3,
+     1
+    ],
+    [
+     4,
+     5,
+     7,
+     6
+    ],
+    [
+     0,
+     1,
+     5,
+     4
+    ],
+    [
+     2,
+     6,
+     7,
+     3
+    ],
+    [
+     0,
+     4,
+     6,
+     2
+    ],
+    [
+     1,
+     3,
+     7,
+     5
+    ]
+   ],
+   "isClosed": true
+  },
+  "familia_mesa": {
+   "vertices": [
+    {
+     "x": 2.2,
+     "y": 5.1,
+     "z": 0.0
+    },
+    {
+     "x": 3.8,
+     "y": 5.1,
+     "z": 0.0
+    },
+    {
+     "x": 2.2,
+     "y": 5.9,
+     "z": 0.0
+    },
+    {
+     "x": 3.8,
+     "y": 5.9,
+     "z": 0.0
+    },
+    {
+     "x": 2.2,
+     "y": 5.1,
+     "z": 0.75
+    },
+    {
+     "x": 3.8,
+     "y": 5.1,
+     "z": 0.75
+    },
+    {
+     "x": 2.2,
+     "y": 5.9,
+     "z": 0.75
+    },
+    {
+     "x": 3.8,
+     "y": 5.9,
+     "z": 0.75
+    }
+   ],
+   "faces": [
+    [
+     0,
+     2,
+     3,
+     1
+    ],
+    [
+     4,
+     5,
+     7,
+     6
+    ],
+    [
+     0,
+     1,
+     5,
+     4
+    ],
+    [
+     2,
+     6,
+     7,
+     3
+    ],
+    [
+     0,
+     4,
+     6,
+     2
+    ],
+    [
+     1,
+     3,
+     7,
+     5
+    ]
+   ],
+   "isClosed": true
+  },
+  "familia_silla": {
+   "vertices": [
+    {
+     "x": 3.25,
+     "y": 6.55,
+     "z": 0.0
+    },
+    {
+     "x": 2.75,
+     "y": 6.55,
+     "z": 0.0
+    },
+    {
+     "x": 3.25,
+     "y": 6.05,
+     "z": 0.0
+    },
+    {
+     "x": 2.75,
+     "y": 6.05,
+     "z": 0.0
+    },
+    {
+     "x": 3.25,
+     "y": 6.55,
+     "z": 0.9
+    },
+    {
+     "x": 2.75,
+     "y": 6.55,
+     "z": 0.9
+    },
+    {
+     "x": 3.25,
+     "y": 6.05,
+     "z": 0.9
+    },
+    {
+     "x": 2.75,
+     "y": 6.05,
+     "z": 0.9
+    }
+   ],
+   "faces": [
+    [
+     0,
+     2,
+     3,
+     1
+    ],
+    [
+     4,
+     5,
+     7,
+     6
+    ],
+    [
+     0,
+     1,
+     5,
+     4
+    ],
+    [
+     2,
+     6,
+     7,
+     3
+    ],
+    [
+     0,
+     4,
+     6,
+     2
+    ],
+    [
+     1,
+     3,
+     7,
+     5
+    ]
+   ],
+   "isClosed": true
+  },
+  "familia_sofa": {
+   "vertices": [
+    {
+     "x": 1.075736,
+     "y": 6.13934,
+     "z": 0.0
+    },
+    {
+     "x": 2.56066,
+     "y": 7.624264,
+     "z": 0.0
+    },
+    {
+     "x": 0.43934,
+     "y": 6.775736,
+     "z": 0.0
+    },
+    {
+     "x": 1.924264,
+     "y": 8.26066,
+     "z": 0.0
+    },
+    {
+     "x": 1.075736,
+     "y": 6.13934,
+     "z": 0.8
+    },
+    {
+     "x": 2.56066,
+     "y": 7.624264,
+     "z": 0.8
+    },
+    {
+     "x": 0.43934,
+     "y": 6.775736,
+     "z": 0.8
+    },
+    {
+     "x": 1.924264,
+     "y": 8.26066,
+     "z": 0.8
+    }
+   ],
+   "faces": [
+    [
+     0,
+     2,
+     3,
+     1
+    ],
+    [
+     4,
+     5,
+     7,
+     6
+    ],
+    [
+     0,
+     1,
+     5,
+     4
+    ],
+    [
+     2,
+     6,
+     7,
+     3
+    ],
+    [
+     0,
+     4,
+     6,
+     2
+    ],
+    [
+     1,
+     3,
+     7,
+     5
+    ]
+   ],
+   "isClosed": true
+  },
+  "familia_cama": {
+   "vertices": [
+    {
+     "x": 9.95,
+     "y": 5.25,
+     "z": 0.0
+    },
+    {
+     "x": 9.95,
+     "y": 6.75,
+     "z": 0.0
+    },
+    {
+     "x": 8.05,
+     "y": 5.25,
+     "z": 0.0
+    },
+    {
+     "x": 8.05,
+     "y": 6.75,
+     "z": 0.0
+    },
+    {
+     "x": 9.95,
+     "y": 5.25,
+     "z": 0.5
+    },
+    {
+     "x": 9.95,
+     "y": 6.75,
+     "z": 0.5
+    },
+    {
+     "x": 8.05,
+     "y": 5.25,
+     "z": 0.5
+    },
+    {
+     "x": 8.05,
+     "y": 6.75,
+     "z": 0.5
+    }
+   ],
+   "faces": [
+    [
+     0,
+     2,
+     3,
+     1
+    ],
+    [
+     4,
+     5,
+     7,
+     6
+    ],
+    [
+     0,
+     1,
+     5,
+     4
+    ],
+    [
+     2,
+     6,
+     7,
+     3
+    ],
+    [
+     0,
+     4,
+     6,
+     2
+    ],
+    [
+     1,
+     3,
+     7,
+     5
+    ]
+   ],
+   "isClosed": true
+  },
+  "familia_inodoro": {
+   "vertices": [
+    {
+     "x": 6.8,
+     "y": 0.725,
+     "z": 0.0
+    },
+    {
+     "x": 7.2,
+     "y": 0.725,
+     "z": 0.0
+    },
+    {
+     "x": 6.8,
+     "y": 1.275,
+     "z": 0.0
+    },
+    {
+     "x": 7.2,
+     "y": 1.275,
+     "z": 0.0
+    },
+    {
+     "x": 6.8,
+     "y": 0.725,
+     "z": 0.4
+    },
+    {
+     "x": 7.2,
+     "y": 0.725,
+     "z": 0.4
+    },
+    {
+     "x": 6.8,
+     "y": 1.275,
+     "z": 0.4
+    },
+    {
+     "x": 7.2,
+     "y": 1.275,
+     "z": 0.4
+    }
+   ],
+   "faces": [
+    [
+     0,
+     2,
+     3,
+     1
+    ],
+    [
+     4,
+     5,
+     7,
+     6
+    ],
+    [
+     0,
+     1,
+     5,
+     4
+    ],
+    [
+     2,
+     6,
+     7,
+     3
+    ],
+    [
+     0,
+     4,
+     6,
+     2
+    ],
+    [
+     1,
+     3,
+     7,
+     5
+    ]
+   ],
+   "isClosed": true
+  },
+  "in_situ_jardinera": {
+   "vertices": [
+    {
+     "x": 1.0,
+     "y": -1.5,
+     "z": 0.0
+    },
+    {
+     "x": 4.0,
+     "y": -1.5,
+     "z": 0.0
+    },
+    {
+     "x": 1.0,
+     "y": -0.9,
+     "z": 0.0
+    },
+    {
+     "x": 4.0,
+     "y": -0.9,
+     "z": 0.0
+    },
+    {
+     "x": 1.0,
+     "y": -1.5,
+     "z": 0.5
+    },
+    {
+     "x": 4.0,
+     "y": -1.5,
+     "z": 0.5
+    },
+    {
+     "x": 1.0,
+     "y": -0.9,
+     "z": 0.5
+    },
+    {
+     "x": 4.0,
+     "y": -0.9,
+     "z": 0.5
+    }
+   ],
+   "faces": [
+    [
+     0,
+     2,
+     3,
+     1
+    ],
+    [
+     4,
+     5,
+     7,
+     6
+    ],
+    [
+     0,
+     1,
+     5,
+     4
+    ],
+    [
+     2,
+     6,
+     7,
+     3
+    ],
+    [
+     0,
+     4,
+     6,
+     2
+    ],
+    [
+     1,
+     3,
+     7,
+     5
+    ]
+   ],
+   "isClosed": true
+  },
+  "mep_1": {
+   "vertices": [
+    {
+     "x": 6.314,
+     "y": 0.3,
+     "z": 0.4
+    },
+    {
+     "x": 6.309899,
+     "y": 0.3,
+     "z": 0.390101
+    },
+    {
+     "x": 6.3,
+     "y": 0.3,
+     "z": 0.386
+    },
+    {
+     "x": 6.290101,
+     "y": 0.3,
+     "z": 0.390101
+    },
+    {
+     "x": 6.286,
+     "y": 0.3,
+     "z": 0.4
+    },
+    {
+     "x": 6.290101,
+     "y": 0.3,
+     "z": 0.409899
+    },
+    {
+     "x": 6.3,
+     "y": 0.3,
+     "z": 0.414
+    },
+    {
+     "x": 6.309899,
+     "y": 0.3,
+     "z": 0.409899
+    },
+    {
+     "x": 6.314,
+     "y": 3.7,
+     "z": 0.4
+    },
+    {
+     "x": 6.309899,
+     "y": 3.7,
+     "z": 0.390101
+    },
+    {
+     "x": 6.3,
+     "y": 3.7,
+     "z": 0.386
+    },
+    {
+     "x": 6.290101,
+     "y": 3.7,
+     "z": 0.390101
+    },
+    {
+     "x": 6.286,
+     "y": 3.7,
+     "z": 0.4
+    },
+    {
+     "x": 6.290101,
+     "y": 3.7,
+     "z": 0.409899
+    },
+    {
+     "x": 6.3,
+     "y": 3.7,
+     "z": 0.414
+    },
+    {
+     "x": 6.309899,
+     "y": 3.7,
+     "z": 0.409899
+    }
+   ],
+   "faces": [
+    [
+     7,
+     6,
+     5,
+     4,
+     3,
+     2,
+     1,
+     0
+    ],
+    [
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    [
+     0,
+     1,
+     9,
+     8
+    ],
+    [
+     1,
+     2,
+     10,
+     9
+    ],
+    [
+     2,
+     3,
+     11,
+     10
+    ],
+    [
+     3,
+     4,
+     12,
+     11
+    ],
+    [
+     4,
+     5,
+     13,
+     12
+    ],
+    [
+     5,
+     6,
+     14,
+     13
+    ],
+    [
+     6,
+     7,
+     15,
+     14
+    ],
+    [
+     7,
+     0,
+     8,
+     15
+    ]
+   ],
+   "isClosed": true
+  },
+  "mep_2": {
+   "vertices": [
+    {
+     "x": 6.3,
+     "y": 3.714,
+     "z": 0.4
+    },
+    {
+     "x": 6.290101,
+     "y": 3.709899,
+     "z": 0.4
+    },
+    {
+     "x": 6.286,
+     "y": 3.7,
+     "z": 0.4
+    },
+    {
+     "x": 6.290101,
+     "y": 3.690101,
+     "z": 0.4
+    },
+    {
+     "x": 6.3,
+     "y": 3.686,
+     "z": 0.4
+    },
+    {
+     "x": 6.309899,
+     "y": 3.690101,
+     "z": 0.4
+    },
+    {
+     "x": 6.314,
+     "y": 3.7,
+     "z": 0.4
+    },
+    {
+     "x": 6.309899,
+     "y": 3.709899,
+     "z": 0.4
+    },
+    {
+     "x": 6.3,
+     "y": 3.714,
+     "z": 2.8
+    },
+    {
+     "x": 6.290101,
+     "y": 3.709899,
+     "z": 2.8
+    },
+    {
+     "x": 6.286,
+     "y": 3.7,
+     "z": 2.8
+    },
+    {
+     "x": 6.290101,
+     "y": 3.690101,
+     "z": 2.8
+    },
+    {
+     "x": 6.3,
+     "y": 3.686,
+     "z": 2.8
+    },
+    {
+     "x": 6.309899,
+     "y": 3.690101,
+     "z": 2.8
+    },
+    {
+     "x": 6.314,
+     "y": 3.7,
+     "z": 2.8
+    },
+    {
+     "x": 6.309899,
+     "y": 3.709899,
+     "z": 2.8
+    }
+   ],
+   "faces": [
+    [
+     7,
+     6,
+     5,
+     4,
+     3,
+     2,
+     1,
+     0
+    ],
+    [
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    [
+     0,
+     1,
+     9,
+     8
+    ],
+    [
+     1,
+     2,
+     10,
+     9
+    ],
+    [
+     2,
+     3,
+     11,
+     10
+    ],
+    [
+     3,
+     4,
+     12,
+     11
+    ],
+    [
+     4,
+     5,
+     13,
+     12
+    ],
+    [
+     5,
+     6,
+     14,
+     13
+    ],
+    [
+     6,
+     7,
+     15,
+     14
+    ],
+    [
+     7,
+     0,
+     8,
+     15
+    ]
+   ],
+   "isClosed": true
+  },
+  "mep_3": {
+   "vertices": [
+    {
+     "x": 7.655,
+     "y": 0.3,
+     "z": 0.15
+    },
+    {
+     "x": 7.638891,
+     "y": 0.3,
+     "z": 0.111109
+    },
+    {
+     "x": 7.6,
+     "y": 0.3,
+     "z": 0.095
+    },
+    {
+     "x": 7.561109,
+     "y": 0.3,
+     "z": 0.111109
+    },
+    {
+     "x": 7.545,
+     "y": 0.3,
+     "z": 0.15
+    },
+    {
+     "x": 7.561109,
+     "y": 0.3,
+     "z": 0.188891
+    },
+    {
+     "x": 7.6,
+     "y": 0.3,
+     "z": 0.205
+    },
+    {
+     "x": 7.638891,
+     "y": 0.3,
+     "z": 0.188891
+    },
+    {
+     "x": 7.655,
+     "y": 3.7,
+     "z": 0.15
+    },
+    {
+     "x": 7.638891,
+     "y": 3.7,
+     "z": 0.111109
+    },
+    {
+     "x": 7.6,
+     "y": 3.7,
+     "z": 0.095
+    },
+    {
+     "x": 7.561109,
+     "y": 3.7,
+     "z": 0.111109
+    },
+    {
+     "x": 7.545,
+     "y": 3.7,
+     "z": 0.15
+    },
+    {
+     "x": 7.561109,
+     "y": 3.7,
+     "z": 0.188891
+    },
+    {
+     "x": 7.6,
+     "y": 3.7,
+     "z": 0.205
+    },
+    {
+     "x": 7.638891,
+     "y": 3.7,
+     "z": 0.188891
+    }
+   ],
+   "faces": [
+    [
+     7,
+     6,
+     5,
+     4,
+     3,
+     2,
+     1,
+     0
+    ],
+    [
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    [
+     0,
+     1,
+     9,
+     8
+    ],
+    [
+     1,
+     2,
+     10,
+     9
+    ],
+    [
+     2,
+     3,
+     11,
+     10
+    ],
+    [
+     3,
+     4,
+     12,
+     11
+    ],
+    [
+     4,
+     5,
+     13,
+     12
+    ],
+    [
+     5,
+     6,
+     14,
+     13
+    ],
+    [
+     6,
+     7,
+     15,
+     14
+    ],
+    [
+     7,
+     0,
+     8,
+     15
+    ]
+   ],
+   "isClosed": true
+  },
+  "mep_4": {
+   "vertices": [
+    {
+     "x": 1.0,
+     "y": 6.7,
+     "z": 2.6
+    },
+    {
+     "x": 1.0,
+     "y": 6.3,
+     "z": 2.6
+    },
+    {
+     "x": 1.0,
+     "y": 6.3,
+     "z": 2.3
+    },
+    {
+     "x": 1.0,
+     "y": 6.7,
+     "z": 2.3
+    },
+    {
+     "x": 5.0,
+     "y": 6.7,
+     "z": 2.6
+    },
+    {
+     "x": 5.0,
+     "y": 6.3,
+     "z": 2.6
+    },
+    {
+     "x": 5.0,
+     "y": 6.3,
+     "z": 2.3
+    },
+    {
+     "x": 5.0,
+     "y": 6.7,
+     "z": 2.3
+    }
+   ],
+   "faces": [
+    [
+     3,
+     2,
+     1,
+     0
+    ],
+    [
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     0,
+     1,
+     5,
+     4
+    ],
+    [
+     1,
+     2,
+     6,
+     5
+    ],
+    [
+     2,
+     3,
+     7,
+     6
+    ],
+    [
+     3,
+     0,
+     4,
+     7
+    ]
+   ],
+   "isClosed": true
+  },
+  "mep_5": {
+   "vertices": [
+    {
+     "x": 5.375,
+     "y": 6.0,
+     "z": 2.45
+    },
+    {
+     "x": 5.411612,
+     "y": 6.0,
+     "z": 2.361612
+    },
+    {
+     "x": 5.5,
+     "y": 6.0,
+     "z": 2.325
+    },
+    {
+     "x": 5.588388,
+     "y": 6.0,
+     "z": 2.361612
+    },
+    {
+     "x": 5.625,
+     "y": 6.0,
+     "z": 2.45
+    },
+    {
+     "x": 5.588388,
+     "y": 6.0,
+     "z": 2.538388
+    },
+    {
+     "x": 5.5,
+     "y": 6.0,
+     "z": 2.575
+    },
+    {
+     "x": 5.411612,
+     "y": 6.0,
+     "z": 2.538388
+    },
+    {
+     "x": 5.375,
+     "y": 4.6,
+     "z": 2.45
+    },
+    {
+     "x": 5.411612,
+     "y": 4.6,
+     "z": 2.361612
+    },
+    {
+     "x": 5.5,
+     "y": 4.6,
+     "z": 2.325
+    },
+    {
+     "x": 5.588388,
+     "y": 4.6,
+     "z": 2.361612
+    },
+    {
+     "x": 5.625,
+     "y": 4.6,
+     "z": 2.45
+    },
+    {
+     "x": 5.588388,
+     "y": 4.6,
+     "z": 2.538388
+    },
+    {
+     "x": 5.5,
+     "y": 4.6,
+     "z": 2.575
+    },
+    {
+     "x": 5.411612,
+     "y": 4.6,
+     "z": 2.538388
+    }
+   ],
+   "faces": [
+    [
+     7,
+     6,
+     5,
+     4,
+     3,
+     2,
+     1,
+     0
+    ],
+    [
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    [
+     0,
+     1,
+     9,
+     8
+    ],
+    [
+     1,
+     2,
+     10,
+     9
+    ],
+    [
+     2,
+     3,
+     11,
+     10
+    ],
+    [
+     3,
+     4,
+     12,
+     11
+    ],
+    [
+     4,
+     5,
+     13,
+     12
+    ],
+    [
+     5,
+     6,
+     14,
+     13
+    ],
+    [
+     6,
+     7,
+     15,
+     14
+    ],
+    [
+     7,
+     0,
+     8,
+     15
+    ]
+   ],
+   "isClosed": true
+  }
+ },
+ "elements": {
+  "walls": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001024",
+    "category": "OST_Walls",
+    "route": "N",
+    "kind": "Basic",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100e",
+    "familyName": "Muro básico",
+    "typeName": "Ladrillo 25",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "locationCurve": {
+     "type": "line",
+     "start": {
+      "x": 0,
+      "y": 0
+     },
+     "end": {
+      "x": 12,
+      "y": 0
+     }
+    },
+    "locationLine": "WallCenterline",
+    "width": 0.25,
+    "orientation": {
+     "x": 0,
+     "y": -1
+    },
+    "flipped": false,
+    "baseOffset": 0.0,
+    "height": 3.2,
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "topOffset": 0.0,
+    "heightSource": "topConstraint",
+    "isStructural": false,
+    "parameters": {
+     "Marca": null,
+     "Función": "Exterior",
+     "Resistencia al fuego": "EI 120"
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001025",
+    "category": "OST_Walls",
+    "route": "N",
+    "kind": "Basic",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100e",
+    "familyName": "Muro básico",
+    "typeName": "Ladrillo 25",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "locationCurve": {
+     "type": "line",
+     "start": {
+      "x": 12,
+      "y": 0
+     },
+     "end": {
+      "x": 12,
+      "y": 8
+     }
+    },
+    "locationLine": "FinishFaceExterior",
+    "width": 0.25,
+    "orientation": {
+     "x": 1,
+     "y": 0
+    },
+    "flipped": false,
+    "baseOffset": 0.0,
+    "height": 3.2,
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "topOffset": 0.0,
+    "heightSource": "topConstraint",
+    "isStructural": false,
+    "parameters": {
+     "Marca": null,
+     "Función": "Exterior",
+     "Resistencia al fuego": "EI 120"
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001026",
+    "category": "OST_Walls",
+    "route": "N",
+    "kind": "Basic",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100e",
+    "familyName": "Muro básico",
+    "typeName": "Ladrillo 25",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "locationCurve": {
+     "type": "line",
+     "start": {
+      "x": 12,
+      "y": 8
+     },
+     "end": {
+      "x": 0,
+      "y": 8
+     }
+    },
+    "locationLine": "FinishFaceInterior",
+    "width": 0.25,
+    "orientation": {
+     "x": 0,
+     "y": 1
+    },
+    "flipped": true,
+    "baseOffset": 0.0,
+    "height": 3.2,
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "topOffset": 0.0,
+    "heightSource": "topConstraint",
+    "isStructural": false,
+    "parameters": {
+     "Marca": null,
+     "Función": "Exterior",
+     "Resistencia al fuego": "EI 120"
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001027",
+    "category": "OST_Walls",
+    "route": "N",
+    "kind": "Basic",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100e",
+    "familyName": "Muro básico",
+    "typeName": "Ladrillo 25",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "locationCurve": {
+     "type": "line",
+     "start": {
+      "x": 0,
+      "y": 8
+     },
+     "end": {
+      "x": 0,
+      "y": 0
+     }
+    },
+    "locationLine": "CoreFaceExterior",
+    "width": 0.25,
+    "orientation": {
+     "x": -1,
+     "y": 0
+    },
+    "flipped": false,
+    "baseOffset": 0.0,
+    "height": 3.2,
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "topOffset": 0.0,
+    "heightSource": "topConstraint",
+    "isStructural": false,
+    "parameters": {
+     "Marca": null,
+     "Función": "Exterior",
+     "Resistencia al fuego": "EI 120"
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001028",
+    "category": "OST_Walls",
+    "route": "N",
+    "kind": "Basic",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100f",
+    "familyName": "Muro básico",
+    "typeName": "Tabique 10",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "locationCurve": {
+     "type": "line",
+     "start": {
+      "x": 6,
+      "y": 0
+     },
+     "end": {
+      "x": 6,
+      "y": 8
+     }
+    },
+    "locationLine": "CoreCenterline",
+    "width": 0.1,
+    "orientation": {
+     "x": 1,
+     "y": 0
+    },
+    "flipped": false,
+    "baseOffset": 0.0,
+    "height": 3.2,
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "topOffset": 0.0,
+    "heightSource": "topConstraint",
+    "isStructural": false,
+    "parameters": {
+     "Marca": "T1",
+     "Función": "Interior",
+     "Resistencia al fuego": null
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001029",
+    "category": "OST_Walls",
+    "route": "N",
+    "kind": "Basic",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100f",
+    "familyName": "Muro básico",
+    "typeName": "Tabique 10",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "locationCurve": {
+     "type": "line",
+     "start": {
+      "x": 0,
+      "y": 4
+     },
+     "end": {
+      "x": 6,
+      "y": 4
+     }
+    },
+    "locationLine": "CoreFaceInterior",
+    "width": 0.1,
+    "orientation": {
+     "x": 0,
+     "y": -1
+    },
+    "flipped": true,
+    "baseOffset": 0.0,
+    "height": 3.2,
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "topOffset": 0.0,
+    "heightSource": "topConstraint",
+    "isStructural": false,
+    "parameters": {
+     "Marca": "T2",
+     "Función": "Interior",
+     "Resistencia al fuego": null
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000102a",
+    "category": "OST_Walls",
+    "route": "N",
+    "kind": "Basic",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100e",
+    "familyName": "Muro básico",
+    "typeName": "Ladrillo 25",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "locationCurve": {
+     "type": "arc",
+     "start": {
+      "x": 9.0,
+      "y": 8.0
+     },
+     "end": {
+      "x": 6.0,
+      "y": 11.0
+     },
+     "center": {
+      "x": 6,
+      "y": 8
+     },
+     "radius": 3.0,
+     "arcAngle": 1.570796327
+    },
+    "locationLine": "WallCenterline",
+    "width": 0.25,
+    "orientation": {
+     "x": 0,
+     "y": 1
+    },
+    "flipped": false,
+    "baseOffset": 0.0,
+    "height": 3.2,
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001004",
+    "topOffset": 0.0,
+    "heightSource": "topConstraint",
+    "isStructural": false,
+    "parameters": {
+     "Marca": null,
+     "Función": "Exterior",
+     "Resistencia al fuego": "EI 120"
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000102b",
+    "category": "OST_Walls",
+    "route": "N",
+    "kind": "Basic",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100e",
+    "familyName": "Muro básico",
+    "typeName": "Ladrillo 25",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "locationCurve": {
+     "type": "arc",
+     "start": {
+      "x": 3.0,
+      "y": 8.0
+     },
+     "end": {
+      "x": 6.0,
+      "y": 11.0
+     },
+     "center": {
+      "x": 6,
+      "y": 8
+     },
+     "radius": 3.0,
+     "arcAngle": -1.570796327
+    },
+    "locationLine": "WallCenterline",
+    "width": 0.25,
+    "orientation": {
+     "x": 0,
+     "y": 1
+    },
+    "flipped": false,
+    "baseOffset": 0.0,
+    "height": 3.2,
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001004",
+    "topOffset": 0.0,
+    "heightSource": "topConstraint",
+    "isStructural": false,
+    "parameters": {
+     "Marca": null,
+     "Función": "Exterior",
+     "Resistencia al fuego": "EI 120"
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000102c",
+    "category": "OST_Walls",
+    "route": "N",
+    "kind": "Basic",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100e",
+    "familyName": "Muro básico",
+    "typeName": "Ladrillo 25",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001004",
+    "locationCurve": {
+     "type": "line",
+     "start": {
+      "x": 0,
+      "y": 0
+     },
+     "end": {
+      "x": 0,
+      "y": -4
+     }
+    },
+    "locationLine": "WallCenterline",
+    "width": 0.25,
+    "orientation": {
+     "x": -1,
+     "y": 0
+    },
+    "flipped": false,
+    "baseOffset": 0.0,
+    "height": 2.85,
+    "topLevelUniqueId": null,
+    "topOffset": 0.0,
+    "heightSource": "geometry",
+    "isStructural": false,
+    "parameters": {
+     "Marca": null,
+     "Función": "Exterior",
+     "Resistencia al fuego": "EI 120"
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000102d",
+    "category": "OST_Walls",
+    "route": "N",
+    "kind": "Stacked",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001010",
+    "familyName": "Muro apilado",
+    "typeName": "Zócalo hormigón + ladrillo",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "locationCurve": {
+     "type": "line",
+     "start": {
+      "x": 14,
+      "y": 0
+     },
+     "end": {
+      "x": 14,
+      "y": 8
+     }
+    },
+    "locationLine": "WallCenterline",
+    "width": 0.3,
+    "orientation": {
+     "x": 1,
+     "y": 0
+    },
+    "flipped": false,
+    "baseOffset": 0.0,
+    "height": 3.2,
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "topOffset": 0.0,
+    "heightSource": "topConstraint",
+    "isStructural": false,
+    "parameters": {
+     "Marca": null,
+     "Función": "Exterior",
+     "Resistencia al fuego": "EI 120"
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000102e",
+    "category": "OST_Walls",
+    "route": "N",
+    "kind": "StackedMember",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001011",
+    "familyName": "Muro básico",
+    "typeName": "Hormigón 30",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "locationCurve": {
+     "type": "line",
+     "start": {
+      "x": 14,
+      "y": 0
+     },
+     "end": {
+      "x": 14,
+      "y": 8
+     }
+    },
+    "locationLine": "WallCenterline",
+    "width": 0.3,
+    "orientation": {
+     "x": 1,
+     "y": 0
+    },
+    "flipped": false,
+    "baseOffset": 0.0,
+    "height": 1.0,
+    "topLevelUniqueId": null,
+    "topOffset": 0.0,
+    "heightSource": "unconnected",
+    "isStructural": false,
+    "parameters": {
+     "Marca": null,
+     "Función": "Exterior",
+     "Resistencia al fuego": "EI 120"
+    },
+    "stackedParentUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000102d"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000102f",
+    "category": "OST_Walls",
+    "route": "N",
+    "kind": "StackedMember",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100e",
+    "familyName": "Muro básico",
+    "typeName": "Ladrillo 25",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "locationCurve": {
+     "type": "line",
+     "start": {
+      "x": 14,
+      "y": 0
+     },
+     "end": {
+      "x": 14,
+      "y": 8
+     }
+    },
+    "locationLine": "WallCenterline",
+    "width": 0.25,
+    "orientation": {
+     "x": 1,
+     "y": 0
+    },
+    "flipped": false,
+    "baseOffset": 1.0,
+    "height": 2.2,
+    "topLevelUniqueId": null,
+    "topOffset": 0.0,
+    "heightSource": "unconnected",
+    "isStructural": false,
+    "parameters": {
+     "Marca": null,
+     "Función": "Exterior",
+     "Resistencia al fuego": "EI 120"
+    },
+    "stackedParentUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000102d"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001030",
+    "category": "OST_Walls",
+    "route": "G",
+    "kind": "Curtain",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001012",
+    "familyName": "Muro cortina",
+    "typeName": "Fachada vidrio 1,5 m",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "locationCurve": {
+     "type": "line",
+     "start": {
+      "x": 0,
+      "y": 12
+     },
+     "end": {
+      "x": 6,
+      "y": 12
+     }
+    },
+    "locationLine": "WallCenterline",
+    "width": 0.05,
+    "orientation": {
+     "x": 0,
+     "y": 1
+    },
+    "flipped": false,
+    "baseOffset": 0.0,
+    "height": 3.2,
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "topOffset": 0.0,
+    "heightSource": "topConstraint",
+    "isStructural": false,
+    "parameters": {
+     "Marca": null,
+     "Función": "Exterior",
+     "Resistencia al fuego": "EI 120"
+    },
+    "geometryKey": "muro_cortina"
+   }
+  ],
+  "doors": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001031",
+    "category": "OST_Doors",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001019",
+    "familyName": "Puerta simple",
+    "typeName": "90 x 210",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "hostUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001024",
+    "location": {
+     "x": 3.0,
+     "y": 0.0,
+     "z": 0.0
+    },
+    "distanceAlongHost": 3.0,
+    "width": 0.9,
+    "height": 2.1,
+    "widthSource": "typeParameter",
+    "heightSource": "typeParameter",
+    "sillHeight": 0.0,
+    "facingFlipped": false,
+    "handFlipped": false,
+    "mirrored": false,
+    "facingOrientation": {
+     "x": 0,
+     "y": -1
+    },
+    "handOrientation": {
+     "x": -1,
+     "y": 0
+    },
+    "parameters": {
+     "Marca": null,
+     "Fabricante": "Genérico"
+    },
+    "mark": "P1"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001032",
+    "category": "OST_Doors",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001019",
+    "familyName": "Puerta simple",
+    "typeName": "90 x 210",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "hostUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001024",
+    "location": {
+     "x": 9.0,
+     "y": 0.0,
+     "z": 0.0
+    },
+    "distanceAlongHost": 9.0,
+    "width": 0.9,
+    "height": 2.1,
+    "widthSource": "typeParameter",
+    "heightSource": "typeParameter",
+    "sillHeight": 0.0,
+    "facingFlipped": true,
+    "handFlipped": false,
+    "mirrored": false,
+    "facingOrientation": {
+     "x": 0,
+     "y": 1
+    },
+    "handOrientation": {
+     "x": -1,
+     "y": 0
+    },
+    "parameters": {
+     "Marca": null,
+     "Fabricante": "Genérico"
+    },
+    "mark": "P2"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001033",
+    "category": "OST_Doors",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001019",
+    "familyName": "Puerta simple",
+    "typeName": "90 x 210",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "hostUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001028",
+    "location": {
+     "x": 6.0,
+     "y": 2.0,
+     "z": 0.0
+    },
+    "distanceAlongHost": 2.0,
+    "width": 0.9,
+    "height": 2.1,
+    "widthSource": "typeParameter",
+    "heightSource": "typeParameter",
+    "sillHeight": 0.0,
+    "facingFlipped": false,
+    "handFlipped": true,
+    "mirrored": false,
+    "facingOrientation": {
+     "x": 1,
+     "y": 0
+    },
+    "handOrientation": {
+     "x": 0,
+     "y": 1
+    },
+    "parameters": {
+     "Marca": null,
+     "Fabricante": "Genérico"
+    },
+    "mark": "P3"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001034",
+    "category": "OST_Doors",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001019",
+    "familyName": "Puerta simple",
+    "typeName": "90 x 210",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "hostUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001028",
+    "location": {
+     "x": 6.0,
+     "y": 6.0,
+     "z": 0.0
+    },
+    "distanceAlongHost": 6.0,
+    "width": 0.9,
+    "height": 2.1,
+    "widthSource": "typeParameter",
+    "heightSource": "typeParameter",
+    "sillHeight": 0.0,
+    "facingFlipped": true,
+    "handFlipped": true,
+    "mirrored": false,
+    "facingOrientation": {
+     "x": -1,
+     "y": 0
+    },
+    "handOrientation": {
+     "x": 0,
+     "y": 1
+    },
+    "parameters": {
+     "Marca": null,
+     "Fabricante": "Genérico"
+    },
+    "mark": "P4"
+   }
+  ],
+  "windows": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001035",
+    "category": "OST_Windows",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000101a",
+    "familyName": "Ventana fija",
+    "typeName": "120 x 120",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "hostUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001025",
+    "location": {
+     "x": 12.0,
+     "y": 2.0,
+     "z": 0.9
+    },
+    "distanceAlongHost": 2.0,
+    "width": 1.2,
+    "height": 1.2,
+    "widthSource": "typeParameter",
+    "heightSource": "typeParameter",
+    "sillHeight": 0.9,
+    "facingFlipped": false,
+    "handFlipped": false,
+    "mirrored": false,
+    "facingOrientation": {
+     "x": 1,
+     "y": 0
+    },
+    "handOrientation": {
+     "x": 0,
+     "y": -1
+    },
+    "parameters": {
+     "Marca": null,
+     "Fabricante": "Genérico"
+    },
+    "mark": "V1"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001036",
+    "category": "OST_Windows",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000101a",
+    "familyName": "Ventana fija",
+    "typeName": "120 x 120",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "hostUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001026",
+    "location": {
+     "x": 8.0,
+     "y": 8.0,
+     "z": 0.9
+    },
+    "distanceAlongHost": 4.0,
+    "width": 1.2,
+    "height": 1.2,
+    "widthSource": "typeParameter",
+    "heightSource": "typeParameter",
+    "sillHeight": 0.9,
+    "facingFlipped": false,
+    "handFlipped": false,
+    "mirrored": false,
+    "facingOrientation": {
+     "x": 0,
+     "y": 1
+    },
+    "handOrientation": {
+     "x": 1,
+     "y": 0
+    },
+    "parameters": {
+     "Marca": null,
+     "Fabricante": "Genérico"
+    },
+    "mark": "V2"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001037",
+    "category": "OST_Windows",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000101b",
+    "familyName": "Ventana corredera (sin WINDOW_WIDTH)",
+    "typeName": "Estándar",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "hostUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001027",
+    "location": {
+     "x": 0.0,
+     "y": 4.0,
+     "z": 1.0
+    },
+    "distanceAlongHost": 4.0,
+    "width": 1.5,
+    "height": 1.1,
+    "widthSource": "geometry",
+    "heightSource": "geometry",
+    "sillHeight": 1.0,
+    "facingFlipped": false,
+    "handFlipped": false,
+    "mirrored": false,
+    "facingOrientation": {
+     "x": -1,
+     "y": 0
+    },
+    "handOrientation": {
+     "x": 0,
+     "y": 1
+    },
+    "parameters": {
+     "Marca": null,
+     "Fabricante": "Genérico"
+    },
+    "mark": "V3"
+   }
+  ],
+  "openings": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001038",
+    "category": "OST_SWallRectOpening",
+    "route": "N",
+    "hostUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001025",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "boundary": {
+     "points": [
+      {
+       "x": 5.0,
+       "y": 0.5
+      },
+      {
+       "x": 6.0,
+       "y": 0.5
+      },
+      {
+       "x": 6.0,
+       "y": 2.5
+      },
+      {
+       "x": 5.0,
+       "y": 2.5
+      }
+     ]
+    },
+    "isRectangular": true,
+    "bottomElevation": 0.5,
+    "topElevation": 2.5
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001039",
+    "category": "OST_ShaftOpening",
+    "route": "N",
+    "hostUniqueId": null,
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "boundary": {
+     "points": [
+      {
+       "x": 8.0,
+       "y": 5.0
+      },
+      {
+       "x": 9.0,
+       "y": 5.0
+      },
+      {
+       "x": 9.0,
+       "y": 6.0
+      },
+      {
+       "x": 8.0,
+       "y": 6.0
+      }
+     ]
+    },
+    "isRectangular": true,
+    "bottomElevation": 0.0,
+    "topElevation": 9.6
+   }
+  ],
+  "floors": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000103a",
+    "category": "OST_Floors",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001013",
+    "familyName": "Suelo",
+    "typeName": "Losa HA 20",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "outline": [
+     {
+      "points": [
+       {
+        "x": 0,
+        "y": 0
+       },
+       {
+        "x": 12,
+        "y": 0
+       },
+       {
+        "x": 12,
+        "y": 8
+       },
+       {
+        "x": 0,
+        "y": 8
+       }
+      ],
+      "arcs": [
+       {
+        "begIndex": 2,
+        "endIndex": 3,
+        "arcAngle": 1.047197551
+       }
+      ]
+     },
+     {
+      "points": [
+       {
+        "x": 8.0,
+        "y": 5.0
+       },
+       {
+        "x": 9.0,
+        "y": 5.0
+       },
+       {
+        "x": 9.0,
+        "y": 6.0
+       },
+       {
+        "x": 8.0,
+        "y": 6.0
+       }
+      ]
+     }
+    ],
+    "offset": 0.0,
+    "referenceFace": "top",
+    "thickness": 0.2,
+    "isShapeEdited": false,
+    "area": 108.0444,
+    "parameters": {
+     "Área": 108.0444,
+     "Volumen": 21.6089
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000103b",
+    "category": "OST_Floors",
+    "route": "G",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001013",
+    "familyName": "Suelo",
+    "typeName": "Losa HA 20",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "outline": [
+     {
+      "points": [
+       {
+        "x": 14.5,
+        "y": 0
+       },
+       {
+        "x": 18.5,
+        "y": 0
+       },
+       {
+        "x": 18.5,
+        "y": 3
+       },
+       {
+        "x": 14.5,
+        "y": 3
+       }
+      ]
+     }
+    ],
+    "offset": 0.0,
+    "referenceFace": "top",
+    "thickness": 0.2,
+    "isShapeEdited": true,
+    "slopeAngle": 0.087266463,
+    "geometryKey": "losa_pendiente"
+   }
+  ],
+  "ceilings": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000103c",
+    "category": "OST_Ceilings",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001014",
+    "familyName": "Techo compuesto",
+    "typeName": "Yeso 1,5",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "outline": [
+     {
+      "points": [
+       {
+        "x": 0.125,
+        "y": 0.125
+       },
+       {
+        "x": 5.95,
+        "y": 0.125
+       },
+       {
+        "x": 5.95,
+        "y": 7.875
+       },
+       {
+        "x": 0.125,
+        "y": 7.875
+       }
+      ]
+     }
+    ],
+    "offset": 2.7,
+    "referenceFace": "bottom",
+    "thickness": 0.015,
+    "isShapeEdited": false,
+    "area": 45.14375
+   }
+  ],
+  "roofs": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000103d",
+    "category": "OST_Roofs",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001015",
+    "kind": "footprint",
+    "familyName": "Cubierta básica",
+    "typeName": "Teja 25",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001004",
+    "baseOffset": 3.0,
+    "thickness": 0.25,
+    "edges": [
+     {
+      "curve": {
+       "type": "line",
+       "start": {
+        "x": -0.5,
+        "y": -0.5
+       },
+       "end": {
+        "x": 12.5,
+        "y": -0.5
+       }
+      },
+      "definesSlope": true,
+      "overhang": 0.0,
+      "slopeAngle": 0.523598776
+     },
+     {
+      "curve": {
+       "type": "line",
+       "start": {
+        "x": 12.5,
+        "y": -0.5
+       },
+       "end": {
+        "x": 12.5,
+        "y": 8.5
+       }
+      },
+      "definesSlope": true,
+      "overhang": 0.0,
+      "slopeAngle": 0.523598776
+     },
+     {
+      "curve": {
+       "type": "line",
+       "start": {
+        "x": 12.5,
+        "y": 8.5
+       },
+       "end": {
+        "x": -0.5,
+        "y": 8.5
+       }
+      },
+      "definesSlope": true,
+      "overhang": 0.0,
+      "slopeAngle": 0.523598776
+     },
+     {
+      "curve": {
+       "type": "line",
+       "start": {
+        "x": -0.5,
+        "y": 8.5
+       },
+       "end": {
+        "x": -0.5,
+        "y": -0.5
+       }
+      },
+      "definesSlope": true,
+      "overhang": 0.0,
+      "slopeAngle": 0.523598776
+     }
+    ],
+    "boundingBox": {
+     "min": {
+      "x": -0.5,
+      "y": -0.5,
+      "z": 9.4
+     },
+     "max": {
+      "x": 12.5,
+      "y": 8.5,
+      "z": 12.286751
+     }
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000103e",
+    "category": "OST_Roofs",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001015",
+    "kind": "footprint",
+    "familyName": "Cubierta básica",
+    "typeName": "Teja 25",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "baseOffset": 3.2,
+    "thickness": 0.25,
+    "edges": [
+     {
+      "curve": {
+       "type": "line",
+       "start": {
+        "x": 13.5,
+        "y": -0.5
+       },
+       "end": {
+        "x": 18.5,
+        "y": -0.5
+       }
+      },
+      "definesSlope": true,
+      "overhang": 0.0,
+      "slopeAngle": 0.261799388
+     },
+     {
+      "curve": {
+       "type": "line",
+       "start": {
+        "x": 18.5,
+        "y": -0.5
+       },
+       "end": {
+        "x": 18.5,
+        "y": 8.5
+       }
+      },
+      "definesSlope": false,
+      "overhang": 0.0
+     },
+     {
+      "curve": {
+       "type": "line",
+       "start": {
+        "x": 18.5,
+        "y": 8.5
+       },
+       "end": {
+        "x": 13.5,
+        "y": 8.5
+       }
+      },
+      "definesSlope": false,
+      "overhang": 0.0
+     },
+     {
+      "curve": {
+       "type": "line",
+       "start": {
+        "x": 13.5,
+        "y": 8.5
+       },
+       "end": {
+        "x": 13.5,
+        "y": -0.5
+       }
+      },
+      "definesSlope": false,
+      "overhang": 0.0
+     }
+    ],
+    "boundingBox": {
+     "min": {
+      "x": 13.5,
+      "y": -0.5,
+      "z": 3.2
+     },
+     "max": {
+      "x": 18.5,
+      "y": 8.5,
+      "z": 5.870362
+     }
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000103f",
+    "category": "OST_Roofs",
+    "route": "G",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001015",
+    "kind": "extrusion",
+    "familyName": "Cubierta básica",
+    "typeName": "Teja 25",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "baseOffset": 3.2,
+    "thickness": 0.25,
+    "geometryKey": "cubierta_extrusion"
+   }
+  ],
+  "columns": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001040",
+    "category": "OST_StructuralColumns",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001016",
+    "familyName": "Pilar hormigón rectangular",
+    "typeName": "30 x 30",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "location": {
+     "x": 3.0,
+     "y": 2.0,
+     "z": 0.0
+    },
+    "rotation": 0.523598776,
+    "section": {
+     "shape": "rectangular",
+     "width": 0.3,
+     "depth": 0.3
+    },
+    "baseOffset": 0.0,
+    "height": 3.2,
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "topOffset": 0.0,
+    "isStructural": true,
+    "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001007",
+    "boundingBox": {
+     "min": {
+      "x": 2.795096,
+      "y": 1.795096,
+      "z": 0.0
+     },
+     "max": {
+      "x": 3.204904,
+      "y": 2.204904,
+      "z": 3.2
+     }
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001041",
+    "category": "OST_StructuralColumns",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001017",
+    "familyName": "Pilar hormigón circular",
+    "typeName": "Ø40",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "location": {
+     "x": 9.0,
+     "y": 2.0,
+     "z": 0.0
+    },
+    "rotation": 0.0,
+    "section": {
+     "shape": "circular",
+     "diameter": 0.4
+    },
+    "baseOffset": 0.0,
+    "height": 3.2,
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "topOffset": 0.0,
+    "isStructural": true,
+    "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001007",
+    "boundingBox": {
+     "min": {
+      "x": 8.8,
+      "y": 1.8,
+      "z": 0.0
+     },
+     "max": {
+      "x": 9.2,
+      "y": 2.2,
+      "z": 3.2
+     }
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001042",
+    "category": "OST_StructuralColumns",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001016",
+    "familyName": "Pilar hormigón rectangular",
+    "typeName": "30 x 30",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "location": {
+     "x": 3.0,
+     "y": 6.0,
+     "z": 0.0
+    },
+    "rotation": 0.0,
+    "section": {
+     "shape": "rectangular",
+     "width": 0.3,
+     "depth": 0.3
+    },
+    "baseOffset": 0.0,
+    "height": 3.2,
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "topOffset": 0.0,
+    "isStructural": true,
+    "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001007",
+    "boundingBox": {
+     "min": {
+      "x": 2.845384,
+      "y": 5.85,
+      "z": 0.0
+     },
+     "max": {
+      "x": 3.954616,
+      "y": 6.15,
+      "z": 3.2
+     }
+    },
+    "slanted": {
+     "type": "line",
+     "start": {
+      "x": 3.0,
+      "y": 6.0,
+      "z": 0.0
+     },
+     "end": {
+      "x": 3.8,
+      "y": 6.0,
+      "z": 3.2
+     }
+    }
+   }
+  ],
+  "beams": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001043",
+    "category": "OST_StructuralFraming",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001018",
+    "familyName": "Viga hormigón rectangular",
+    "typeName": "25 x 50",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "axis": {
+     "type": "line",
+     "start": {
+      "x": 3,
+      "y": 2,
+      "z": 3.2
+     },
+     "end": {
+      "x": 9,
+      "y": 2,
+      "z": 3.2
+     }
+    },
+    "section": {
+     "shape": "rectangular",
+     "width": 0.25,
+     "depth": 0.5
+    },
+    "rotation": 0.0,
+    "zJustification": "Top",
+    "yJustification": "Center",
+    "zOffset": 0.0,
+    "yOffset": 0.0,
+    "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001007",
+    "boundingBox": {
+     "min": {
+      "x": 3.15,
+      "y": 1.875,
+      "z": 2.7
+     },
+     "max": {
+      "x": 8.85,
+      "y": 2.125,
+      "z": 3.2
+     }
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001044",
+    "category": "OST_StructuralFraming",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001018",
+    "familyName": "Viga hormigón rectangular",
+    "typeName": "25 x 50",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "axis": {
+     "type": "line",
+     "start": {
+      "x": 3,
+      "y": 2,
+      "z": 3.0
+     },
+     "end": {
+      "x": 3,
+      "y": 6,
+      "z": 3.0
+     }
+    },
+    "section": {
+     "shape": "rectangular",
+     "width": 0.25,
+     "depth": 0.5
+    },
+    "rotation": 0.0,
+    "zJustification": "Top",
+    "yJustification": "Center",
+    "zOffset": 0.0,
+    "yOffset": 0.0,
+    "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001007",
+    "boundingBox": {
+     "min": {
+      "x": 2.875,
+      "y": 2.15,
+      "z": 2.5
+     },
+     "max": {
+      "x": 3.125,
+      "y": 5.85,
+      "z": 3.0
+     }
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001045",
+    "category": "OST_StructuralFraming",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001018",
+    "familyName": "Viga hormigón rectangular",
+    "typeName": "25 x 50",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001004",
+    "axis": {
+     "type": "line",
+     "start": {
+      "x": 0,
+      "y": 4,
+      "z": 6.4
+     },
+     "end": {
+      "x": 12,
+      "y": 4,
+      "z": 6.4
+     }
+    },
+    "section": {
+     "shape": "rectangular",
+     "width": 0.25,
+     "depth": 0.5
+    },
+    "rotation": 0.0,
+    "zJustification": "Top",
+    "yJustification": "Center",
+    "zOffset": 0.0,
+    "yOffset": 0.0,
+    "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001007",
+    "boundingBox": {
+     "min": {
+      "x": 0.15,
+      "y": 3.875,
+      "z": 5.9
+     },
+     "max": {
+      "x": 11.85,
+      "y": 4.125,
+      "z": 6.4
+     }
+    }
+   }
+  ],
+  "foundations": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00008003",
+    "category": "OST_StructuralFoundation",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00008001",
+    "familyName": "Zapata aislada rectangular",
+    "typeName": "120 x 120 x 50",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "kind": "isolated",
+    "location": {
+     "x": 9.0,
+     "y": 2.0,
+     "z": 0.0
+    },
+    "rotation": 0.0,
+    "width": 1.2,
+    "length": 1.2,
+    "thickness": 0.5,
+    "topElevation": 0.0,
+    "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001007",
+    "boundingBox": {
+     "min": {
+      "x": 8.4,
+      "y": 1.4,
+      "z": -0.5
+     },
+     "max": {
+      "x": 9.6,
+      "y": 2.6,
+      "z": 0.0
+     }
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00008004",
+    "category": "OST_StructuralFoundation",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00008002",
+    "familyName": "Zapata de muro",
+    "typeName": "Corrida 60 x 40",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "kind": "wall",
+    "thickness": 0.4,
+    "topElevation": -0.2,
+    "width": 0.6,
+    "materialUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001007",
+    "outline": [
+     {
+      "points": [
+       {
+        "x": -0.3,
+        "y": -0.3
+       },
+       {
+        "x": 12.3,
+        "y": -0.3
+       },
+       {
+        "x": 12.3,
+        "y": 0.3
+       },
+       {
+        "x": -0.3,
+        "y": 0.3
+       }
+      ]
+     }
+    ],
+    "boundingBox": {
+     "min": {
+      "x": -0.3,
+      "y": -0.3,
+      "z": -0.6
+     },
+     "max": {
+      "x": 12.3,
+      "y": 0.3,
+      "z": -0.2
+     }
+    }
+   }
+  ],
+  "stairs": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001046",
+    "category": "OST_Stairs",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001021",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001001",
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "baseElevation": -3.0,
+    "topElevation": 0.0,
+    "actualRiserHeight": 0.1765,
+    "actualTreadDepth": 0.28,
+    "runs": [
+     {
+      "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001047",
+      "path": [
+       {
+        "x": 20,
+        "y": 0.5
+       },
+       {
+        "x": 20,
+        "y": 4.98
+       }
+      ],
+      "width": 1.0,
+      "riserCount": 17,
+      "baseElevation": -3.0,
+      "topElevation": 0.0
+     }
+    ]
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001048",
+    "category": "OST_Stairs",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001021",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "topLevelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "baseElevation": 0.0,
+    "topElevation": 3.2,
+    "actualRiserHeight": 0.1778,
+    "actualTreadDepth": 0.28,
+    "runs": [
+     {
+      "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001049",
+      "path": [
+       {
+        "x": 22.5,
+        "y": 0.5
+       },
+       {
+        "x": 22.5,
+        "y": 2.74
+       }
+      ],
+      "width": 1.0,
+      "riserCount": 9,
+      "baseElevation": 0.0,
+      "topElevation": 1.6
+     },
+     {
+      "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000104a",
+      "path": [
+       {
+        "x": 24.5,
+        "y": 2.74
+       },
+       {
+        "x": 24.5,
+        "y": 0.5
+       }
+      ],
+      "width": 1.0,
+      "riserCount": 9,
+      "baseElevation": 1.6,
+      "topElevation": 3.2
+     }
+    ],
+    "landings": [
+     {
+      "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000104b",
+      "outline": {
+       "points": [
+        {
+         "x": 22.0,
+         "y": 2.74
+        },
+        {
+         "x": 25.0,
+         "y": 2.74
+        },
+        {
+         "x": 25.0,
+         "y": 3.74
+        },
+        {
+         "x": 22.0,
+         "y": 3.74
+        }
+       ]
+      },
+      "elevation": 1.6,
+      "thickness": 0.2
+     }
+    ]
+   }
+  ],
+  "railings": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000104c",
+    "category": "OST_StairsRailing",
+    "route": "G",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001022",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001001",
+    "hostUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001046",
+    "height": 0.9,
+    "path": [
+     {
+      "type": "line",
+      "start": {
+       "x": 20.5,
+       "y": 0.5,
+       "z": -3.0
+      },
+      "end": {
+       "x": 20.5,
+       "y": 4.98,
+       "z": 0.0
+      }
+     }
+    ],
+    "geometryKey": "barandilla_900"
+   }
+  ],
+  "rooms": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000104d",
+    "category": "OST_Rooms",
+    "route": "N",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "name": "Estar",
+    "number": "1",
+    "department": "Social",
+    "occupancy": null,
+    "boundaryLocation": "Finish",
+    "boundary": [
+     {
+      "points": [
+       {
+        "x": 0.125,
+        "y": 4.05
+       },
+       {
+        "x": 5.95,
+        "y": 4.05
+       },
+       {
+        "x": 5.95,
+        "y": 7.875
+       },
+       {
+        "x": 0.125,
+        "y": 7.875
+       }
+      ]
+     }
+    ],
+    "area": 22.2806,
+    "perimeter": 19.3,
+    "volume": null,
+    "baseOffset": 0.0,
+    "upperLimitUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "limitOffset": 0.0,
+    "unboundedHeight": 3.2,
+    "parameters": {
+     "Departamento": "Social",
+     "Acabado de suelo": "Porcelanato"
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000104e",
+    "category": "OST_Rooms",
+    "route": "N",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "name": "Cocina",
+    "number": "2",
+    "department": "Servicio",
+    "occupancy": null,
+    "boundaryLocation": "Finish",
+    "boundary": [
+     {
+      "points": [
+       {
+        "x": 0.125,
+        "y": 0.125
+       },
+       {
+        "x": 5.95,
+        "y": 0.125
+       },
+       {
+        "x": 5.95,
+        "y": 3.95
+       },
+       {
+        "x": 0.125,
+        "y": 3.95
+       }
+      ]
+     }
+    ],
+    "area": 22.2806,
+    "perimeter": 19.3,
+    "volume": null,
+    "baseOffset": 0.0,
+    "upperLimitUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "limitOffset": 0.0,
+    "unboundedHeight": 3.2,
+    "parameters": {
+     "Departamento": "Servicio",
+     "Acabado de suelo": "Porcelanato"
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000104f",
+    "category": "OST_Rooms",
+    "route": "N",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "name": "Dormitorio",
+    "number": "3",
+    "department": "Privado",
+    "occupancy": null,
+    "boundaryLocation": "Finish",
+    "boundary": [
+     {
+      "points": [
+       {
+        "x": 6.05,
+        "y": 4.0
+       },
+       {
+        "x": 11.875,
+        "y": 4.0
+       },
+       {
+        "x": 11.875,
+        "y": 7.875
+       },
+       {
+        "x": 6.05,
+        "y": 7.875
+       }
+      ]
+     }
+    ],
+    "area": 22.5719,
+    "perimeter": 19.4,
+    "volume": null,
+    "baseOffset": 0.0,
+    "upperLimitUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "limitOffset": 0.0,
+    "unboundedHeight": 3.2,
+    "parameters": {
+     "Departamento": "Privado",
+     "Acabado de suelo": "Porcelanato"
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001050",
+    "category": "OST_Rooms",
+    "route": "N",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "name": "Baño",
+    "number": "4",
+    "department": "Servicio",
+    "occupancy": null,
+    "boundaryLocation": "Finish",
+    "boundary": [
+     {
+      "points": [
+       {
+        "x": 6.05,
+        "y": 0.125
+       },
+       {
+        "x": 8.0,
+        "y": 0.125
+       },
+       {
+        "x": 8.0,
+        "y": 3.95
+       },
+       {
+        "x": 6.05,
+        "y": 3.95
+       }
+      ]
+     }
+    ],
+    "area": 7.4588,
+    "perimeter": 11.55,
+    "volume": null,
+    "baseOffset": 0.0,
+    "upperLimitUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "limitOffset": 0.0,
+    "unboundedHeight": 3.2,
+    "parameters": {
+     "Departamento": "Servicio",
+     "Acabado de suelo": "Porcelanato"
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001051",
+    "category": "OST_Rooms",
+    "route": "N",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "name": "Estudio",
+    "number": "5",
+    "department": "Privado",
+    "occupancy": null,
+    "boundaryLocation": "Finish",
+    "boundary": [
+     {
+      "points": [
+       {
+        "x": 8.0,
+        "y": 0.125
+       },
+       {
+        "x": 11.875,
+        "y": 0.125
+       },
+       {
+        "x": 11.875,
+        "y": 3.95
+       },
+       {
+        "x": 8.0,
+        "y": 3.95
+       }
+      ]
+     }
+    ],
+    "area": 14.8219,
+    "perimeter": 15.4,
+    "volume": null,
+    "baseOffset": 0.0,
+    "upperLimitUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "limitOffset": 0.0,
+    "unboundedHeight": 3.2,
+    "parameters": {
+     "Departamento": "Privado",
+     "Acabado de suelo": "Porcelanato"
+    }
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001052",
+    "category": "OST_Rooms",
+    "route": "N",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "name": "Garaje",
+    "number": "6",
+    "department": "Servicio",
+    "occupancy": null,
+    "boundaryLocation": "Finish",
+    "boundary": [
+     {
+      "points": [
+       {
+        "x": 14.15,
+        "y": 0.0
+       },
+       {
+        "x": 18.0,
+        "y": 0.0
+       },
+       {
+        "x": 18.0,
+        "y": 8.0
+       },
+       {
+        "x": 14.15,
+        "y": 8.0
+       }
+      ]
+     }
+    ],
+    "area": 30.8,
+    "perimeter": 23.7,
+    "volume": null,
+    "baseOffset": 0.0,
+    "upperLimitUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001003",
+    "limitOffset": 0.0,
+    "unboundedHeight": 3.2,
+    "parameters": {
+     "Departamento": "Servicio",
+     "Acabado de suelo": "Porcelanato"
+    }
+   }
+  ],
+  "topography": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001053",
+    "category": "OST_Toposolid",
+    "route": "N",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001023",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001001",
+    "thickness": 1.0,
+    "boundary": [
+     {
+      "x": -10,
+      "y": -10,
+      "z": -0.5
+     },
+     {
+      "x": 30,
+      "y": -10,
+      "z": -0.2
+     },
+     {
+      "x": 30,
+      "y": 20,
+      "z": 0.3
+     },
+     {
+      "x": -10,
+      "y": 20,
+      "z": 0.0
+     }
+    ],
+    "points": [
+     {
+      "x": 5,
+      "y": 5,
+      "z": -0.1
+     },
+     {
+      "x": 15,
+      "y": 10,
+      "z": 0.4
+     },
+     {
+      "x": 25,
+      "y": 15,
+      "z": 0.8
+     },
+     {
+      "x": 0,
+      "y": 15,
+      "z": 0.1
+     },
+     {
+      "x": 20,
+      "y": 0,
+      "z": -0.3
+     }
+    ]
+   }
+  ],
+  "familyInstances": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001054",
+    "category": "OST_Furniture",
+    "route": "G",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000101c",
+    "familyName": "Mesa rectangular",
+    "typeName": "160 x 80",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "location": {
+     "x": 3.0,
+     "y": 5.5,
+     "z": 0.0
+    },
+    "rotation": 0.0,
+    "mirrored": false,
+    "facingFlipped": false,
+    "handFlipped": false,
+    "size": {
+     "x": 1.6,
+     "y": 0.8,
+     "z": 0.75
+    },
+    "geometryKey": "familia_mesa",
+    "groupUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001061"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001055",
+    "category": "OST_Furniture",
+    "route": "G",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000101d",
+    "familyName": "Silla oficina",
+    "typeName": "Estándar",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "location": {
+     "x": 3.0,
+     "y": 6.3,
+     "z": 0.0
+    },
+    "rotation": 3.141592654,
+    "mirrored": false,
+    "facingFlipped": false,
+    "handFlipped": false,
+    "size": {
+     "x": 0.5,
+     "y": 0.5,
+     "z": 0.9
+    },
+    "geometryKey": "familia_silla",
+    "groupUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001061"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001056",
+    "category": "OST_Furniture",
+    "route": "G",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000101e",
+    "familyName": "Sofá 3 plazas",
+    "typeName": "210",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "location": {
+     "x": 1.5,
+     "y": 7.2,
+     "z": 0.0
+    },
+    "rotation": 0.785398163,
+    "mirrored": false,
+    "facingFlipped": false,
+    "handFlipped": false,
+    "size": {
+     "x": 2.1,
+     "y": 0.9,
+     "z": 0.8
+    },
+    "geometryKey": "familia_sofa"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001057",
+    "category": "OST_Furniture",
+    "route": "G",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000101f",
+    "familyName": "Cama doble",
+    "typeName": "150 x 190",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "location": {
+     "x": 9.0,
+     "y": 6.0,
+     "z": 0.0
+    },
+    "rotation": 1.570796327,
+    "mirrored": false,
+    "facingFlipped": false,
+    "handFlipped": false,
+    "size": {
+     "x": 1.5,
+     "y": 1.9,
+     "z": 0.5
+    },
+    "geometryKey": "familia_cama",
+    "designOptionUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000105f"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001058",
+    "category": "OST_PlumbingFixtures",
+    "route": "G",
+    "typeUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001020",
+    "familyName": "Inodoro",
+    "typeName": "Suspendido",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "location": {
+     "x": 7.0,
+     "y": 1.0,
+     "z": 0.0
+    },
+    "rotation": 0.0,
+    "mirrored": false,
+    "facingFlipped": false,
+    "handFlipped": false,
+    "size": {
+     "x": 0.4,
+     "y": 0.55,
+     "z": 0.4
+    },
+    "geometryKey": "familia_inodoro"
+   }
+  ],
+  "genericForms": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001059",
+    "category": "OST_GenericModel",
+    "route": "G",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "isInPlace": true,
+    "familyName": "Jardinera in situ",
+    "geometryKey": "in_situ_jardinera",
+    "transform": {
+     "origin": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "basisX": {
+      "x": 1,
+      "y": 0,
+      "z": 0
+     },
+     "basisY": {
+      "x": 0,
+      "y": 1,
+      "z": 0
+     },
+     "basisZ": {
+      "x": 0,
+      "y": 0,
+      "z": 1
+     }
+    }
+   }
+  ],
+  "mep": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000105a",
+    "category": "OST_PipeCurves",
+    "route": "G",
+    "system": "pipe",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "axis": {
+     "type": "line",
+     "start": {
+      "x": 6.3,
+      "y": 0.3,
+      "z": 0.4
+     },
+     "end": {
+      "x": 6.3,
+      "y": 3.7,
+      "z": 0.4
+     }
+    },
+    "section": {
+     "shape": "circular",
+     "diameter": 0.028
+    },
+    "systemName": "Agua fría doméstica 1",
+    "geometryKey": "mep_1",
+    "typeName": "Cobre"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000105b",
+    "category": "OST_PipeCurves",
+    "route": "G",
+    "system": "pipe",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "axis": {
+     "type": "line",
+     "start": {
+      "x": 6.3,
+      "y": 3.7,
+      "z": 0.4
+     },
+     "end": {
+      "x": 6.3,
+      "y": 3.7,
+      "z": 2.8
+     }
+    },
+    "section": {
+     "shape": "circular",
+     "diameter": 0.028
+    },
+    "systemName": "Agua fría doméstica 1",
+    "geometryKey": "mep_2",
+    "typeName": "Cobre"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000105c",
+    "category": "OST_PipeCurves",
+    "route": "G",
+    "system": "pipe",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "axis": {
+     "type": "line",
+     "start": {
+      "x": 7.6,
+      "y": 0.3,
+      "z": 0.15
+     },
+     "end": {
+      "x": 7.6,
+      "y": 3.7,
+      "z": 0.15
+     }
+    },
+    "section": {
+     "shape": "circular",
+     "diameter": 0.11
+    },
+    "systemName": "Saneamiento 1",
+    "geometryKey": "mep_3",
+    "typeName": "PVC"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000105d",
+    "category": "OST_DuctCurves",
+    "route": "G",
+    "system": "duct",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "axis": {
+     "type": "line",
+     "start": {
+      "x": 1.0,
+      "y": 6.5,
+      "z": 2.45
+     },
+     "end": {
+      "x": 5.0,
+      "y": 6.5,
+      "z": 2.45
+     }
+    },
+    "section": {
+     "shape": "rectangular",
+     "width": 0.4,
+     "depth": 0.3
+    },
+    "systemName": "Aire de impulsión 1",
+    "geometryKey": "mep_4"
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000105e",
+    "category": "OST_DuctCurves",
+    "route": "G",
+    "system": "duct",
+    "levelUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001002",
+    "axis": {
+     "type": "line",
+     "start": {
+      "x": 5.5,
+      "y": 6.0,
+      "z": 2.45
+     },
+     "end": {
+      "x": 5.5,
+      "y": 4.6,
+      "z": 2.45
+     }
+    },
+    "section": {
+     "shape": "circular",
+     "diameter": 0.25
+    },
+    "systemName": "Aire de impulsión 1",
+    "geometryKey": "mep_5"
+   }
+  ],
+  "skipped": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001063",
+    "category": "OST_Rebar",
+    "reason": "Archicad no modela armaduras de forma nativa.",
+    "manualProcedure": "Exportarlas por IFC desde la interfaz (Fase 17)."
+   }
+  ]
+ }
+}

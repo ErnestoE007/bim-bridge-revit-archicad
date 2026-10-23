@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bimbridge.local/schema/v4/schedule.schema.json",
+  "title": "schedules/<nombre>.json · contrato .bimbridge v4",
+  "description": "Una tabla de planificación de Revit: definición (para el Listado nativo) y celdas tal como las ve Revit (para la copia 2D).",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": "4.0.0" },
+    "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+    "name": { "type": "string", "minLength": 1 },
+    "category": { "description": "BuiltInCategory de Definition.CategoryId; null en tablas multicategoría.", "type": ["string", "null"] },
+    "isItemized": { "type": "boolean" },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "heading": { "type": "string" },
+          "parameterName": { "type": ["string", "null"] },
+          "builtIn": { "type": ["string", "null"] },
+          "isCalculated": { "type": "boolean" },
+          "formula": { "type": ["string", "null"] },
+          "isHidden": { "type": "boolean" },
+          "totals": { "enum": ["none", "total", "min", "max", "minAndMax"] }
+        },
+        "required": ["name", "heading", "isCalculated", "isHidden"],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "filters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": { "type": "string" },
+          "operator": { "enum": ["Equal", "NotEqual", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual", "Contains", "NotContains", "BeginsWith", "NotBeginsWith", "EndsWith", "NotEndsWith", "HasParameter", "HasValue", "HasNoValue"] },
+          "value": { "$ref": "comun.schema.json#/$defs/valorParametro" }
+        },
+        "required": ["field", "operator"],
+        "additionalProperties": false
+      }
+    },
+    "sortGroup": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": { "type": "string" },
+          "order": { "enum": ["Ascending", "Descending"] },
+          "showHeader": { "type": "boolean" },
+          "showFooter": { "type": "boolean" }
+        },
+        "required": ["field", "order"],
+        "additionalProperties": false
+      }
+    },
+    "showGrandTotal": { "type": "boolean" },
+    "table": {
+      "description": "ViewSchedule.GetTableData(): celdas formateadas como texto, por secciones.",
+      "type": "object",
+      "properties": {
+        "header": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
+        "body": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
+        "columnWidths": { "description": "Ancho de cada columna en papel, en metros.", "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 } }
+      },
+      "required": ["header", "body", "columnWidths"],
+      "additionalProperties": false
+    },
+    "csvFile": { "description": "Ruta dentro del paquete del CSV exportado con ViewSchedule.Export.", "type": ["string", "null"] },
+    "rowElements": { "description": "UniqueId de los elementos de cada fila (solo tablas desglosadas), para comparar cantidades.", "type": "array", "items": { "type": "array", "items": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" } } }
+  },
+  "required": ["schemaVersion", "uniqueId", "name", "category", "fields", "table"],
+  "additionalProperties": false
+}
