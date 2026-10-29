@@ -891,6 +891,71 @@ class SimuladorMuros:
             salida.append({"propertyValues": fila})
         return {"propertyValuesForElements": salida}
 
+    # --- opciones de diseño (Archicad 29) ---------------------------------------------------------
+    def _GetDesignOptionSets(self, _p):
+        conjuntos = getattr(self, "conjuntos_opciones", {})
+        return {"designOptionSets": [{"designOptionSetId": {"guid": g}, "name": n,
+                                      "designOptions": [{"designOptionId": {"guid": o}} for o, d in self.opciones_diseno.items()
+                                                        if d["ownerSetName"] == n]}
+                                     for n, g in conjuntos.items()]}
+
+    @property
+    def opciones_diseno(self):
+        if not hasattr(self, "_opciones_diseno"):
+            self._opciones_diseno, self.conjuntos_opciones, self.combinaciones = {}, {}, {}
+            self.opcion_de = {}
+        return self._opciones_diseno
+
+    def _CreateDesignOptionSets(self, p):
+        self.opciones_diseno
+        salida = []
+        for n in p["designOptionSets"]:
+            if n in self.conjuntos_opciones:
+                salida.append({"success": False, "error": {"code": -1, "message": "Name already used"}})
+            else:
+                self.conjuntos_opciones[n] = str(uuid.uuid4()).upper()
+                salida.append({"success": True})
+        return {"executionResults": salida}
+
+    def _GetDesignOptions(self, _p):
+        return {"designOptions": [{"designOptionId": {"guid": g}, **d} for g, d in self.opciones_diseno.items()]}
+
+    def _CreateDesignOptions(self, p):
+        salida = []
+        for d in p["designOptions"]:
+            if d["ownerSetName"] not in self.conjuntos_opciones:
+                salida.append({"error": {"code": -1, "message": "Design option set not found"}})
+                continue
+            g = str(uuid.uuid4()).upper()
+            self.opciones_diseno[g] = dict(d)
+            salida.append({"designOptionId": {"guid": g}})
+        return {"designOptionIdsOrErrors": salida}
+
+    def _MoveElementsToDesignOptions(self, p):
+        self.opciones_diseno
+        salida = []
+        for x in p["elementDesignOptionPairs"]:
+            self.opcion_de[x["elementId"]["guid"]] = x["designOptionId"]["guid"]
+            salida.append({"success": True})
+        return {"executionResults": salida}
+
+    def _GetDesignOptionCombinations(self, _p):
+        self.opciones_diseno
+        return {"designOptionCombinations": [{"designOptionCombinationId": {"guid": g}, **d} for g, d in self.combinaciones.items()]}
+
+    def _CreateDesignOptionCombinations(self, p):
+        salida = []
+        for d in p["designOptionCombinations"]:
+            g = str(uuid.uuid4()).upper()
+            self.combinaciones[g] = {"name": d["name"], "activeDesignOptions": d["activeDesignOptions"]}
+            salida.append({"designOptionCombinationId": {"guid": g}})
+        return {"designOptionCombinationIdsOrErrors": salida}
+
+    def _SetActiveDesignOptionsInCombinations(self, p):
+        for x in p["activeDesignOptionsInCombinations"]:
+            self.combinaciones[x["designOptionCombinationId"]["guid"]]["activeDesignOptions"] = x["activeDesignOptions"]
+        return {"executionResults": [{"success": True} for _ in p["activeDesignOptionsInCombinations"]]}
+
     def _CreateClassificationSystems(self, p):
         for x in p["classificationSystemsWithItems"]:
             def items(lista):

@@ -313,4 +313,31 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
   `importar()` llaman a `vistas.abrir_planta` antes de leer o crear elementos. Comprobado reimportando con A-601
   delante: 0 errores.
 - Resultado en tu equipo: 5 tablas, 3 colocadas en A-601, 0 errores. Guardado 12:48 del 29-oct.
-- Siguiente del plan: lo que queda de propiedades.
+- Siguiente del plan: lo que queda de propiedades (hecho, ver abajo).
+
+## Fase 13 (resto) · Elección de parámetros, campos de tablas, calculados y opciones de diseño · probada en tu equipo (29-oct-2026)
+- Revit, paso 3 del asistente: tabla «Parámetros que llegan como propiedades de Archicad» (`AsistenteModelo.FilasParametros`,
+  `ListaElegida()`), con los parámetros con valor del modelo (`LectorModelo`: muestra de 30 ejemplares + sus tipos).
+  Los campos de tablas (`PaqueteTablas.CamposPorCategoria`) van siempre. La elección se guarda en
+  `config/parameters_whitelist.json` de la instalación (`ListaBlanca.Texto()`).
+- Campos de tablas → propiedades: `propertyName` en cada campo de `schedule.schema.json`; `ListaBlanca.Con(...)` los
+  añade a la lista.
+- Campos calculados: Revit no expone la fórmula ni la fila de cada elemento. `ExportadorTablas.Calculados` duplica la
+  tabla dentro de la transacción que se deshace, la desagrupa (IsItemized, sin orden ni totales), añade «Comentarios»
+  con `BIMBRIDGE:<UniqueId>` en cada elemento y lee cada fila (formato sin símbolo, precisión 1e-6). FieldId se
+  compara por `IntegerValue` (son objetos nuevos en cada llamada). Problemas → `%TEMP%\BimBridge_calculados.txt`.
+- Opciones de diseño: `ExportadorOpciones.cs` (conjunto por OPTION_SET_ID, IsPrimary, nombre sin «<principal>») →
+  `designOptions` del modelo y `designOptionUniqueId` en cada elemento. Archicad: `bimbridge_ac/opciones.py`, etapa
+  «Opciones de diseño» tras Propiedades: CreateDesignOptionSets / CreateDesignOptions (id `R<n>`) /
+  MoveElementsToDesignOptions y combinación «Revit - principales». No hay borrado por API: se reutilizan por nombre.
+  `designOptionUniqueId` es campo volátil del hash (no rehace el elemento).
+- IFC: SetIFCPropertiesOfElements de Tapir es solo AC25–27 → no posible en AC29.
+- Arreglos: `capas.accesibles(c)` abre todas las capas ocultas/bloqueadas durante la importación (una Forma nueva
+  nace en «Unidad Modelo - Formas», oculta y bloqueada en «07 Plantas - Estructural», y CreateMorphs fallaba con
+  «failed to set its edge type»). SetPropertyValuesOfElements sin validar la respuesta: los fallos quedan por
+  elemento. Spikes: `diag_huerfanos.py` (Formas/objetos fuera del estado; `borrar`), `diag_capas.py`,
+  `diag_propiedad.py`.
+- Resultado en tu equipo: 63 creados o actualizados, 0 errores; puertas con «Superficie de paso» 1,89 y «Anchura»
+  0,90; la cama en «Conjunto de opciones 1 · A - Cama al norte». Guardado 16:42 del 29-oct. Pruebas: Python 291,
+  C# 111.
+- Siguiente del plan: revisiones en las hojas.

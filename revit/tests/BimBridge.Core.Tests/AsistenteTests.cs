@@ -224,4 +224,51 @@ public class AsistenteTests
     [InlineData("Sofá", "Sofá")]
     public void Parecidos_buenos_si(string nombre, string candidato) =>
         Assert.Equal(candidato, Sugerencias.MasParecido(nombre, [candidato]));
+
+    private static AsistenteModelo ConParametros() => new(Datos() with
+    {
+        Parametros =
+        [
+            new ParametroEnUso("OST_Walls", "Marca", 12), new ParametroEnUso("OST_Walls", "Longitud", 12),
+            new ParametroEnUso("OST_Walls", "Marca de tipo", 12), new ParametroEnUso("OST_Doors", "Marca", 4),
+            new ParametroEnUso("OST_Doors", "Anchura", 4), new ParametroEnUso("OST_Doors", "Coste", 4),
+        ],
+        CamposTablas = new Dictionary<string, IReadOnlyList<string>> { ["OST_Doors"] = ["Anchura"] },
+        ListaBlanca = new ListaBlanca("Revit", true, ["Marca"],
+            new Dictionary<string, IReadOnlyList<string>> { ["OST_Walls"] = ["Longitud", "Resistencia al fuego"] }),
+    });
+
+    [Fact]
+    public void LaListaDeParametrosSaleMarcadaComoLaListaBlancaYLasTablas()
+    {
+        var a = ConParametros();
+        var marcados = a.FilasParametros.Where(f => f.Marcada).Select(f => $"{f.Categoria}:{f.Nombre}").ToHashSet();
+        Assert.Equal(new HashSet<string> { "OST_Walls:Marca", "OST_Walls:Longitud", "OST_Doors:Marca", "OST_Doors:Anchura" }, marcados);
+        var anchura = a.FilasParametros.Single(f => f.Nombre == "Anchura");
+        anchura.Marcada = false;
+        Assert.True(anchura.Marcada);   // está en una tabla: va siempre
+        Assert.Equal("4 parámetros marcados", a.ResumenParametros);
+        a.FiltroParametros = "coste";
+        Assert.Equal(["Coste"], a.ParametrosVisibles.Select(f => f.Nombre));
+    }
+
+    [Fact]
+    public void LoQueSeMarcaYDesmarcaQuedaEnLaListaBlanca()
+    {
+        var a = ConParametros();
+        a.FilasParametros.Single(f => f.Categoria == "OST_Doors" && f.Nombre == "Marca").Marcada = false;
+        a.FilasParametros.Single(f => f.Nombre == "Coste").Marcada = true;
+        var lista = a.ListaElegida();
+        // «Marca» deja de ser común (se desmarcó en puertas) y queda solo en muros.
+        Assert.Empty(lista.Comunes);
+        Assert.Equal(["Resistencia al fuego", "Marca", "Longitud"], lista.PorCategoria["OST_Walls"].OrderBy(x => x == "Resistencia al fuego" ? 0 : 1).ThenBy(x => x == "Marca" ? 0 : 1));
+        Assert.Contains("Coste", lista.PorCategoria["OST_Doors"]);
+        Assert.Contains("Anchura", lista.PorCategoria["OST_Doors"]);
+        Assert.DoesNotContain("Marca", lista.PorCategoria["OST_Doors"]);
+        // Lo que este modelo no tiene en esa categoría se conserva.
+        Assert.Contains("Resistencia al fuego", lista.PorCategoria["OST_Walls"]);
+        var vuelta = ListaBlanca.Leer(lista.Texto());
+        Assert.Equal(lista.PorCategoria["OST_Doors"], vuelta.PorCategoria["OST_Doors"]);
+        Assert.NotNull(a.EmpezarExportacion(["x"]).Parametros);
+    }
 }

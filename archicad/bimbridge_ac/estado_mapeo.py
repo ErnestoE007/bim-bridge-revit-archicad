@@ -12,8 +12,8 @@ from . import VERSION_ESQUEMA
 from .contrato import validar_documento
 
 # Campos que no cambian el resultado en Archicad y no deben disparar una actualización. Los parámetros los
-# escribe la etapa de propiedades sin rehacer el elemento.
-CAMPOS_VOLATILES = {"elementId", "parameters"}
+# escribe la etapa de propiedades sin rehacer el elemento, y la opción de diseño la pone la suya (opciones.py).
+CAMPOS_VOLATILES = {"elementId", "parameters", "designOptionUniqueId"}
 
 Cambio = Literal["nuevo", "cambiado", "sin_cambios"]
 

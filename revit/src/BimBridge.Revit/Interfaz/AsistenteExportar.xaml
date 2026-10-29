@@ -160,7 +160,8 @@
             </DockPanel>
 
             <!-- Paso 3 · Opciones -->
-            <StackPanel x:Name="Paso3" Visibility="Collapsed" MaxWidth="720" HorizontalAlignment="Left">
+            <ScrollViewer x:Name="Paso3" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel MaxWidth="720" HorizontalAlignment="Left">
                 <Border Style="{StaticResource Tarjeta}">
                     <StackPanel>
                         <TextBlock FontWeight="SemiBold" Text="Origen de coordenadas" />
@@ -191,7 +192,42 @@
                         <TextBlock Text="{Binding TextoAbrirEnArchicad}" TextWrapping="Wrap" />
                     </CheckBox>
                 </Border>
+                <Border Style="{StaticResource Tarjeta}">
+                    <StackPanel>
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Suave}" Text="{Binding ResumenParametros}" />
+                            <TextBlock FontWeight="SemiBold" Text="Parámetros que llegan como propiedades de Archicad" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                   Text="Los marcados se escriben en cada elemento, en el grupo de propiedades «Revit». Los que salen en una tabla de planificación van siempre." />
+                        <DockPanel Margin="0,0,0,4">
+                            <Label Content="_Buscar" Target="{Binding ElementName=FiltroParametros}" Padding="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBox x:Name="FiltroParametros" Text="{Binding FiltroParametros, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Buscar parámetro o categoría" />
+                        </DockPanel>
+                        <DataGrid x:Name="TablaParametros" ItemsSource="{Binding ParametrosVisibles}" Height="240"
+                                  AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column"
+                                  EnableRowVirtualization="True" AutomationProperties.Name="Parámetros de Revit que llegan como propiedades">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Va" Width="40">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding Marcada, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Editable}"
+                                                      HorizontalAlignment="Center"
+                                                      AutomationProperties.Name="{Binding Nombre, StringFormat='Exportar {0}'}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Categoría" Binding="{Binding CategoriaTexto}" IsReadOnly="True" Width="140" />
+                                <DataGridTextColumn Header="Parámetro de Revit" Binding="{Binding Nombre}" IsReadOnly="True" Width="2*" />
+                                <DataGridTextColumn Header="Con valor" Binding="{Binding Cantidad}" IsReadOnly="True" Width="70" />
+                                <DataGridTextColumn Header="" Binding="{Binding Nota}" IsReadOnly="True" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
             </StackPanel>
+            </ScrollViewer>
 
             <!-- Paso 4 · Revisión y exportar -->
             <ScrollViewer x:Name="Paso4" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">

@@ -46,4 +46,25 @@ public class TablasTests
         Assert.Equal("schedules/Tabla de PUERTAS (2).json", PaqueteTablas.Ruta(Puertas("Tabla de PUERTAS"), usadas));
         Assert.Equal("schedules/Puertas_ventanas.json", PaqueteTablas.Ruta(Puertas("Puertas/ventanas"), usadas));
     }
+
+    [Fact]
+    public void LosCamposDeLasTablasVanALaListaBlancaYLosCalculadosConSuNombre()
+    {
+        var t = Puertas() with
+        {
+            Campos = [.. Puertas().Campos, new CampoTabla("Superficie de paso", "Superficie de paso", null, null, true, null, false, "none"),
+                      new CampoTabla("Recuento", "Recuento", null, null, false, null, false, "none")],
+        };
+        var campos = PaqueteTablas.CamposPorCategoria([t, Puertas("Otra") with { Categoria = null }]);
+        Assert.Equal(["Marca", "Ancho"], campos["OST_Doors"]);
+        Assert.Single(campos);
+        var doc = PaqueteTablas.Documento(t);
+        Assert.Equal("Superficie de paso", (string?)doc["fields"]![2]!["propertyName"]);
+        Assert.Null((string?)doc["fields"]![3]!["propertyName"]);
+
+        var lista = ListaBlanca.PorDefecto.Con(campos);
+        Assert.Contains("Marca", lista.Nombres("OST_Doors"));
+        Assert.Equal(lista.Nombres("OST_Doors").Distinct().Count(), lista.Nombres("OST_Doors").Count);
+        Assert.Contains("Ancho", lista.PorCategoria["OST_Doors"]);
+    }
 }

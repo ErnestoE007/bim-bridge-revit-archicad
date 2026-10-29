@@ -57,6 +57,9 @@ public sealed class ExportarCommand : IExternalCommand
             Tipos = modelo.Tipos,
             Familias = modelo.Familias,
             Avisos = modelo.Avisos,
+            Parametros = modelo.Parametros,
+            CamposTablas = modelo.CamposTablas,
+            ListaBlanca = ListaBlanca.Cargar(instalacion.CarpetaConfig),
             Favoritos = archicad.Favoritos,
             ObjetosGdl = archicad.Objetos,
             Mapeos = mapeos,
@@ -68,8 +71,23 @@ public sealed class ExportarCommand : IExternalCommand
 
         ResultadoExportacion Exportar(EleccionExportacion eleccion, IProgresoExportacion progreso)
         {
-            var resultado = ExportarPaquete(app, doc, eleccion, progreso, asistente.RutaPaquete(doc.Title),
-                ListaBlanca.Cargar(instalacion.CarpetaConfig));
+            // La lista que quedó marcada en el paso 3 manda, y se guarda para la próxima vez.
+            var lista = eleccion.Parametros ?? ListaBlanca.Cargar(instalacion.CarpetaConfig);
+            string? avisoLista = null;
+            if (eleccion.Parametros is not null && instalacion.CarpetaConfig is { } carpetaConfig)
+            {
+                try
+                {
+                    Directory.CreateDirectory(carpetaConfig);
+                    File.WriteAllText(Path.Combine(carpetaConfig, ListaBlanca.Archivo), eleccion.Parametros.Texto());
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    avisoLista = $"\n(No se guardó la lista de parámetros: {ex.Message})";
+                }
+            }
+            var resultado = ExportarPaquete(app, doc, eleccion, progreso, asistente.RutaPaquete(doc.Title), lista);
+            if (avisoLista is not null) resultado = resultado with { Mensaje = resultado.Mensaje + avisoLista };
             try
             {
                 asistente.PreferenciasActuales().Guardar(Preferencias.RutaPorDefecto);
@@ -273,6 +291,7 @@ public sealed class ExportarCommand : IExternalCommand
         IReadOnlyList<VistaExportada> vistas = [];
         IReadOnlyList<HojaExportada> hojas = [];
         IReadOnlyList<TablaExportada> tablas = [];
+        var calculados = ParametrosExportados.Vacio;
         if (eleccion.Categorias.Contains("VISTAS") || eleccion.Categorias.Contains("OST_Sheets") || eleccion.Categorias.Contains("OST_Schedules"))
         {
             progreso.Avanzar(11, 0, "Leyendo…");
@@ -286,7 +305,21 @@ public sealed class ExportarCommand : IExternalCommand
                 progreso.Avanzar(11, 50, $"{vistas.Count} vistas");
                 if (eleccion.Categorias.Contains("OST_Sheets")) hojas = ExportadorHojas.Leer(doc, marco);
                 progreso.Avanzar(11, 75, $"{vistas.Count} vistas y {hojas.Count} planos");
-                if (eleccion.Categorias.Contains("OST_Schedules")) tablas = ExportadorTablas.Leer(doc);
+                if (eleccion.Categorias.Contains("OST_Schedules"))
+                {
+                    tablas = ExportadorTablas.Leer(doc);
+                    calculados = ExportadorTablas.Calculados(doc);
+                    if (ExportadorTablas.Problemas.Count > 0)
+                    {
+                        try
+                        {
+                            File.WriteAllLines(Path.Combine(Path.GetTempPath(), "BimBridge_calculados.txt"), ExportadorTablas.Problemas);
+                        }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                        {
+                        }
+                    }
+                }
             }
             finally
             {
@@ -301,8 +334,13 @@ public sealed class ExportarCommand : IExternalCommand
 
         progreso.Avanzar(12, 0, "Leyendo…");
         var modelo = PaqueteProyecto.Modelo(datos);
-        var parametros = ExportadorParametros.Leer(doc, PaqueteParametros.Elementos(modelo), listaBlanca);
+        // Los campos de las tablas viajan siempre, para que los Listados de Archicad los tengan; los calculados, con el
+        // valor que muestra Revit en cada fila.
+        var elementos = PaqueteParametros.Elementos(modelo);
+        var parametros = ExportadorParametros.Leer(doc, elementos, listaBlanca.Con(PaqueteTablas.CamposPorCategoria(tablas)))
+            .Con(calculados);
         PaqueteParametros.Anadir(modelo, parametros);
+        PaqueteOpciones.Anadir(modelo, ExportadorOpciones.Leer(doc, elementos.Select(e => e.UniqueId)));
         progreso.Avanzar(12, 100, $"{parametros.Definiciones.Count} parámetros en {parametros.Valores.Count} elementos");
 
         progreso.Avanzar(13, 10, "Escribiendo…");

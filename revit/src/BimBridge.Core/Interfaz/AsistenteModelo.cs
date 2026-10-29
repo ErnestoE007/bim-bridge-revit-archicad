@@ -17,6 +17,11 @@ public sealed record DatosAsistente
     /// <summary>Objetos GDL cargados en Archicad. Null si Archicad no respondió.</summary>
     public IReadOnlyList<string>? ObjetosGdl { get; init; }
     public required Mapeos Mapeos { get; init; }
+    /// <summary>Parámetros con valor en una muestra de cada categoría (para elegir cuáles viajan).</summary>
+    public IReadOnlyList<ParametroEnUso> Parametros { get; init; } = [];
+    /// <summary>Por categoría, los campos de parámetro de sus tablas de planificación: viajan siempre.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> CamposTablas { get; init; } = new Dictionary<string, IReadOnlyList<string>>();
+    public ListaBlanca ListaBlanca { get; init; } = ListaBlanca.PorDefecto;
     public required Preferencias Preferencias { get; init; }
     public required string CarpetaPorDefecto { get; init; }
     /// <summary>Null si se puede abrir la importación en Archicad; si no, el motivo.</summary>
@@ -122,7 +127,26 @@ public sealed class FilaProgreso : Observable
 
 /// <summary>Lo que el usuario eligió al pulsar Exportar.</summary>
 public sealed record EleccionExportacion(
-    IReadOnlySet<string> Categorias, OrigenCoordenadas Origen, string Carpeta, bool AbrirEnArchicad);
+    IReadOnlySet<string> Categorias, OrigenCoordenadas Origen, string Carpeta, bool AbrirEnArchicad, ListaBlanca? Parametros = null);
+
+/// <summary>Un parámetro que tienen los elementos de una categoría (Cantidad: en cuántos de la muestra tiene valor).</summary>
+public sealed record ParametroEnUso(string Categoria, string Nombre, int Cantidad);
+
+/// <summary>Una fila de la lista de parámetros del paso 3: marcada, viaja como propiedad de Archicad.</summary>
+public sealed class FilaParametro : Observable
+{
+    private bool _marcada;
+
+    public required string Categoria { get; init; }
+    public required string CategoriaTexto { get; init; }
+    public required string Nombre { get; init; }
+    public required int Cantidad { get; init; }
+    /// <summary>Lo muestra una tabla de planificación: viaja siempre, la casilla queda marcada y bloqueada.</summary>
+    public bool EnTabla { get; init; }
+    public bool Editable => !EnTabla;
+    public string Nota => EnTabla ? "Está en una tabla: va siempre" : "";
+    public bool Marcada { get => _marcada; set => Poner(ref _marcada, value || EnTabla); }
+}
 
 /// <summary>
 /// Estado del asistente "Exportar a Archicad" (4 pasos). No conoce WPF ni Revit: la ventana solo enlaza
@@ -173,6 +197,8 @@ public sealed class AsistenteModelo : Observable
                 if (e.PropertyName != nameof(FilaCategoria.Marcada)) return;
                 foreach (var g in Grupos) g.Refrescar();
                 RefrescarMapeos();
+                Avisar(nameof(ParametrosVisibles));
+                Avisar(nameof(ResumenParametros));
             };
         }
         RefrescarMapeos();
@@ -358,6 +384,107 @@ public sealed class AsistenteModelo : Observable
 
     public string RutaPaquete(string titulo) => Path.Combine(Carpeta, PaqueteProyecto.NombreCarpeta(titulo));
 
+    // Parámetros que viajan como propiedades de Archicad (config/parameters_whitelist.json).
+    private List<FilaParametro>? _filasParametros;
+    private string _filtroParametros = "";
+
+    /// <summary>Una fila por parámetro de cada categoría del modelo; marcadas las de la lista y las de las tablas.</summary>
+    public IReadOnlyList<FilaParametro> FilasParametros => _filasParametros ??= CrearFilasParametros();
+
+    private List<FilaParametro> CrearFilasParametros()
+    {
+        var lista = _datos.ListaBlanca;
+        var filas = _datos.Parametros
+            .Select(p =>
+            {
+                var enTabla = _datos.CamposTablas.TryGetValue(p.Categoria, out var campos) && campos.Contains(p.Nombre);
+                var fila = new FilaParametro
+                {
+                    Categoria = p.Categoria, CategoriaTexto = Mayuscula(NombreCategoria(p.Categoria)), Nombre = p.Nombre,
+                    Cantidad = p.Cantidad, EnTabla = enTabla,
+                };
+                fila.Marcada = lista.Nombres(p.Categoria).Contains(p.Nombre);
+                fila.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(FilaParametro.Marcada)) Avisar(nameof(ResumenParametros)); };
+                return fila;
+            })
+            .OrderBy(f => f.CategoriaTexto, StringComparer.CurrentCulture)
+            .ThenBy(f => !f.Marcada).ThenBy(f => f.Nombre, StringComparer.CurrentCulture)
+            .ToList();
+        return filas;
+    }
+
+    /// <summary>Texto para filtrar la lista por categoría o nombre.</summary>
+    public string FiltroParametros
+    {
+        get => _filtroParametros;
+        set { if (Poner(ref _filtroParametros, value ?? "")) Avisar(nameof(ParametrosVisibles)); }
+    }
+
+    public IReadOnlyList<FilaParametro> ParametrosVisibles
+    {
+        get
+        {
+            var f = FiltroParametros.Trim();
+            var marcadas = Marcadas;
+            return FilasParametros
+                .Where(x => marcadas.Contains(x.Categoria))
+                .Where(x => f.Length == 0 || x.Nombre.Contains(f, StringComparison.CurrentCultureIgnoreCase)
+                            || x.CategoriaTexto.Contains(f, StringComparison.CurrentCultureIgnoreCase))
+                .ToList();
+        }
+    }
+
+    public string ResumenParametros
+    {
+        get
+        {
+            var marcadas = Marcadas;
+            var n = FilasParametros.Count(f => f.Marcada && marcadas.Contains(f.Categoria));
+            return n == 1 ? "1 parámetro marcado" : $"{n} parámetros marcados";
+        }
+    }
+
+    /// <summary>
+    /// La lista blanca con lo marcado. Un parámetro «común» (para todas las categorías) sigue siéndolo si está marcado
+    /// en todas las categorías que lo tienen; si se desmarca en alguna, pasa a las categorías donde sigue marcado. Las
+    /// categorías que este modelo no tiene conservan lo que ya tenían.
+    /// </summary>
+    public ListaBlanca ListaElegida()
+    {
+        var lista = _datos.ListaBlanca;
+        if (_filasParametros is null) return lista;
+        var porCategoria = lista.PorCategoria.ToDictionary(kv => kv.Key, kv => kv.Value.ToList());
+        var comunes = new List<string>();
+        foreach (var c in lista.Comunes)
+        {
+            var filas = _filasParametros.Where(f => f.Nombre == c).ToList();
+            if (filas.All(f => f.Marcada))
+            {
+                comunes.Add(c);
+                continue;
+            }
+            foreach (var f in filas.Where(f => f.Marcada))
+            {
+                if (!porCategoria.TryGetValue(f.Categoria, out var l)) porCategoria[f.Categoria] = l = [];
+                if (!l.Contains(c)) l.Add(c);
+            }
+        }
+        foreach (var g in _filasParametros.GroupBy(f => f.Categoria))
+        {
+            var propios = g.Where(f => f.Marcada && !comunes.Contains(f.Nombre)).Select(f => f.Nombre);
+            var antes = porCategoria.TryGetValue(g.Key, out var l) ? l : [];
+            var conocidos = g.Select(f => f.Nombre).ToHashSet();
+            // Lo que estaba en la lista y este modelo no tiene en esa categoría se conserva.
+            porCategoria[g.Key] = antes.Where(n => !conocidos.Contains(n)).Concat(propios).Distinct().ToList();
+            if (porCategoria[g.Key].Count == 0) porCategoria.Remove(g.Key);
+        }
+        return lista with
+        {
+            Comunes = comunes,
+            PorCategoria = porCategoria.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<string>)kv.Value),
+        };
+    }
+
     // --- Paso 4 · Revisión y exportar -------------------------------------------------------
 
     public IReadOnlyList<string> Resumen
@@ -423,7 +550,7 @@ public sealed class AsistenteModelo : Observable
         Progreso.Clear();
         foreach (var e in etapas) Progreso.Add(new FilaProgreso { Nombre = e });
         Exportando = true;
-        return new EleccionExportacion(Marcadas, Origen, Carpeta, AbrirEnArchicad);
+        return new EleccionExportacion(Marcadas, Origen, Carpeta, AbrirEnArchicad, ListaElegida());
     }
 
     public void PedirCancelacion()
@@ -459,6 +586,8 @@ public sealed class AsistenteModelo : Observable
         OrigenCoordenadas.SurveyPoint => "punto de reconocimiento",
         _ => "origen interno de Revit",
     };
+
+    private static string Mayuscula(string texto) => texto.Length == 0 ? texto : char.ToUpper(texto[0]) + texto[1..];
 
     private static string NombreCategoria(string clave) => Catalogo.Buscar(clave)?.Nombre ?? clave;
 }

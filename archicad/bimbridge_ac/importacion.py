@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import (aberturas, anotaciones, atributos, capas, escaleras, estructura, info_proyecto, instalaciones, losas, mobiliario, muros,
-               pisos, planos, propiedades, tablas, terreno, ubicacion, vistas, zonas)
+               opciones, pisos, planos, propiedades, tablas, terreno, ubicacion, vistas, zonas)
 from .configuracion import Configuracion, cargar_configuracion
 from .contrato import Paquete, leer_paquete, validar_paquete
 from .errores import ErrorArchicad, ErrorBimBridge
@@ -23,7 +23,7 @@ from .informe import UMBRAL_CANTIDAD, Informe
 
 ETAPAS = ("Pisos", "Ubicación", "Información del proyecto", "Atributos", "Muros", aberturas.ETIQUETA, losas.ETIQUETA,
           estructura.ETIQUETA, escaleras.ETIQUETA, zonas.ETIQUETA, mobiliario.ETIQUETA, instalaciones.ETIQUETA,
-          terreno.ETIQUETA, propiedades.ETIQUETA, vistas.ETIQUETA, anotaciones.ETIQUETA, planos.ETIQUETA)
+          terreno.ETIQUETA, propiedades.ETIQUETA, opciones.ETIQUETA, vistas.ETIQUETA, anotaciones.ETIQUETA, planos.ETIQUETA)
 
 
 class PaqueteNoValido(ErrorBimBridge):
@@ -68,6 +68,7 @@ class Preparacion:
     plan_vistas: vistas.PlanVistas = field(default_factory=vistas.PlanVistas)
     plan_anotaciones: anotaciones.PlanAnotaciones = field(default_factory=anotaciones.PlanAnotaciones)
     plan_planos: planos.PlanPlanos = field(default_factory=planos.PlanPlanos)
+    plan_opciones: opciones.PlanOpciones = field(default_factory=opciones.PlanOpciones)
     # UniqueId de cada muro de Revit → GUID de su muro en Archicad. Lo llena la etapa de muros.
     guid_muros: dict[str, str] = field(default_factory=dict)
     # Qué elemento de Archicad salió de cada elemento de Revit (para no duplicar al repetir).
@@ -98,6 +99,7 @@ class Preparacion:
             Seccion(instalaciones.ETIQUETA, self.plan_instalaciones.describir(), list(self.plan_instalaciones.avisos)),
             Seccion(terreno.ETIQUETA, self.plan_terreno.describir(), list(self.plan_terreno.avisos)),
             Seccion(propiedades.ETIQUETA, self.plan_propiedades.describir(), list(self.plan_propiedades.avisos)),
+            Seccion(opciones.ETIQUETA, self.plan_opciones.describir(), list(self.plan_opciones.avisos)),
             Seccion(vistas.ETIQUETA, self.plan_vistas.describir(), list(self.plan_vistas.avisos)),
             Seccion(anotaciones.ETIQUETA, self.plan_anotaciones.describir()),
             Seccion(planos.ETIQUETA, self.plan_planos.describir(), list(self.plan_planos.avisos)),
@@ -118,12 +120,12 @@ class Preparacion:
     def hay_cambios(self) -> bool:
         propias = ("Atributos", "Muros", aberturas.ETIQUETA, losas.ETIQUETA, estructura.ETIQUETA, escaleras.ETIQUETA,
                    zonas.ETIQUETA, mobiliario.ETIQUETA, instalaciones.ETIQUETA, terreno.ETIQUETA,
-                   propiedades.ETIQUETA, vistas.ETIQUETA, anotaciones.ETIQUETA, planos.ETIQUETA)
+                   propiedades.ETIQUETA, opciones.ETIQUETA, vistas.ETIQUETA, anotaciones.ETIQUETA, planos.ETIQUETA)
         return (any(s.lineas for s in self.secciones if s.titulo not in propias)
                 or self.plan_atributos.hay_cambios or self.plan_muros.hay_cambios or self.plan_aberturas.hay_cambios
                 or self.plan_losas.hay_cambios or self.plan_estructura.hay_cambios or self.plan_escaleras.hay_cambios
                 or self.plan_zonas.hay_cambios or self.plan_mobiliario.hay_cambios or self.plan_instalaciones.hay_cambios
-                or self.plan_terreno.hay_cambios or self.plan_vistas.hay_cambios
+                or self.plan_terreno.hay_cambios or self.plan_vistas.hay_cambios or bool(self.plan_opciones.opciones)
                 or self.plan_anotaciones.hay_cambios or self.plan_planos.hay_cambios)
 
     @property
@@ -268,7 +270,8 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
     return Preparacion(ruta, paquete, requisitos, plan_pisos, omitidos, geo_actual, geo_payload, plan_info,
                        plan_atributos, capas_necesarias, plan_muros, plan_aberturas, plan_losas, plan_estructura,
                        plan_escaleras, plan_zonas, plan_mobiliario, plan_instalaciones, plan_terreno, plan_propiedades,
-                       plan_vistas, plan_anotaciones, plan_planos, estado=estado, ruta_estado=destino)
+                       plan_vistas, plan_anotaciones, plan_planos, estado=estado, ruta_estado=destino,
+                       plan_opciones=opciones.planificar(modelo))
 
 
 def nuevo_informe(prep: Preparacion) -> Informe:
@@ -290,13 +293,11 @@ def importar(c, prep: Preparacion, informe: Informe, avance: Avance | None = Non
         raise ErrorBimBridge("Los pisos no se pueden aplicar así: " + "; ".join(prep.bloqueos))
 
     etapas = (_pisos, _ubicacion, _info, _atributos, _muros, _aberturas, _losas, _estructura, _escaleras, _zonas,
-              _mobiliario, _instalaciones, _terreno, _propiedades, _vistas, _anotaciones, _planos)
-    # Archicad no deja cambiar elementos en capas ocultas o bloqueadas (depende de la combinación de capas puesta):
-    # las de lo que BIM Bridge ya colocó se abren mientras dura la importación y luego quedan como estaban.
-    guids = [e["archicadGuid"] for e in prep.estado.entradas.values() if e.get("kind") in ("element", "annotation")] \
-        if prep.estado is not None else []
+              _mobiliario, _instalaciones, _terreno, _propiedades, _opciones, _vistas, _anotaciones, _planos)
+    # Archicad no deja crear ni cambiar bien elementos en capas ocultas o bloqueadas (depende de la combinación de capas
+    # puesta): se abren todas mientras dura la importación y luego quedan como estaban.
     vistas.abrir_planta(c)          # los elementos del modelo solo se crean con una planta delante
-    with capas.accesibles(c, guids):
+    with capas.accesibles(c):
         return _etapas(c, prep, informe, etapas, avance, cancelado)
 
 
@@ -614,6 +615,28 @@ def _propiedades(c, prep: Preparacion, informe: Informe) -> str:
             continue
         informe.agregar("updated", propiedades.ETIQUETA, propiedades.describir(r), revit_unique_id=el.uid, name=el.nombre,
                         archicad_guid=r.guid, command="SetPropertyValuesOfElements")
+        bien += 1
+    return f"{bien} de {len(resultados)}"
+
+
+def _opciones(c, prep: Preparacion, informe: Informe) -> str:
+    """Tras crear los elementos: cada uno que en Revit está en una opción de diseño pasa a la suya en Archicad."""
+    plan = prep.plan_opciones
+    if not plan.opciones:
+        return "El paquete no trae opciones de diseño"
+    resultados = opciones.aplicar(c, plan, prep.estado)
+    for a in plan.avisos:
+        informe.agregar("skipped", opciones.ETIQUETA, a)
+    bien = 0
+    for r in resultados:
+        nombre = r.opcion.titulo
+        if r.errores:
+            for texto in r.errores:
+                informe.agregar("error", opciones.ETIQUETA, texto, revit_unique_id=r.opcion.uid, name=nombre,
+                                archicad_guid=r.guid, command="MoveElementsToDesignOptions")
+            continue
+        informe.agregar("created" if r.creada else "unchanged", opciones.ETIQUETA, opciones.describir(r),
+                        revit_unique_id=r.opcion.uid, name=nombre, archicad_guid=r.guid, command="CreateDesignOptions")
         bien += 1
     return f"{bien} de {len(resultados)}"
 

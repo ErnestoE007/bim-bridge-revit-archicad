@@ -24,6 +24,15 @@ public sealed record ListaBlanca(
             ["OST_Rooms"] = ["Departamento", "Ocupación", "Acabado de suelo", "Acabado de muro", "Acabado de techo"],
         });
 
+    /// <summary>La misma lista con más nombres por categoría (los campos de las tablas).</summary>
+    public ListaBlanca Con(IReadOnlyDictionary<string, IReadOnlyList<string>> extra)
+    {
+        var porCategoria = PorCategoria.ToDictionary(kv => kv.Key, kv => kv.Value);
+        foreach (var (cat, nombres) in extra)
+            porCategoria[cat] = (porCategoria.TryGetValue(cat, out var ya) ? ya : []).Concat(nombres).Distinct().ToList();
+        return this with { PorCategoria = porCategoria };
+    }
+
     /// <summary>Nombres a leer para un elemento de esa categoría, sin repetir y en orden.</summary>
     public IReadOnlyList<string> Nombres(string categoria) =>
         Comunes.Concat(PorCategoria.TryGetValue(categoria, out var propios) ? propios : []).Distinct().ToList();
@@ -32,6 +41,26 @@ public sealed record ListaBlanca(
     {
         var ruta = carpetaConfig is null ? null : Path.Combine(carpetaConfig, Archivo);
         return ruta is not null && File.Exists(ruta) ? Leer(File.ReadAllText(ruta)) : PorDefecto;
+    }
+
+    /// <summary>El JSON de config/parameters_whitelist.json.</summary>
+    public string Texto()
+    {
+        var porCategoria = new JsonObject();
+        foreach (var (cat, nombres) in PorCategoria.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+            porCategoria[cat] = new JsonArray(nombres.Select(n => (JsonNode)JsonValue.Create(n)!).ToArray());
+        var raiz = new JsonObject
+        {
+            ["schemaVersion"] = Contrato.VersionEsquema,
+            ["propertyGroup"] = Grupo,
+            ["includeTypeParameters"] = IncluirTipo,
+            ["common"] = new JsonArray(Comunes.Select(n => (JsonNode)JsonValue.Create(n)!).ToArray()),
+            ["byCategory"] = porCategoria,
+        };
+        return raiz.ToJsonString(new JsonSerializerOptions
+        {
+            WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        }) + "\n";
     }
 
     public static ListaBlanca Leer(string json)
@@ -59,6 +88,22 @@ public sealed record ParametrosExportados(
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> Valores, IReadOnlyList<DefinicionParametro> Definiciones)
 {
     public static readonly ParametrosExportados Vacio = new(new Dictionary<string, IReadOnlyDictionary<string, object?>>(), []);
+
+    /// <summary>Junta los dos: por elemento, los valores de <paramref name="otros"/> se añaden (y mandan si se repite un nombre).</summary>
+    public ParametrosExportados Con(ParametrosExportados otros)
+    {
+        var valores = Valores.ToDictionary(kv => kv.Key, kv => kv.Value.ToDictionary(x => x.Key, x => x.Value));
+        foreach (var (uid, propios) in otros.Valores)
+        {
+            if (!valores.TryGetValue(uid, out var ya)) valores[uid] = ya = [];
+            foreach (var (k, v) in propios) ya[k] = v;
+        }
+        var definiciones = Definiciones.ToDictionary(d => d.Nombre);
+        foreach (var d in otros.Definiciones) definiciones.TryAdd(d.Nombre, d);
+        return new ParametrosExportados(
+            valores.ToDictionary(kv => kv.Key, kv => (IReadOnlyDictionary<string, object?>)kv.Value),
+            definiciones.Values.OrderBy(d => d.Nombre, StringComparer.Ordinal).ToList());
+    }
 }
 
 public static class PaqueteParametros

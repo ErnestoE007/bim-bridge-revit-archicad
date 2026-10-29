@@ -22,7 +22,8 @@
           "isCalculated": { "type": "boolean" },
           "formula": { "type": ["string", "null"] },
           "isHidden": { "type": "boolean" },
-          "totals": { "enum": ["none", "total", "min", "max", "minAndMax"] }
+          "totals": { "enum": ["none", "total", "min", "max", "minAndMax"] },
+          "propertyName": { "description": "Propiedad de Archicad (grupo «Revit») donde llega el campo; null si no es de un parámetro.", "type": ["string", "null"] }
         },
         "required": ["name", "heading", "isCalculated", "isHidden"],
         "additionalProperties": false

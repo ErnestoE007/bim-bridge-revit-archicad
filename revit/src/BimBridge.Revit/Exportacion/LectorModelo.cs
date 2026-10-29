@@ -13,13 +13,19 @@ public static class LectorModelo
         IReadOnlyDictionary<string, int> Conteos,
         IReadOnlyList<TipoEnUso> Tipos,
         IReadOnlyList<FamiliaEnUso> Familias,
-        IReadOnlyList<(string Categoria, string Texto)> Avisos);
+        IReadOnlyList<(string Categoria, string Texto)> Avisos,
+        IReadOnlyList<ParametroEnUso> Parametros,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> CamposTablas);
+
+    /// <summary>Basta con mirar unos cuantos ejemplares (y sus tipos) para saber qué parámetros tiene una categoría.</summary>
+    private const int Muestra = 30;
 
     public static Resultado Leer(Document doc)
     {
         var conteos = new Dictionary<string, int>();
         var tipos = new List<TipoEnUso>();
         var familias = new List<FamiliaEnUso>();
+        var parametros = new List<ParametroEnUso>();
 
         foreach (var cat in Catalogo.Categorias)
         {
@@ -27,6 +33,8 @@ public static class LectorModelo
             var ejemplares = new FilteredElementCollector(doc).OfCategory(bic).WhereElementIsNotElementType().ToElements();
             if (ejemplares.Count == 0) continue;
             conteos[cat.Clave] = ejemplares.Count;
+
+            if (bic is not BuiltInCategory.OST_Sheets) parametros.AddRange(Parametros(doc, cat.Clave, ejemplares));
 
             if (Catalogo.TipoArchicad(cat.Clave) is not null)
             {
@@ -53,8 +61,35 @@ public static class LectorModelo
             .Count(t => !t.IsTemplate && !t.IsTitleblockRevisionSchedule && !t.IsInternalKeynoteSchedule);
         if (tablas > 0) conteos["OST_Schedules"] = tablas;
 
-        return new Resultado(conteos, tipos, familias, Avisos(doc));
+        return new Resultado(conteos, tipos, familias, Avisos(doc), parametros, CamposTablas(doc));
     }
+
+    /// <summary>Nombres de los parámetros (de ejemplar y de tipo) de una muestra de la categoría, con cuántos de esa
+    /// muestra lo tienen con valor.</summary>
+    private static IEnumerable<ParametroEnUso> Parametros(Document doc, string categoria, IList<Element> ejemplares)
+    {
+        var cuenta = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var e in ejemplares.Take(Muestra))
+        {
+            var nombres = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Parameter p in e.Parameters) if (p.HasValue) nombres.Add(p.Definition.Name);
+            if (doc.GetElement(e.GetTypeId()) is { } tipo)
+                foreach (Parameter p in tipo.Parameters) if (p.HasValue) nombres.Add(p.Definition.Name);
+            foreach (var n in nombres) cuenta[n] = cuenta.GetValueOrDefault(n) + 1;
+        }
+        return cuenta.Select(kv => new ParametroEnUso(categoria, kv.Key, kv.Value));
+    }
+
+    /// <summary>Por categoría, los campos (de parámetro, no calculados) que muestran las tablas de planificación.</summary>
+    private static IReadOnlyDictionary<string, IReadOnlyList<string>> CamposTablas(Document doc) =>
+        new FilteredElementCollector(doc).OfClass(typeof(ViewSchedule)).Cast<ViewSchedule>()
+            .Where(t => !t.IsTemplate && t.Definition is { } d && d.CategoryId != ElementId.InvalidElementId
+                        && Enum.IsDefined((BuiltInCategory)d.CategoryId.Value))
+            .GroupBy(t => ((BuiltInCategory)t.Definition.CategoryId.Value).ToString())
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g
+                .SelectMany(t => t.Definition.GetFieldOrder().Select(t.Definition.GetField))
+                .Where(f => !f.IsCalculatedField && f.ParameterId != ElementId.InvalidElementId)
+                .Select(f => f.GetName()).Distinct().ToList());
 
     /// <summary>Lo que el usuario debe saber antes de exportar, por categoría.</summary>
     private static List<(string, string)> Avisos(Document doc)

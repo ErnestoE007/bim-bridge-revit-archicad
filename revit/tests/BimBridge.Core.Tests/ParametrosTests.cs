@@ -49,4 +49,44 @@ public class ParametrosTests
         Assert.Equal(2, modelo["parameterDefinitions"]!.AsArray().Count);
         Assert.Equal("ALL_MODEL_INSTANCE_COMMENTS", (string)modelo["parameterDefinitions"]![0]!["builtIn"]!);
     }
+
+    [Fact]
+    public void LosCalculadosSeJuntanConLosParametros()
+    {
+        var a = new ParametrosExportados(
+            new Dictionary<string, IReadOnlyDictionary<string, object?>> { ["u1"] = new Dictionary<string, object?> { ["Marca"] = "P1" } },
+            [new DefinicionParametro("Marca", "x", "String", "", true)]);
+        var b = new ParametrosExportados(
+            new Dictionary<string, IReadOnlyDictionary<string, object?>>
+            {
+                ["u1"] = new Dictionary<string, object?> { ["Superficie de paso"] = 1.89 },
+                ["u2"] = new Dictionary<string, object?> { ["Superficie de paso"] = 2.0 },
+            },
+            [new DefinicionParametro("Superficie de paso", "autodesk.spec.aec:area-2.0.0", "Double", "m2", true)]);
+        var c = a.Con(b);
+        Assert.Equal("P1", c.Valores["u1"]["Marca"]);
+        Assert.Equal(1.89, c.Valores["u1"]["Superficie de paso"]);
+        Assert.Equal(2.0, c.Valores["u2"]["Superficie de paso"]);
+        Assert.Equal(["Marca", "Superficie de paso"], c.Definiciones.Select(d => d.Nombre));
+    }
+
+    [Fact]
+    public void LasOpcionesDeDisenoVanAlModeloYASusElementos()
+    {
+        var modelo = new System.Text.Json.Nodes.JsonObject
+        {
+            ["elements"] = new System.Text.Json.Nodes.JsonObject
+            {
+                ["furniture"] = new System.Text.Json.Nodes.JsonArray(
+                    new System.Text.Json.Nodes.JsonObject { ["uniqueId"] = "cama", ["category"] = "OST_Furniture" },
+                    new System.Text.Json.Nodes.JsonObject { ["uniqueId"] = "mesa", ["category"] = "OST_Furniture" }),
+            },
+        };
+        PaqueteOpciones.Anadir(modelo, new OpcionesExportadas(
+            [new OpcionDiseno("opA", "Dormitorio", "A - Cama al norte", true), new OpcionDiseno("opB", "Dormitorio", "B - Cama al este", false)],
+            new Dictionary<string, string> { ["cama"] = "opA" }));
+        Assert.Equal(2, modelo["designOptions"]!.AsArray().Count);
+        Assert.Equal("opA", (string?)modelo["elements"]!["furniture"]![0]!["designOptionUniqueId"]);
+        Assert.Null(modelo["elements"]!["furniture"]![1]!["designOptionUniqueId"]);
+    }
 }

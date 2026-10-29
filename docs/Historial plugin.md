@@ -1,6 +1,6 @@
 # Historial del plugin BIM Bridge · Revit 2026 → Archicad 29
 
-Última actualización: 29 de octubre de 2026 (tablas de planificación).
+Última actualización: 29 de octubre de 2026 (propiedades: parámetros elegidos en Revit, campos de tablas, calculados y opciones de diseño).
 
 Este documento resume todo lo que se ha hecho en el puente que pasa un modelo de Revit 2026 a Archicad 29: para qué
 sirve, cómo se usa, qué se construyó en cada etapa, qué se probó en tu equipo, qué limitaciones se encontraron y qué
@@ -55,7 +55,8 @@ El puente tiene dos partes que se hablan por medio de una carpeta («paquete»):
      Hay perfiles («Solo modelo», «Modelo + planos», «Todo»).
    - **2. Mapeos:** qué favorito de Archicad corresponde a cada tipo de Revit y qué objeto de biblioteca a cada
      familia. Lo que no tiene mapeo sale en ámbar.
-   - **3. Opciones:** origen de coordenadas, carpeta de salida y «abrir la importación en Archicad al terminar».
+   - **3. Opciones:** origen de coordenadas, carpeta de salida, «abrir la importación en Archicad al terminar» y qué
+     parámetros de Revit llegan como propiedades de Archicad.
    - **4. Revisión y exportar:** resumen, avisos y botón **Exportar**.
 4. Al terminar se abre sola en Archicad la paleta **Importar desde Revit**: vista previa de lo que va a hacer →
    **Importar** → informe con pestañas «Creado o actualizado», «Omitido» y «Errores», y un botón «Mostrar» que
@@ -261,6 +262,33 @@ tuberías y 2 conductos de prueba).
   - En Revit 2026, leer una tabla que no se ha abierto cuenta como «modificar el documento»: se lee dentro de una
     operación que se deshace al acabar, así el .rvt queda igual.
 
+### Propiedades: lo que faltaba · 29-oct-2026
+
+- **Elegir los parámetros desde Revit:** en la ventana «Exportar a Archicad», paso 3, hay una tabla nueva
+  «Parámetros que llegan como propiedades de Archicad». Lista los parámetros que tienen valor en tu modelo, por
+  categoría, con una casilla «Va» y un buscador. Lo que marques se guarda para la próxima vez (ya no hace falta editar
+  `config\parameters_whitelist.json` a mano).
+- **Campos de las tablas como propiedades:** cada columna de una tabla de Revit (Anchura, Altura, Tipo…) llega
+  también como propiedad del grupo «Revit» en cada elemento de esa tabla. En la tabla de parámetros aparecen
+  marcados y fijos, con la nota «Está en una tabla: va siempre».
+- **Campos calculados:** los campos calculados de las tablas (por ejemplo «Superficie de paso» de la tabla de
+  puertas) llegan con su valor ya calculado por Revit, como propiedad de cada elemento. Revit no deja leer la fórmula,
+  así que es el valor, no la fórmula: si cambias el modelo en Archicad no se recalcula; al volver a exportar sí.
+- **Opciones de diseño:** cada conjunto de opciones de Revit crea un Conjunto de Opciones de Diseño en Archicad con
+  el mismo nombre, cada opción una Opción de Diseño, y los elementos que en Revit están en una opción se mueven a la
+  suya. Se crea además la combinación **«Revit - principales»**, con la opción principal de cada conjunto activa.
+- **Propiedades IFC:** no es posible en Archicad 29 (ver limitaciones).
+- **Resultado:** 63 creados o actualizados, 0 errores. La puerta lleva «Superficie de paso» 1,89 y «Anchura» 0,90;
+  la cama está dentro de la opción «A - Cama al norte» del «Conjunto de opciones 1». Guardado a las 16:42 del
+  29-oct-2026 (hora de tu equipo).
+- **Arreglos de paso:**
+  - Una Forma nueva nace en la capa por defecto de la herramienta («Unidad Modelo - Formas»), que tu combinación de
+    capas tiene oculta y bloqueada, y Archicad no la terminaba de crear. Ahora, durante la importación, se abren
+    todas las capas ocultas o bloqueadas y al final quedan como estaban.
+  - Si Archicad rechazaba un solo valor de propiedad, se marcaban como error todas las del lote (269 errores); ahora
+    el error queda solo en ese elemento.
+  - Mover un elemento a una opción de diseño ya no hace que se rehaga en la siguiente importación.
+
 ---
 
 ## 4. Limitaciones encontradas (no dependen del plugin)
@@ -280,7 +308,10 @@ tuberías y 2 conductos de prueba).
 | Ventana delante al importar | Archicad solo «ve» los elementos de la ventana que está delante. | La importación pone la planta baja delante antes de empezar. |
 | Título de los dibujos | Archicad pone título a cada dibujo de un Plano. | Las tablas se colocan sin título, como en Revit. |
 | Planos | Archicad solo deja cambiar el tamaño en los Planos Maestros y no coloca el dibujo donde se le pide (depende de la vista). | Se elige el Maestro del tamaño de la hoja y, tras colocar cada dibujo, se lleva a su sitio y se comprueba. |
-| Capas ocultas o bloqueadas | Archicad no deja cambiar elementos en capas ocultas o bloqueadas por la combinación de capas. | Se abren durante la importación y luego quedan como estaban. |
+| Capas ocultas o bloqueadas | Archicad no deja cambiar ni terminar de crear elementos en capas ocultas o bloqueadas por la combinación de capas. | Todas se abren durante la importación y luego quedan como estaban. |
+| Propiedades IFC | La orden de Tapir para escribir propiedades IFC solo existe para Archicad 25 a 27. | No se trasladan; los mismos datos llegan como propiedades del grupo «Revit». |
+| Opciones de diseño | Archicad no deja borrar conjuntos ni opciones por API. | Se buscan por nombre y se reutilizan en cada importación. |
+| Fórmulas de campos calculados | Revit no deja leer la fórmula de un campo calculado. | Llega el valor calculado (copia fija, se actualiza al volver a exportar). |
 | Propiedades | Archicad exige un valor por defecto y que la propiedad esté «disponible» para la clasificación del elemento; entiende los números solo con punto decimal; las propiedades Sí/No no aceptan valores desde fuera. | Se crean con valor por defecto, disponibles para todas las clasificaciones, los números se envían con punto y los Sí/No van como texto. |
 
 **Cosas de tu modelo de Revit que se trasladan tal cual:** hay 4 muros apilados idénticos superpuestos en x = 14, el
@@ -293,9 +324,9 @@ hueco en muro y el patinillo están duplicados (ID 168507/168788 y 168514/168795
 
 Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío:
 
-- **Lado Archicad (Python):** 289 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
+- **Lado Archicad (Python):** 291 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
   viabilidad (P4 a P19).
-- **Lado Revit (C#):** 106 pruebas.
+- **Lado Revit (C#):** 111 pruebas.
 
 Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\spikes\`.
 
@@ -305,8 +336,7 @@ Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\s
 
 | Etapa | Qué hará |
 |---|---|
-| Propiedades (lo que queda) | Elegir los parámetros desde la ventana de Revit, opciones de diseño, propiedades IFC y campos calculados. **Es la siguiente.** |
-| Revisiones en las hojas | Hoy se avisa; falta pasarlas al Plano. |
+| Revisiones en las hojas | Hoy se avisa; falta pasarlas al Plano. **Es la siguiente.** |
 | Vía híbrida | Lo que no se puede crear nativo (opción IFC, etc.). |
 | Reimportación incremental | Actualizar solo lo que cambió en Revit. |
 | Interfaz completa y prueba con usuarios | Pulir la interfaz y probarla con teclado. |

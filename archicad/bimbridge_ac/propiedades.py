@@ -92,13 +92,10 @@ def planificar(modelo: dict, config: Configuracion | None = None) -> PlanPropied
     plan = PlanPropiedades(grupo=grupo)
     definiciones = {d["name"]: d for d in modelo.get("parameterDefinitions", [])}
     por_nombre: dict[str, list[object]] = {}
-    opciones = 0
     for lista, elementos in (modelo.get("elements") or {}).items():
         if lista == "skipped":
             continue
         for e in elementos:
-            if e.get("designOptionUniqueId"):
-                opciones += 1
             valores = {k: v for k, v in (e.get("parameters") or {}).items() if v is not None and v != ""}
             if not valores:
                 continue
@@ -110,9 +107,6 @@ def planificar(modelo: dict, config: Configuracion | None = None) -> PlanPropied
             for k, v in valores.items():
                 por_nombre.setdefault(k, []).append(v)
     plan.propiedades = [PropiedadPlan(n, _tipo(definiciones.get(n), vs)) for n, vs in sorted(por_nombre.items())]
-    if opciones:
-        plan.avisos.append(f"{opciones} elementos están en una opción de diseño de Revit: llegan al modelo principal "
-                           "(las opciones de diseño todavía no se trasladan).")
     return plan
 
 
@@ -288,13 +282,22 @@ def aplicar(c, plan: PlanPropiedades, estado: EstadoMapeo | None) -> tuple[list[
                 r.clasificado = True
 
     pares = [(r, propiedades[k], v) for r in vivos for k, v in r.elemento.valores.items() if propiedades[k].guid]
-    for inicio in range(0, len(pares), LOTE):
-        trozo = pares[inicio:inicio + LOTE]
-        for (r, p, _v), item in zip(trozo, _lote(c, "SetPropertyValuesOfElements", "elementPropertyValues", [
-                {"elementId": {"guid": r.guid}, "propertyId": {"guid": p.guid}, "propertyValue": {"value": texto(v, p.tipo)}}
-                for r, p, v in trozo], "executionResults")):
-            if (e := _error(item)) is not None:
-                r.errores.append(f"«{p.nombre}»: {e}")
+    # Archicad responde a un valor que no admite con {"error": …} sin «success», fuera del esquema publicado de Tapir:
+    # sin validar la respuesta, ese valor queda como error suyo y el resto del lote se escribe.
+    validar = getattr(c, "validar_respuestas", None)
+    if validar is not None:
+        c.validar_respuestas = False
+    try:
+        for inicio in range(0, len(pares), LOTE):
+            trozo = pares[inicio:inicio + LOTE]
+            for (r, p, _v), item in zip(trozo, _lote(c, "SetPropertyValuesOfElements", "elementPropertyValues", [
+                    {"elementId": {"guid": r.guid}, "propertyId": {"guid": p.guid}, "propertyValue": {"value": texto(v, p.tipo)}}
+                    for r, p, v in trozo], "executionResults")):
+                if (e := _error(item)) is not None:
+                    r.errores.append(f"«{p.nombre}»: {e}")
+    finally:
+        if validar is not None:
+            c.validar_respuestas = validar
     for r in vivos:
         sin_definicion = [k for k in r.elemento.valores if not propiedades[k].guid]
         if sin_definicion:

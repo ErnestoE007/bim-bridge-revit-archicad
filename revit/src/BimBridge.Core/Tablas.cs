@@ -59,6 +59,7 @@ public static class PaqueteTablas
             {
                 ["name"] = c.Nombre, ["heading"] = c.Encabezado, ["parameterName"] = c.Parametro, ["builtIn"] = c.BuiltIn,
                 ["isCalculated"] = c.Calculado, ["formula"] = c.Formula, ["isHidden"] = c.Oculto, ["totals"] = c.Totales,
+                ["propertyName"] = NombrePropiedad(c),
             }).ToArray()),
         };
         if (t.Filtros.Count > 0)
@@ -89,6 +90,20 @@ public static class PaqueteTablas
         e["csvFile"] = null;
         return e;
     }
+
+    /// <summary>Propiedad de Archicad (grupo «Revit») donde llega el campo: la del parámetro o, si es calculado, una con
+    /// su nombre. Null si el campo no es de un parámetro (p. ej. Recuento).</summary>
+    public static string? NombrePropiedad(CampoTabla c) => c.Calculado || c.Parametro is not null ? c.Nombre : null;
+
+    /// <summary>Parámetros que las tablas muestran, por categoría: viajan como propiedades aunque no estén en la lista
+    /// blanca, para que los Listados de Archicad puedan usarlos. Los calculados van aparte (sus valores se leen de la
+    /// tabla).</summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> CamposPorCategoria(IEnumerable<TablaExportada> tablas) =>
+        tablas.Where(t => t.Categoria is not null)
+            .GroupBy(t => t.Categoria!)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g
+                .SelectMany(t => t.Campos.Where(c => !c.Calculado && c.Parametro is not null).Select(c => c.Nombre))
+                .Distinct().ToList());
 
     private static JsonArray Filas(IReadOnlyList<IReadOnlyList<string>> filas) =>
         new(filas.Select(f => (JsonNode)new JsonArray(f.Select(c => (JsonNode)c).ToArray())).ToArray());
