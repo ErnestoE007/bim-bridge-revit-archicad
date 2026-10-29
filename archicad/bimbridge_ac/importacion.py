@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import (aberturas, atributos, escaleras, estructura, info_proyecto, instalaciones, losas, mobiliario, muros,
-               pisos, propiedades, terreno, ubicacion, zonas)
+               pisos, propiedades, terreno, ubicacion, vistas, zonas)
 from .configuracion import Configuracion, cargar_configuracion
 from .contrato import Paquete, leer_paquete, validar_paquete
 from .errores import ErrorArchicad, ErrorBimBridge
@@ -23,7 +23,7 @@ from .informe import UMBRAL_CANTIDAD, Informe
 
 ETAPAS = ("Pisos", "Ubicación", "Información del proyecto", "Atributos", "Muros", aberturas.ETIQUETA, losas.ETIQUETA,
           estructura.ETIQUETA, escaleras.ETIQUETA, zonas.ETIQUETA, mobiliario.ETIQUETA, instalaciones.ETIQUETA,
-          terreno.ETIQUETA, propiedades.ETIQUETA)
+          terreno.ETIQUETA, propiedades.ETIQUETA, vistas.ETIQUETA)
 
 
 class PaqueteNoValido(ErrorBimBridge):
@@ -65,6 +65,7 @@ class Preparacion:
     plan_instalaciones: mobiliario.PlanMobiliario = field(default_factory=mobiliario.PlanMobiliario)
     plan_terreno: terreno.PlanTerreno = field(default_factory=terreno.PlanTerreno)
     plan_propiedades: propiedades.PlanPropiedades = field(default_factory=propiedades.PlanPropiedades)
+    plan_vistas: vistas.PlanVistas = field(default_factory=vistas.PlanVistas)
     # UniqueId de cada muro de Revit → GUID de su muro en Archicad. Lo llena la etapa de muros.
     guid_muros: dict[str, str] = field(default_factory=dict)
     # Qué elemento de Archicad salió de cada elemento de Revit (para no duplicar al repetir).
@@ -95,6 +96,7 @@ class Preparacion:
             Seccion(instalaciones.ETIQUETA, self.plan_instalaciones.describir(), list(self.plan_instalaciones.avisos)),
             Seccion(terreno.ETIQUETA, self.plan_terreno.describir(), list(self.plan_terreno.avisos)),
             Seccion(propiedades.ETIQUETA, self.plan_propiedades.describir(), list(self.plan_propiedades.avisos)),
+            Seccion(vistas.ETIQUETA, self.plan_vistas.describir(), list(self.plan_vistas.avisos)),
         ]
 
     @property
@@ -112,12 +114,12 @@ class Preparacion:
     def hay_cambios(self) -> bool:
         propias = ("Atributos", "Muros", aberturas.ETIQUETA, losas.ETIQUETA, estructura.ETIQUETA, escaleras.ETIQUETA,
                    zonas.ETIQUETA, mobiliario.ETIQUETA, instalaciones.ETIQUETA, terreno.ETIQUETA,
-                   propiedades.ETIQUETA)
+                   propiedades.ETIQUETA, vistas.ETIQUETA)
         return (any(s.lineas for s in self.secciones if s.titulo not in propias)
                 or self.plan_atributos.hay_cambios or self.plan_muros.hay_cambios or self.plan_aberturas.hay_cambios
                 or self.plan_losas.hay_cambios or self.plan_estructura.hay_cambios or self.plan_escaleras.hay_cambios
                 or self.plan_zonas.hay_cambios or self.plan_mobiliario.hay_cambios or self.plan_instalaciones.hay_cambios
-                or self.plan_terreno.hay_cambios)
+                or self.plan_terreno.hay_cambios or self.plan_vistas.hay_cambios)
 
     @property
     def resumen_manifiesto(self) -> dict[str, str]:
@@ -142,7 +144,8 @@ class Preparacion:
                          f" · {len(elementos.get('familyInstances', [])) + len(elementos.get('genericForms', []))} muebles y familias"
                          f" · {len(elementos.get('mep', []))} tuberías y conductos"
                          f" · {len(elementos.get('topography', []))} terrenos"
-                         f" · {len(modelo.get('parameterDefinitions', []))} parámetros",
+                         f" · {len(modelo.get('parameterDefinitions', []))} parámetros"
+                         f" · {len((self.paquete.archivos.get('views.json') or {}).get('views', []))} vistas",
         }
 
 
@@ -234,11 +237,16 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
     if elementos.get(terreno.LISTA):
         plan_terreno = terreno.planificar(modelo, config, estado,
                                           terreno.leer_vivos(c) if estado and estado.entradas else set())
+    plan_vistas = vistas.PlanVistas()
+    lista_vistas = (paquete.archivos.get("views.json") or {}).get("views", [])
+    if lista_vistas:
+        con_vistas = estado is not None and any(e["kind"] == "navigator" for e in estado.entradas.values())
+        plan_vistas = vistas.planificar(lista_vistas, modelo, estado, vistas.leer_vivos(c) if con_vistas else set())
 
     return Preparacion(ruta, paquete, requisitos, plan_pisos, omitidos, geo_actual, geo_payload, plan_info,
                        plan_atributos, capas_necesarias, plan_muros, plan_aberturas, plan_losas, plan_estructura,
-                       plan_escaleras, plan_zonas, plan_mobiliario, plan_instalaciones, plan_terreno, plan_propiedades, estado=estado,
-                       ruta_estado=destino)
+                       plan_escaleras, plan_zonas, plan_mobiliario, plan_instalaciones, plan_terreno, plan_propiedades,
+                       plan_vistas, estado=estado, ruta_estado=destino)
 
 
 def nuevo_informe(prep: Preparacion) -> Informe:
@@ -260,7 +268,7 @@ def importar(c, prep: Preparacion, informe: Informe, avance: Avance | None = Non
         raise ErrorBimBridge("Los pisos no se pueden aplicar así: " + "; ".join(prep.bloqueos))
 
     etapas = (_pisos, _ubicacion, _info, _atributos, _muros, _aberturas, _losas, _estructura, _escaleras, _zonas,
-              _mobiliario, _instalaciones, _terreno, _propiedades)
+              _mobiliario, _instalaciones, _terreno, _propiedades, _vistas)
     for i, etapa in enumerate(etapas):
         if cancelado():
             for j in range(i, len(etapas)):
@@ -576,6 +584,45 @@ def _propiedades(c, prep: Preparacion, informe: Informe) -> str:
                         archicad_guid=r.guid, command="SetPropertyValuesOfElements")
         bien += 1
     return f"{bien} de {len(resultados)}"
+
+
+def _vistas(c, prep: Preparacion, informe: Informe) -> str:
+    plan = prep.plan_vistas
+    if not plan.vistas and not plan.omitidos:
+        return "El paquete no trae vistas"
+    resultados = vistas.aplicar(c, plan)
+    try:
+        revision = vistas.comprobar(c, resultados)
+    except ErrorArchicad as e:
+        revision = {id(r): [f"No se pudo releer de Archicad: {e}"] for r in resultados if r.guid and not r.errores}
+    estado = prep.estado
+    bien = 0
+    for r in resultados:
+        p = r.plan
+        comando = vistas.comando_de(p)
+        fallos = r.errores + revision.get(id(r), [])
+        avisos = "; ".join(dict.fromkeys(r.avisos)) or None
+        if fallos:
+            for texto in fallos:
+                informe.agregar("error", vistas.ETIQUETA, texto, revit_unique_id=p.uid, name=p.nombre,
+                                route=p.vista.get("route", "N"), archicad_guid=r.guid, command=comando, hint=avisos)
+            continue
+        estado_informe = {"crear": "created", "actualizar": "updated"}.get(r.accion, "unchanged")
+        informe.agregar(estado_informe, vistas.ETIQUETA, vistas.describir(r), revit_unique_id=p.uid, name=p.nombre,
+                        route=p.vista.get("route", "N"), archicad_guid=r.guid,
+                        command=comando if r.accion != "sin_cambios" else None, hint=avisos)
+        bien += 1
+        if estado is not None and r.guid:
+            estado.registrar(p.firma, r.guid, comando, tipo="navigator", origen=r.origen)
+    for uid, nombre, motivo in plan.omitidos:
+        informe.agregar("skipped", vistas.ETIQUETA, motivo, revit_unique_id=uid, name=nombre)
+    for uid, guid in plan.eliminados:
+        informe.agregar("skipped", vistas.ETIQUETA, "Ya no está en Revit. No se borra en Archicad: bórrala a mano si sobra.",
+                        revit_unique_id=uid, archicad_guid=guid)
+    if estado is not None and prep.ruta_estado is not None:
+        prep.ruta_estado.parent.mkdir(parents=True, exist_ok=True)
+        estado.guardar(prep.ruta_estado)
+    return f"{bien} de {len(resultados)} vistas"
 
 
 def _etapa_de_elementos(c, prep: Preparacion, informe: Informe, modulo, plan) -> str:

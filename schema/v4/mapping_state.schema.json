@@ -21,7 +21,8 @@
           "route": { "$ref": "comun.schema.json#/$defs/ruta" },
           "command": { "type": "string" },
           "contentHash": { "description": "sha256 del elemento en model.json (forma canónica).", "type": "string", "pattern": "^[0-9a-f]{64}$" },
-          "importedAt": { "type": "string", "format": "date-time" }
+          "importedAt": { "type": "string", "format": "date-time" },
+          "sourceGuid": { "description": "Vistas: GUID de la sección o navigatorItemId de la hoja de trabajo de la que sale el clon del Mapa de Vistas.", "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" }
         },
         "required": ["archicadGuid", "kind", "category", "contentHash", "importedAt"],
         "additionalProperties": false

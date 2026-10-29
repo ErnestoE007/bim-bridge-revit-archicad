@@ -18,6 +18,7 @@ import math
 import uuid
 
 from bimbridge_ac.muros import linea_desde_archicad
+from simulador_navegador import SimuladorNavegador
 
 
 class SimuladorMuros:
@@ -55,11 +56,15 @@ class SimuladorMuros:
             "Mesa Comedor Rectangular": {"A": 2.6, "B": 1.8, "ZZYZX": 0.85, "origen": (-0.5, -0.5), "fijos": ("B", "ZZYZX")},
             "CompleteToiletMacro": None,   # macro: aparece en la lista pero no se puede colocar
         }
+        self.navegador = SimuladorNavegador(pisos)
         self.favoritos_aberturas = {"Door": ["Puerta Genérica", "Puerta Interior"],
                                     "Window": ["Ventana Genérica", "Ventana Corredera"],
                                     "Zone": ["Zona Genérica", "Zona - Oficina"]}
 
     def atiende(self, comando, p):
+        respuesta = self.navegador.atiende(comando, p)
+        if respuesta is not None:
+            return respuesta
         metodo = getattr(self, "_" + comando, None)
         return None if metodo is None else metodo(p or {})
 
@@ -219,6 +224,10 @@ class SimuladorMuros:
         return {"elements": salida}
 
     def _DeleteElements(self, p):
+        if not self.navegador.borrar_elementos([e["elementId"]["guid"] for e in p["elements"]]):
+            # P16: con una sección delante, Archicad no borra nada.
+            return {"executionResults": [{"success": False, "error": {"code": -2130313215, "message": "Failed to delete the element."}}
+                                         for _ in p["elements"]]}
         for e in p["elements"]:
             g = e["elementId"]["guid"]
             if self.muros.pop(g, None) is not None:

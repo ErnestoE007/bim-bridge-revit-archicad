@@ -18,6 +18,17 @@ from .errores import ComandoDesconocido, PayloadInvalido, Problema
 RUTA_ESQUEMAS = Path(__file__).with_name("generado") / "tapir_esquemas.json"
 
 
+def _corregir(defs: dict) -> None:
+    """Donde el esquema publicado de Tapir no dice lo que Tapir devuelve de verdad (medido en su Archicad)."""
+    # P16d (Tapir 1.7.1): GetViewSettings devuelve renovationFilterGuid como {"guid": "…"}, no como texto.
+    ajustes = defs.get("ViewSettings", {}).get("properties", {})
+    if "renovationFilterGuid" in ajustes:
+        ajustes["renovationFilterGuid"] = {"anyOf": [
+            {"$ref": "#/$defs/Guid"},
+            {"type": "object", "properties": {"guid": {"$ref": "#/$defs/Guid"}}, "required": ["guid"]},
+        ]}
+
+
 class ValidadorTapir:
     def __init__(self, ruta: Path = RUTA_ESQUEMAS):
         if not ruta.exists():
@@ -27,6 +38,7 @@ class ValidadorTapir:
         datos = json.loads(ruta.read_text(encoding="utf-8"))
         self.version_maxima: str = datos["versionTapirMaxima"]
         self._defs: dict = datos["definiciones"]
+        _corregir(self._defs)
         self._comandos: dict = datos["comandos"]
         self._cache: dict[tuple[str, str], Draft202012Validator | None] = {}
 

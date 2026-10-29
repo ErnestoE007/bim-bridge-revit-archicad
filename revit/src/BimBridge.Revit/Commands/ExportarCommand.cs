@@ -22,7 +22,7 @@ public sealed class ExportarCommand : IExternalCommand
 {
     private static readonly string[] Etapas = ["Proyecto, ubicación y niveles", "Materiales y tipos con capas", "Muros",
         "Puertas, ventanas y huecos", "Losas, cielos rasos y cubiertas", "Pilares, vigas y cimentaciones", "Escaleras y barandillas",
-        "Habitaciones", "Mobiliario y familias", "Tuberías y conductos", "Terreno", "Parámetros", "Escribir el paquete"];
+        "Habitaciones", "Mobiliario y familias", "Tuberías y conductos", "Terreno", "Vistas", "Parámetros", "Escribir el paquete"];
 
     private static readonly string[] CategoriasAberturas =
         ["OST_Doors", "OST_Windows", "OST_SWallRectOpening", "OST_ShaftOpening", "OST_FloorOpening"];
@@ -270,19 +270,32 @@ public sealed class ExportarCommand : IExternalCommand
             progreso.Avanzar(10, 100, "No marcado");
         }
 
-        progreso.Avanzar(11, 0, "Leyendo…");
+        IReadOnlyList<VistaExportada> vistas = [];
+        if (eleccion.Categorias.Contains("VISTAS"))
+        {
+            progreso.Avanzar(11, 0, "Leyendo…");
+            vistas = ExportadorVistas.Leer(doc, marco);
+            progreso.Avanzar(11, 100, $"{vistas.Count} vistas");
+        }
+        else
+        {
+            progreso.Avanzar(11, 100, "No marcadas");
+        }
+
+        progreso.Avanzar(12, 0, "Leyendo…");
         var modelo = PaqueteProyecto.Modelo(datos);
         var parametros = ExportadorParametros.Leer(doc, PaqueteParametros.Elementos(modelo), listaBlanca);
         PaqueteParametros.Anadir(modelo, parametros);
-        progreso.Avanzar(11, 100, $"{parametros.Definiciones.Count} parámetros en {parametros.Valores.Count} elementos");
+        progreso.Avanzar(12, 100, $"{parametros.Definiciones.Count} parámetros en {parametros.Valores.Count} elementos");
 
-        progreso.Avanzar(12, 10, "Escribiendo…");
+        progreso.Avanzar(13, 10, "Escribiendo…");
         var temporal = carpeta + ".tmp";
         try
         {
             if (Directory.Exists(temporal)) Directory.Delete(temporal, true);
             var escritor = new EscritorPaquete(temporal);
             escritor.Escribir("model.json", "model", modelo);
+            if (vistas.Count > 0) escritor.Escribir(PaqueteVistas.Archivo, "views", PaqueteVistas.Documento(vistas));
             escritor.Terminar(PaqueteProyecto.Manifiesto(new OrigenPaquete
             {
                 VersionProductor = typeof(ExportarCommand).Assembly.GetName().Version?.ToString(3) ?? "0.0.0",
@@ -296,7 +309,7 @@ public sealed class ExportarCommand : IExternalCommand
                 Fecha = DateTimeOffset.Now,
             }, eleccion.Origen, datos.Niveles.Count, datos.Conteos));
             // Último punto para cancelar: después se sustituye el paquete anterior.
-            progreso.Avanzar(12, 80, "Sustituyendo el anterior…");
+            progreso.Avanzar(13, 80, "Sustituyendo el anterior…");
             if (Directory.Exists(carpeta)) Directory.Delete(carpeta, true);
             Directory.Move(temporal, carpeta);
         }
@@ -310,7 +323,7 @@ public sealed class ExportarCommand : IExternalCommand
             BorrarTemporal(temporal);
             return new ResultadoExportacion(false, $"No se pudo escribir el paquete en {carpeta}: {ex.Message}", null);
         }
-        progreso.Avanzar(12, 100, "Hecho");
+        progreso.Avanzar(13, 100, "Hecho");
 
         var plantas = datos.Niveles.Count(n => n.EsPlantaDeEdificio);
         var texto = $"Paquete exportado: {plantas} plantas, {datos.Tipos.Count(t => t.Capas.Count > 0)} tipos con capas, " +
@@ -321,7 +334,8 @@ public sealed class ExportarCommand : IExternalCommand
                     $"{datos.Escaleras.Count} escaleras, {datos.Barandillas.Count} barandillas, {datos.Habitaciones.Count} habitaciones, " +
                     $"{datos.Familias.Count} familias, {datos.FormasGenericas.Count} modelos in situ y " +
                     $"{datos.Instalaciones.Count} tuberías, conductos y equipos y {datos.Topografia.Count} terrenos; " +
-                    $"{parametros.Definiciones.Count} parámetros en {parametros.Valores.Count} elementos.\n{carpeta}";
+                    $"{parametros.Definiciones.Count} parámetros en {parametros.Valores.Count} elementos" +
+                    (vistas.Count > 0 ? $"; {vistas.Count} vistas" : "") + $".\n{carpeta}";
         if (datos.Omitidos.Count > 0)
             texto += "\n" + string.Join("\n", datos.Omitidos.Select(o => $"⚠ {NombreCategoria(o.Categoria)} no exportado ({o.UniqueId[^8..]}): {o.Motivo}"));
         if (armaduras > 0)
