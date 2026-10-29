@@ -1,6 +1,6 @@
 # Historial del plugin BIM Bridge · Revit 2026 → Archicad 29
 
-Última actualización: 29 de octubre de 2026 (vistas y anotaciones).
+Última actualización: 29 de octubre de 2026 (hojas → planos).
 
 Este documento resume todo lo que se ha hecho en el puente que pasa un modelo de Revit 2026 a Archicad 29: para qué
 sirve, cómo se usa, qué se construyó en cada etapa, qué se probó en tu equipo, qué limitaciones se encontraron y qué
@@ -218,6 +218,27 @@ tuberías y 2 conductos de prueba).
   así a Archicad. El texto de las etiquetas llega tal como lo da Revit, con los valores pegados sin separador
   («2.10000.9000»).
 
+### Hojas → Planos · 29-oct-2026
+
+- Cada hoja de Revit llega como **Plano** (Layout) de Archicad, en el Libro de Planos dentro del subconjunto
+  **«Revit»**, con su número (A-101…) y su nombre. Tus planos propios (Índice de Hojas, A.01 Plantas, A.02 Alzados)
+  no se tocan.
+- El tamaño sale del cajetín de Revit (A1 = 841 × 594 mm, A3 = 420 × 297 mm) y se usa el **Plano Maestro** de tu
+  plantilla con ese tamaño y orientación (A1 Horizontal, A3 Horizontal…).
+- Los datos del cajetín que se llaman igual en los dos programas pasan al Plano (hoy, «Aprobado por»).
+- Cada vista colocada en la hoja llega como **dibujo** en el Plano: misma escala, mismo recorte y el modelo en el
+  mismo sitio del papel que en Revit (se comprueba al milímetro tras colocarlo), con su número de detalle.
+- No se traducen todavía: las **tablas** colocadas en las hojas (llegan con la etapa de tablas), las **revisiones**
+  (se avisa) y las vistas 3D colocadas en hojas.
+- Al reimportar no se duplican: lo que no cambió se deja; si mueves una vista en la hoja de Revit, el dibujo se borra
+  y se vuelve a colocar.
+- **Resultado:** 4 planos (A-101 Plantas, A-201 Secciones y alzado, A-501 Detalle, A-601 Carpintería y tablas) con 6
+  vistas colocadas, 3 tablas omitidas, 0 errores. Guardado a las 11:52 del 29-oct-2026.
+- **Arreglo de paso:** la combinación de capas «07 Plantas - Estructural» oculta las capas de BIM Bridge y con ellas
+  puestas Archicad no dejaba escribir propiedades (192 errores). Ahora, mientras dura la importación, se muestran y
+  desbloquean solo las capas de los elementos de BIM Bridge y al terminar se dejan como estaban (la combinación pasa
+  a llamarse «Personalizado», con las mismas capas).
+
 ---
 
 ## 4. Limitaciones encontradas (no dependen del plugin)
@@ -234,6 +255,8 @@ tuberías y 2 conductos de prueba).
 | Cotas | Archicad engancha las cotas a puntos de cada elemento; Tapir no las crea a partir de coordenadas. | Se omiten con aviso: hay que acotar a mano. |
 | Hojas de trabajo y detalles | Archicad no deja borrarlos por API. | Se reutilizan en cada importación. |
 | Tablas de planificación | Ni Tapir ni la API de Archicad crean Listados Interactivos. | Previsto: datos completos + tabla dibujada en 2D (etapa de tablas). |
+| Planos | Archicad solo deja cambiar el tamaño en los Planos Maestros y no coloca el dibujo donde se le pide (depende de la vista). | Se elige el Maestro del tamaño de la hoja y, tras colocar cada dibujo, se lleva a su sitio y se comprueba. |
+| Capas ocultas o bloqueadas | Archicad no deja cambiar elementos en capas ocultas o bloqueadas por la combinación de capas. | Se abren durante la importación y luego quedan como estaban. |
 | Propiedades | Archicad exige un valor por defecto y que la propiedad esté «disponible» para la clasificación del elemento; entiende los números solo con punto decimal; las propiedades Sí/No no aceptan valores desde fuera. | Se crean con valor por defecto, disponibles para todas las clasificaciones, los números se envían con punto y los Sí/No van como texto. |
 
 **Cosas de tu modelo de Revit que se trasladan tal cual:** hay 4 muros apilados idénticos superpuestos en x = 14, el
@@ -246,9 +269,9 @@ hueco en muro y el patinillo están duplicados (ID 168507/168788 y 168514/168795
 
 Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío:
 
-- **Lado Archicad (Python):** 278 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
-  viabilidad (P4 a P17).
-- **Lado Revit (C#):** 99 pruebas.
+- **Lado Archicad (Python):** 286 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
+  viabilidad (P4 a P18).
+- **Lado Revit (C#):** 104 pruebas.
 
 Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\spikes\`.
 
@@ -259,8 +282,7 @@ Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\s
 | Etapa | Qué hará |
 |---|---|
 | Propiedades (lo que queda) | Elegir los parámetros desde la ventana de Revit, opciones de diseño, propiedades IFC y campos calculados. |
-| Hojas → Planos | Los planos de Revit como Planos (Layouts) de Archicad con sus vistas colocadas. **Es la siguiente.** |
-| Tablas de planificación | Datos completos y tabla dibujada en 2D en su plano. |
+| Tablas de planificación | Datos completos y tabla dibujada en 2D en su plano. **Es la siguiente.** |
 | Vía híbrida | Lo que no se puede crear nativo (opción IFC, etc.). |
 | Reimportación incremental | Actualizar solo lo que cambió en Revit. |
 | Interfaz completa y prueba con usuarios | Pulir la interfaz y probarla con teclado. |

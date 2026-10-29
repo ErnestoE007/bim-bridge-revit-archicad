@@ -45,7 +45,10 @@
               "center": { "description": "Viewport.GetBoxCenter() en coordenadas de hoja.", "$ref": "comun.schema.json#/$defs/punto2" },
               "outline": { "type": "object", "properties": { "min": { "$ref": "comun.schema.json#/$defs/punto2" }, "max": { "$ref": "comun.schema.json#/$defs/punto2" } }, "required": ["min", "max"], "additionalProperties": false },
               "rotation": { "enum": ["None", "Clockwise", "Counterclockwise"] },
-              "detailNumber": { "type": "string" }
+              "detailNumber": { "type": "string" },
+              "title": { "description": "Título de la vista en la hoja.", "type": "string" },
+              "viewOrigin": { "description": "Dónde cae en la hoja el origen del plano 2D de la vista (x, y del modelo en planta; distancia por la derecha desde el origen del modelo y cota en un corte; sus x, y en una vista de dibujo). Con el marco Archicad coloca el dibujo exacto (P18).", "$ref": "comun.schema.json#/$defs/punto2" },
+              "angle": { "description": "Giro del dibujo en la hoja (rad, antihorario).", "type": "number" }
             },
             "required": ["uniqueId", "viewUniqueId", "center", "outline"],
             "additionalProperties": false

@@ -29,7 +29,8 @@ def _importar(falso, paquete):
 
 
 def _dibujos(falso):
-    return falso.muros.navegador.dibujos
+    """Lo dibujado por las anotaciones (los dibujos colocados en los Planos van aparte)."""
+    return {g: e for g, e in falso.muros.navegador.dibujos.items() if e["tipo"] != "Drawing"}
 
 
 def _por_texto(falso):

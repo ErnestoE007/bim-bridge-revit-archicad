@@ -82,6 +82,10 @@ public static class ExportadorVistas
 
     private static Punto3 Vector(XYZ v) => new(v.X, v.Y, v.Z);
 
+    /// <summary>El plano 2D de una vista (el de sus anotaciones), para colocarla en una hoja; null si no tiene (3D).</summary>
+    internal static ProyectorVista? Proyector(Document doc, View v, MarcoOrigen marco) =>
+        Leer(doc, v, marco) is { } vista ? Proyector(v, vista, marco) : null;
+
     /// <summary>Cómo se llevan las anotaciones de la vista a su plano 2D; null si no se exportan (3D).</summary>
     private static ProyectorVista? Proyector(View v, VistaExportada vista, MarcoOrigen marco)
     {

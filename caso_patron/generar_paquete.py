@@ -632,9 +632,14 @@ def construir() -> dict[str, object]:
     tablas = [t_puertas, t_muros, t_hab]
 
     # --- hojas ---------------------------------------------------------------------------------
-    def vp(vista_, cx, cy, w, h):
-        return {"uniqueId": uid(), "viewUniqueId": vista_["uniqueId"], "center": p2(cx, cy),
-                "outline": {"min": p2(cx - w / 2, cy - h / 2), "max": p2(cx + w / 2, cy + h / 2)}, "rotation": "None"}
+    def vp(vista_, cx, cy, w, h, origen=True):
+        # viewOrigin: dónde cae en la hoja el origen del plano 2D de la vista (aquí, 2 cm dentro de la esquina).
+        d = {"uniqueId": uid(), "viewUniqueId": vista_["uniqueId"], "center": p2(cx, cy),
+             "outline": {"min": p2(cx - w / 2, cy - h / 2), "max": p2(cx + w / 2, cy + h / 2)}, "rotation": "None",
+             "title": vista_["name"]}
+        if origen:
+            d["viewOrigin"] = p2(cx - w / 2 + 0.02, cy - h / 2 + 0.02)
+        return d
 
     A1 = {"familyName": "Cajetín A1", "typeName": "A1 horizontal", "width": 0.841, "height": 0.594}
     A3 = {"familyName": "Cajetín A3", "typeName": "A3 horizontal", "width": 0.420, "height": 0.297}
@@ -642,7 +647,7 @@ def construir() -> dict[str, object]:
             {"sequence": 2, "number": "B", "date": "2026-10-15", "description": "Revisión cliente", "issuedBy": "EE"}]
     sheets = {"schemaVersion": "4.0.0", "sheets": [
         {"uniqueId": uid(), "number": "A-101", "name": "Plantas", "browserFolders": ["Arquitectura", "Plantas"], "titleBlock": A1,
-         "parameters": {"Dibujado por": "EE", "Revisado por": "JE", "Fecha de emisión": "2026-10-15"},
+         "parameters": {"Dibujado por": "EE", "Revisado por": "JE", "Aprobado por": "JE", "Fecha de emisión": "2026-10-15"},
          "viewports": [vp(v_pb, 0.22, 0.32, 0.16, 0.12), vp(v_p1, 0.55, 0.32, 0.16, 0.12)], "schedules": [], "revisions": revs},
         {"uniqueId": uid(), "number": "A-201", "name": "Secciones y alzados", "browserFolders": ["Arquitectura", "Secciones"], "titleBlock": A1,
          "parameters": {"Dibujado por": "EE"},
@@ -652,7 +657,7 @@ def construir() -> dict[str, object]:
          "parameters": {}, "viewports": [vp(v_det, 0.10, 0.15, 0.10, 0.10), vp(v_dib, 0.24, 0.15, 0.10, 0.10)],
          "schedules": [], "revisions": []},
         {"uniqueId": uid(), "number": "A-601", "name": "Tablas y leyendas", "browserFolders": ["Arquitectura"], "titleBlock": A3,
-         "parameters": {}, "viewports": [vp(v_ley, 0.32, 0.20, 0.08, 0.08)],
+         "parameters": {}, "viewports": [vp(v_ley, 0.32, 0.20, 0.08, 0.08, origen=False)],
          "schedules": [{"uniqueId": uid(), "scheduleUniqueId": t["uniqueId"], "point": p2(0.02, 0.28 - 0.09 * i)} for i, t in enumerate(tablas)],
          "revisions": []},
     ]}

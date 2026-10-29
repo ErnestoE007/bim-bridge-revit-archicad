@@ -268,4 +268,27 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
 - Resultado en tu equipo: 9 creadas (4 textos, 5 etiquetas asociadas), 6 omitidas (4 etiquetas de habitación, 2 cotas),
   0 errores. Guardado 10:39 del 29-oct. Su Revit tiene texto/etiquetas repetidos 4 veces; el texto de etiqueta de Revit
   llega con los valores pegados («2.10000.9000»).
-- Siguiente del plan: hojas → planos (Layouts).
+- Siguiente del plan: hojas → planos (Layouts) → hecho en la Fase 15.
+
+## Fase 15 · Hojas → Planos · probada en tu equipo (29-oct-2026)
+- Prueba P18 (`spikes/p18_planos.py`, resultados P18/P18b/P18c/P18_borrar.json): CreateLayout recibe tamaño y
+  márgenes en MILÍMETROS (no metros); masterNavigatorItemId elige el Maestro; CreateLayoutSubset lo crea pero responde
+  «could not resolve its navigator item id» (se busca por nombre) y los subconjuntos no se pueden borrar por API.
+  Dibujos: coordenadas en metros desde la esquina inferior izquierda del papel; clipPolygon en coordenadas del Plano;
+  `pos` leído = donde cae el origen del modelo de la vista. CreateDrawings NO deja el origen en una posición
+  predecible (en el Caso Patrón, position + (15,40; 3,29) m/escala en plantas y (30,25; 21,99) m/escala en
+  secciones): tras crearlo se fija `pos` con SetDetailsOfElements, que no mueve el recorte. Los dibujos solo se borran
+  con su Plano delante (ChangeWindow windowType Layout). SetLayoutSettings rechaza el tamaño («Size can only be
+  changed on master layouts»): solo nombre, número y customData.
+- Revit: `ExportadorHojas.cs` + `Hojas.cs` → sheets.json con cajetín, parámetros, carpetas del navegador, vistas
+  colocadas (marco, número de detalle, título, `viewOrigin` = origen del plano 2D de la vista en la hoja por ajuste
+  afín de 3 puntos), tablas y revisiones. Perfil «Modelo + planos».
+- Archicad: `bimbridge_ac/planos.py`, etapa «Planos» (última). Estado de mapeo con `kind: layout` y `kind: drawing`
+  (`place` = `db:<plano>`, origen = vista del Mapa de Vistas). Un dibujo que no queda en su sitio se registra como
+  pendiente para rehacerlo sin duplicarlo.
+- `bimbridge_ac/capas.py`: con la combinación «07 Plantas - Estructural» todas las capas de BIM Bridge estaban
+  ocultas/bloqueadas y SetPropertyValuesOfElements fallaba en los 192 valores. Durante `importar()` se muestran y
+  desbloquean (CreateLayers overwriteExisting) las capas de lo ya importado y al final se restauran.
+- Resultado en tu equipo: 4 planos, 6 dibujos, 3 tablas omitidas, 0 errores; propiedades 62 elementos sin errores.
+  Guardado 11:52 del 29-oct. Se borró a mano el subconjunto «P18 subconjunto» de la prueba.
+- Siguiente del plan: tablas de planificación.

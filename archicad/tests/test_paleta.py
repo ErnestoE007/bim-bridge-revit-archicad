@@ -22,6 +22,8 @@ class ArchicadFalso(AtributosFalso):
         self.seleccion = []
         self.muros = SimuladorMuros(lambda: self.proyecto.pisos,
                                     lambda guid: [s["thickness"] for s in self.compuestos[guid]])
+        self.muros.capa_editable = lambda indice: not any(
+            h["index"] == indice and (h.get("isHidden") or h.get("isLocked")) for h in self.attrs["Layer"])
 
     def tapir(self, comando, parametros=None):
         respuesta = self.muros.atiende(comando, parametros)
@@ -86,7 +88,7 @@ def test_recorre_los_cuatro_pasos(paquete):
         None,
         {"accion": "elegir", "ruta": str(paquete)},
         {"accion": "importar", "confirmado": True},
-        None, None, None, None, None, None, None, None, None, None, None, None, None, None, None,  # nadie cancela durante las etapas
+        None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None,  # nadie cancela durante las etapas
         {"accion": "abrir_informe"},
     ], paquete)
     sesion.ejecutar()
@@ -118,7 +120,7 @@ def test_cancelar_entre_etapas_para_y_lo_anota(paquete):
                                                         "Columnas, vigas y cimentaciones", "Escaleras y barandillas",
                                                     "Habitaciones → zonas", "Mobiliario y familias",
                                                     "Tuberías y conductos", "Terreno",
-                                                    "Propiedades y clasificaciones", "Vistas", "Anotaciones"}
+                                                    "Propiedades y clasificaciones", "Vistas", "Anotaciones", "Planos"}
     assert sesion.informe.cancelado
 
 
@@ -152,7 +154,7 @@ def test_ruta_desde_revit_va_directo_a_la_vista_previa(paquete):
 
 def test_segunda_importacion_solo_reintenta_lo_que_archicad_no_guardo(paquete):
     sesion, falso, ui = _sesion([{"accion": "elegir", "ruta": str(paquete)}, {"accion": "importar", "confirmado": True},
-                                 None, None, None, None, None, None, None, None, None, None, None, None, None, None, None,
+                                 None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None,
                                  {"accion": "inicio"},
                                  {"accion": "elegir", "ruta": str(paquete)}],
                                 paquete)

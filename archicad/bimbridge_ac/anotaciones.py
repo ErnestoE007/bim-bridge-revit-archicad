@@ -287,7 +287,7 @@ def aplicar(c, plan: PlanAnotaciones, estado: EstadoMapeo, modelo: dict) -> list
     return resultados
 
 
-def _leer_detalles(c, guids: list[str]) -> dict:
+def leer_detalles(c, guids: list[str]) -> dict:
     """P17: los detalles de líneas, arcos y tramas no cumplen el esquema publicado de Tapir; se leen sin validarlos."""
     validar = getattr(c, "validar_respuestas", None)
     if validar is not None:
@@ -309,7 +309,7 @@ def comprobar(c, plan: PlanAnotaciones, resultados: list[Resultado]) -> dict[int
     for lugar, grupo in por_lugar.items():
         if not _abrir(c, lugar, plan.ventanas):
             continue
-        detalles = _leer_detalles(c, [r.guid for r in grupo])
+        detalles = leer_detalles(c, [r.guid for r in grupo])
         for r, d in zip(grupo, detalles.get("detailsOfElements", [])):
             if "error" in d:
                 fallos.setdefault(id(r), []).append(f"No se pudo releer: {d['error'].get('message', '')}")

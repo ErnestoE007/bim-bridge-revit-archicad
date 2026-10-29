@@ -22,7 +22,7 @@ public sealed class ExportarCommand : IExternalCommand
 {
     private static readonly string[] Etapas = ["Proyecto, ubicación y niveles", "Materiales y tipos con capas", "Muros",
         "Puertas, ventanas y huecos", "Losas, cielos rasos y cubiertas", "Pilares, vigas y cimentaciones", "Escaleras y barandillas",
-        "Habitaciones", "Mobiliario y familias", "Tuberías y conductos", "Terreno", "Vistas", "Parámetros", "Escribir el paquete"];
+        "Habitaciones", "Mobiliario y familias", "Tuberías y conductos", "Terreno", "Vistas y planos", "Parámetros", "Escribir el paquete"];
 
     private static readonly string[] CategoriasAberturas =
         ["OST_Doors", "OST_Windows", "OST_SWallRectOpening", "OST_ShaftOpening", "OST_FloorOpening"];
@@ -271,11 +271,14 @@ public sealed class ExportarCommand : IExternalCommand
         }
 
         IReadOnlyList<VistaExportada> vistas = [];
-        if (eleccion.Categorias.Contains("VISTAS"))
+        IReadOnlyList<HojaExportada> hojas = [];
+        if (eleccion.Categorias.Contains("VISTAS") || eleccion.Categorias.Contains("OST_Sheets"))
         {
             progreso.Avanzar(11, 0, "Leyendo…");
-            vistas = ExportadorVistas.Leer(doc, marco);
-            progreso.Avanzar(11, 100, $"{vistas.Count} vistas");
+            if (eleccion.Categorias.Contains("VISTAS")) vistas = ExportadorVistas.Leer(doc, marco);
+            progreso.Avanzar(11, 60, $"{vistas.Count} vistas");
+            if (eleccion.Categorias.Contains("OST_Sheets")) hojas = ExportadorHojas.Leer(doc, marco);
+            progreso.Avanzar(11, 100, $"{vistas.Count} vistas y {hojas.Count} planos");
         }
         else
         {
@@ -296,6 +299,7 @@ public sealed class ExportarCommand : IExternalCommand
             var escritor = new EscritorPaquete(temporal);
             escritor.Escribir("model.json", "model", modelo);
             if (vistas.Count > 0) escritor.Escribir(PaqueteVistas.Archivo, "views", PaqueteVistas.Documento(vistas));
+            if (hojas.Count > 0) escritor.Escribir(PaqueteHojas.Archivo, "sheets", PaqueteHojas.Documento(hojas));
             escritor.Terminar(PaqueteProyecto.Manifiesto(new OrigenPaquete
             {
                 VersionProductor = typeof(ExportarCommand).Assembly.GetName().Version?.ToString(3) ?? "0.0.0",
@@ -335,7 +339,7 @@ public sealed class ExportarCommand : IExternalCommand
                     $"{datos.Familias.Count} familias, {datos.FormasGenericas.Count} modelos in situ y " +
                     $"{datos.Instalaciones.Count} tuberías, conductos y equipos y {datos.Topografia.Count} terrenos; " +
                     $"{parametros.Definiciones.Count} parámetros en {parametros.Valores.Count} elementos" +
-                    (vistas.Count > 0 ? $"; {vistas.Count} vistas" : "") + $".\n{carpeta}";
+                    (vistas.Count > 0 ? $"; {vistas.Count} vistas" : "") + (hojas.Count > 0 ? $"; {hojas.Count} planos" : "") + $".\n{carpeta}";
         if (datos.Omitidos.Count > 0)
             texto += "\n" + string.Join("\n", datos.Omitidos.Select(o => $"⚠ {NombreCategoria(o.Categoria)} no exportado ({o.UniqueId[^8..]}): {o.Motivo}"));
         if (armaduras > 0)

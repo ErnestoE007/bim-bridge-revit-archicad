@@ -42,7 +42,14 @@ class SimuladorNavegador:
         self.raiz_vistas = self._nuevo("FolderItem", "Caso Patrón", self.raiz_mapa_vistas, "vistas")
         self.ventana = "StoryItem"
         self.ventana_db = "piso:0"      # dónde crea y borra Archicad: la base de datos de la ventana activa
-        self.dibujos = {}               # guid -> {"tipo", "db", "datos"}: textos, etiquetas, líneas, arcos y tramas
+        self.dibujos = {}               # guid -> {"tipo", "db", "datos"}: textos, etiquetas, líneas, arcos, tramas y dibujos
+        # Libro de Planos como el del Caso Patrón (P18): raíz → libro → Másteres.
+        self.raiz_libro = self._nuevo("UndefinedItem", "LAYUOT MAP ROOT", None, "libro")
+        self.libro = self._nuevo("BookItem", "Caso Patrón", self.raiz_libro, "libro")
+        masteres = self._nuevo("MasterFolderItem", "Másteres", self.libro, "libro")
+        for nombre in ("A1 Horizontal", "A2 Horizontal", "A3 Horizontal", "A4 Vertical"):
+            self._nuevo("MasterLayoutItem", nombre, masteres, "libro")
+        self.planos = {}                # GUID de base de datos -> guid del LayoutItem
         self._pisos_hechos = set()
 
     def _nuevo(self, tipo, nombre, padre, mapa, **extra):
@@ -88,8 +95,128 @@ class SimuladorNavegador:
         return metodo(p or {})
 
     def _GetNavigatorItemTree(self, p):
-        raiz = self.raiz_proyecto if p["navigatorMapId"] == "ProjectMap" else self.raiz_mapa_vistas
+        raiz = {"ProjectMap": self.raiz_proyecto, "LayoutBook": self.raiz_libro}.get(p["navigatorMapId"], self.raiz_mapa_vistas)
         return {"navigatorItemTree": self._nodo(raiz)}
+
+    # --- Libro de Planos (P18) ---------------------------------------------------------------------------
+    ESQUEMA_CAJETIN = [("3215708B-26CC-42FF-A613-06A9B35AA5FB", "Estado"), ("BA896E94-CCC8-4B57-B621-5CAC263BD1CA", "Código de Estado"),
+                       ("E0EA49FB-557E-4251-872F-9BA0A9184735", "Comentar"), ("E843409F-07EA-409B-BC5C-65E3BFB93F61", "Modificado por"),
+                       ("44AE6114-C813-422D-88CC-BA6725F3362C", "Comprobado por"), ("6FEC55BD-111C-4894-9884-44CAA73BCE70", "Aprobado por")]
+
+    def _CreateLayoutSubset(self, p):
+        salida = []
+        for d in p["subsetsData"]:
+            padre = d.get("parentNavigatorItemId", {}).get("guid", self.libro)
+            self._nuevo("SubSetItem", d["name"], padre, "libro")
+            # Como Archicad 29 + Tapir 1.7.1: lo crea pero no sabe decir cuál es.
+            salida.append({"error": {"code": -2130313215, "message": "Subset created but could not resolve its navigator item id."}})
+        return {"navigatorItems": salida}
+
+    def _CreateLayout(self, p):
+        salida = []
+        for d in p["layoutsData"]:
+            maestro = d.get("masterNavigatorItemId", {}).get("guid")
+            if maestro is None and not d.get("masterLayoutName"):
+                salida.append(self._err("masterLayoutName or masterNavigatorItemId is required"))
+                continue
+            padre = d.get("parentNavigatorItemId", {}).get("guid", self.libro)
+            db = _guid()
+            ajustes = {"leftMargin": 0, "topMargin": 0, "rightMargin": 0, "bottomMargin": 0, "customLayoutNumber": "",
+                       "customLayoutNumbering": False, "doNotIncludeInNumbering": False, "displayMasterLayoutBelow": False,
+                       **d.get("layoutParameters", {})}
+            g = self._nuevo("LayoutItem", d["layoutName"], padre, "libro", uiId=ajustes.get("customLayoutNumber", ""),
+                            db=db, ajustes=ajustes, datos_cajetin={}, maestro=maestro)
+            self.planos[db] = g
+            salida.append({"databaseId": {"guid": db}})
+        return {"databases": salida}
+
+    def _GetDatabaseIdFromNavigatorItemId(self, p):
+        salida = []
+        for n in p["navigatorItemIds"]:
+            i = self.items.get(n["navigatorItemId"]["guid"])
+            salida.append({"databaseId": {"guid": i["db"]}} if i is not None and i.get("db") else self._err("No database"))
+        return {"databases": salida}
+
+    def _GetLayoutCustomScheme(self, p):
+        return {"customScheme": [{"customSchemeKey": k, "customSchemeName": n} for k, n in self.ESQUEMA_CAJETIN]}
+
+    def _plano(self, d):
+        g = self.planos.get(d.get("layoutDatabaseId", d.get("databaseId", {})).get("guid", ""))
+        if g is None and "layoutNavigatorItemId" in d:
+            g = d["layoutNavigatorItemId"]["guid"]
+        return self.items.get(g) if g else None
+
+    def _SetLayoutSettings(self, p):
+        salida = []
+        nombres = dict(self.ESQUEMA_CAJETIN)
+        for d in p["layoutsData"]:
+            i = self._plano(d)
+            if i is None:
+                salida.append({"success": False, "error": {"code": -1, "message": "Layout not found"}})
+                continue
+            if "horizontalSize" in d or "verticalSize" in d:
+                salida.append({"success": False, "error": {"code": -1, "message": "Size can only be changed on master layouts."}})
+                continue
+            for k, v in d.items():
+                if k == "layoutName":
+                    i["name"] = v
+                elif k == "customData":
+                    for c in v:
+                        i["datos_cajetin"][c["customSchemeKey"]] = {**c, "customSchemeName": nombres.get(c["customSchemeKey"], "")}
+                elif k not in ("layoutDatabaseId", "layoutNavigatorItemId"):
+                    i["ajustes"][k] = v
+            i["uiId"] = i["ajustes"].get("customLayoutNumber", "")
+            salida.append({"success": True})
+        return {"executionResults": salida}
+
+    def _GetLayoutSettings(self, p):
+        salida = []
+        for d in p["layoutDatabaseIds"]:
+            i = self._plano(d) if "databaseId" in d else self.items.get(d.get("navigatorItemId", {}).get("guid", ""))
+            numero = i["ajustes"].get("customLayoutNumber", "")
+            s = {"layoutName": f"{numero} {i['name']}".strip(), **i["ajustes"]}
+            if i["datos_cajetin"]:
+                s["customData"] = list(i["datos_cajetin"].values())
+            salida.append(s)
+        return {"layoutSettings": salida}
+
+    def _CreateDrawings(self, p):
+        """P18c: el recorte va en coordenadas del Plano. El origen de la vista no cae en position: queda desplazado
+        según la vista (en el Caso Patrón, 15,40 × 3,29 m de modelo en las plantas), como en Archicad 29."""
+        salida = []
+        for d in p["drawingsData"]:
+            plano = self.planos.get(d.get("layoutDatabaseId", {}).get("guid", ""))
+            vista = self.items.get(d["navigatorItemId"]["guid"])
+            if plano is None or vista is None:
+                salida.append(self._err("Failed to create drawing"))
+                continue
+            pos = dict(d["position"])
+            recorte = d.get("clipPolygon")
+            if recorte:
+                xs, ys = [q["x"] for q in recorte], [q["y"] for q in recorte]
+                escala = float(d.get("drawingScale", 100))
+                pos = {"x": round(pos["x"] + 15.4 / escala, 9), "y": round(pos["y"] + 3.29 / escala, 9)}
+                caja = {"xMin": min(xs), "yMin": min(ys), "xMax": max(xs), "yMax": max(ys)}
+            else:
+                caja = {"xMin": pos["x"], "yMin": pos["y"], "xMax": pos["x"] + 0.3, "yMax": pos["y"] + 0.2}
+            g = _guid()
+            self.dibujos[g] = {"tipo": "Drawing", "db": "db:" + self.items[plano]["db"],
+                               "datos": {**d, "pos": pos, "bounds": caja}}
+            salida.append({"elementId": {"guid": g}})
+        return {"elements": salida}
+
+    def detalle_plano(self, g):
+        d = self.dibujos[g]["datos"]
+        det = {"pos": d["pos"], "angle": d.get("angle", 0), "ratio": 1, "drawingScale": 1 / float(d.get("drawingScale", 100)),
+               "modelOffset": {"x": 0, "y": 0}, "isCutWithFrame": bool(d.get("clipPolygon")),
+               "navigatorItemId": d["navigatorItemId"], "bounds": d["bounds"], "nameType": "CustomName",
+               "customName": d.get("name", ""), "numberingType": d.get("numberingType", "ByViewId"), "isInNumbering": True,
+               "titleLibraryPartIndex": 32, "titleElementId": {"guid": "C7C51D58-9EDA-48EC-AE5E-30AB82D48989"}}
+        if d.get("clipPolygon"):
+            det["clipPolygon"] = d["clipPolygon"] + d["clipPolygon"][:1]
+        if d.get("customNumber"):
+            det["customNumber"] = d["customNumber"]
+        return {"type": "Drawing", "floorIndex": 0, "layerIndex": 48, "drawIndex": 5, "id": "", "details": det}
 
     def _CreateViewMapFolder(self, p):
         padre = p.get("parentNavigatorItemId", {}).get("guid", self.raiz_vistas)
@@ -142,6 +269,12 @@ class SimuladorNavegador:
         return {"executionResults": salida}
 
     def _ChangeWindow(self, p):
+        if p.get("windowType") == "Layout":
+            g = self.planos.get(p.get("databaseId", {}).get("guid", ""))
+            if g is None:
+                return {"success": False, "error": {"code": -1, "message": "Failed to change window"}}
+            self.ventana, self.ventana_db = "LayoutItem", "db:" + self.items[g]["db"]
+            return {"success": True}
         i = self.items.get(p.get("navigatorItemId", {}).get("guid", ""))
         if i is None:
             return {"success": False, "error": {"code": -1, "message": "Failed to change window"}}
@@ -188,6 +321,8 @@ class SimuladorNavegador:
 
     def detalle_dibujo(self, g):
         e = self.dibujos[g]
+        if e["tipo"] == "Drawing":
+            return self.detalle_plano(g)
         d = e["datos"]
         salida = copy.deepcopy(DETALLES_P17[e["tipo"]])
         det = salida["details"]

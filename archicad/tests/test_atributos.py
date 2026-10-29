@@ -42,14 +42,28 @@ class ArchicadFalso:
                  "CreateZoneCategories": ("ZoneCategory", "zoneCategoryDataArray")}
         if comando == "GetAttributesByType":
             return {"attributes": [dict(h) for h in self.attrs[parametros["attributeType"]]]}
+        if comando == "GetLayers":
+            salida = []
+            for item in parametros["attributeIds"]:
+                h = next(h for h in self.attrs["Layer"] if h["attributeId"]["guid"] == item["attributeId"]["guid"])
+                salida.append({"attributeId": h["attributeId"], "index": h["index"], "name": h["name"],
+                               "isHidden": h.get("isHidden", False), "isLocked": h.get("isLocked", False),
+                               "isWireframe": False, "intersectionGroupNr": 1})
+            return {"layers": salida}
         if comando in crear:
             tipo, clave = crear[comando]
             ids = []
             for datos in parametros[clave]:
+                existente = next((h for h in self.attrs[tipo] if h["name"] == datos["name"]), None)
+                if existente is not None and parametros.get("overwriteExisting") and tipo == "Layer":
+                    existente.update({k: datos[k] for k in ("isHidden", "isLocked") if k in datos})
+                    ids.append({"attributeId": existente["attributeId"]})
+                    continue
                 if any(h["name"] == datos["name"] for h in self.attrs[tipo]):
                     ids.append({"error": {"code": 1, "message": "Ya existe."}})
                     continue
                 h = self._nuevo(tipo, datos["name"])
+                h.update({k: datos[k] for k in ("isHidden", "isLocked") if k in datos})
                 if tipo == "Composite":
                     self.compuestos[h["attributeId"]["guid"]] = datos["skins"]
                 ids.append({"attributeId": h["attributeId"]})

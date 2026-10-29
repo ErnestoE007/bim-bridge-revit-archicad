@@ -163,6 +163,10 @@ def verificar_referencias(paquete: Paquete) -> list[Problema]:
                 # Una etiqueta puede señalar algo que no se exporta (un elemento vinculado, una categoría sin
                 # traducción): la importación la deja suelta y lo avisa, el paquete sigue siendo válido.
                 continue
+            if archivo == "sheets.json":
+                # Una hoja puede llevar vistas o tablas que no se exportaron (las tablas aún no se exportan): la
+                # etapa de planos lo avisa en cada una, el paquete sigue siendo válido.
+                continue
             for campo, valor in nodo.items():
                 valores = []
                 if campo in CAMPOS_REFERENCIA and isinstance(valor, str):

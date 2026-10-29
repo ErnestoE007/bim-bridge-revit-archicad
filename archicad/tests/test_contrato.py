@@ -107,10 +107,11 @@ def test_malla_con_indice_fuera_de_rango(caso_patron):
     assert any("fuera de rango" in str(p) for p in r.problemas_por_archivo["(referencias)"])
 
 
-def test_vista_de_hoja_inexistente(caso_patron):
+def test_vista_de_hoja_que_no_viene_no_invalida_el_paquete(caso_patron):
+    # Se puede exportar planos sin vistas, y las tablas aún no se exportan: lo avisa la etapa de planos.
     caso_patron.archivos["sheets.json"]["sheets"][0]["viewports"][0]["viewUniqueId"] = "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000eeee"
     r = validar_paquete(caso_patron)
-    assert not r.es_valido
+    assert r.es_valido
 
 
 def test_falta_manifest(caso_patron):

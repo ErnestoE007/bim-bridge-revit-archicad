@@ -128,3 +128,16 @@ def test_texto_con_punto_decimal():
     assert propiedades.texto(12.5, "number") == "12.5"
     assert propiedades.texto(3.0, "area") == "3"
     assert propiedades.texto(False, "string") == "No"
+
+
+def test_capas_ocultas_por_la_combinacion_se_abren_y_luego_quedan_como_estaban(paquete):
+    """Con una combinación de capas que oculta las de BIM Bridge, Archicad no deja escribir propiedades."""
+    falso = ArchicadFalso()
+    _importar(falso, paquete)
+    for h in falso.attrs["Layer"]:
+        h["isHidden"] = True
+        h["isLocked"] = h["name"] != "Capa de Arquitectura"
+    antes = {h["name"]: (h["isHidden"], h["isLocked"]) for h in falso.attrs["Layer"]}
+    _prep, items = _importar(falso, paquete)
+    assert [it["message"] for it in items if it["status"] == "error"] == []
+    assert {h["name"]: (h["isHidden"], h["isLocked"]) for h in falso.attrs["Layer"]} == antes

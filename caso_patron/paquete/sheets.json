@@ -18,6 +18,7 @@
    "parameters": {
     "Dibujado por": "EE",
     "Revisado por": "JE",
+    "Aprobado por": "JE",
     "Fecha de emisión": "2026-10-15"
    },
    "viewports": [
@@ -38,7 +39,12 @@
        "y": 0.38
       }
      },
-     "rotation": "None"
+     "rotation": "None",
+     "title": "Planta baja",
+     "viewOrigin": {
+      "x": 0.16,
+      "y": 0.28
+     }
     },
     {
      "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000107f",
@@ -57,7 +63,12 @@
        "y": 0.38
       }
      },
-     "rotation": "None"
+     "rotation": "None",
+     "title": "Planta 1",
+     "viewOrigin": {
+      "x": 0.49,
+      "y": 0.28
+     }
     }
    ],
    "schedules": [],
@@ -113,7 +124,12 @@
        "y": 0.47
       }
      },
-     "rotation": "None"
+     "rotation": "None",
+     "title": "Sección A-A",
+     "viewOrigin": {
+      "x": 0.07,
+      "y": 0.35
+     }
     },
     {
      "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001082",
@@ -132,7 +148,12 @@
        "y": 0.25
       }
      },
-     "rotation": "None"
+     "rotation": "None",
+     "title": "Sección B-B",
+     "viewOrigin": {
+      "x": 0.07,
+      "y": 0.13
+     }
     },
     {
      "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001083",
@@ -151,7 +172,12 @@
        "y": 0.39
       }
      },
-     "rotation": "None"
+     "rotation": "None",
+     "title": "Alzado Sur",
+     "viewOrigin": {
+      "x": 0.475,
+      "y": 0.23
+     }
     }
    ],
    "schedules": [],
@@ -198,7 +224,12 @@
        "y": 0.2
       }
      },
-     "rotation": "None"
+     "rotation": "None",
+     "title": "Detalle encuentro muro-losa",
+     "viewOrigin": {
+      "x": 0.07,
+      "y": 0.12
+     }
     },
     {
      "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001086",
@@ -217,7 +248,12 @@
        "y": 0.2
       }
      },
-     "rotation": "None"
+     "rotation": "None",
+     "title": "Detalle tipo de carpintería",
+     "viewOrigin": {
+      "x": 0.21,
+      "y": 0.12
+     }
     }
    ],
    "schedules": [],
@@ -255,7 +291,8 @@
        "y": 0.24
       }
      },
-     "rotation": "None"
+     "rotation": "None",
+     "title": "Leyenda de muros"
     }
    ],
    "schedules": [

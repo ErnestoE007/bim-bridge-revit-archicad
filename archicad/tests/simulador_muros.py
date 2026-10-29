@@ -199,6 +199,10 @@ class SimuladorMuros:
         resultados = []
         for e in p["elementsWithDetails"]:
             g = e["elementId"]["guid"]
+            if g in self.navegador.dibujos:
+                self.navegador.dibujos[g]["datos"].update(e["details"].get("typeSpecificDetails", {}))
+                resultados.append({"success": True})
+                continue
             if self.aberturas.get(g, {}).get("tipo") == "Opening":
                 # Como Archicad 29 + Tapir 1.7.1 (17-oct-2026): la capa de un hueco no se puede cambiar.
                 resultados.append({"success": False, "error": {"code": 1, "message": "Failed to change element"}})
@@ -301,6 +305,8 @@ class SimuladorMuros:
                 salida.append(self._detalle_malla(g))
                 continue
             a = self.aberturas.get(e["elementId"]["guid"])
+            if a is not None and a["muro"] not in self.muros:
+                a = None                    # su muro se borró a mano: en Archicad se fue con él
             if a is not None and a["tipo"] != "Opening":
                 salida.append({
                     "type": a["tipo"], "id": e["elementId"]["guid"], "floorIndex": self.muros[a["muro"]]["piso"],
@@ -774,6 +780,15 @@ class SimuladorMuros:
 
 
     # --- propiedades y clasificaciones (P15) ---------------------------------------------------
+    capa_editable = staticmethod(lambda _indice: True)   # Archicad no deja cambiar lo que está en capas ocultas o bloqueadas
+
+    def _capa(self, g):
+        for d in (self.muros, self.formas, self.aberturas, self.losas, self.cubiertas, self.columnas,
+                  self.vigas, self.escaleras, self.zonas, self.objetos, self.mallas):
+            if g in d:
+                return int(d[g].get("capa", 1))
+        return None
+
     def existe(self, g):
         return any(g in d for d in (self.muros, self.formas, self.aberturas, self.losas, self.cubiertas, self.columnas,
                                     self.vigas, self.escaleras, self.zonas, self.objetos, self.mallas))
@@ -850,7 +865,7 @@ class SimuladorMuros:
             g, pid = x["elementId"]["guid"], x["propertyId"]["guid"]
             prop = self.props.get(pid)
             texto = None if prop is None or not prop["disponibilidad"] else self._texto_prop(prop["tipo"], x["propertyValue"]["value"])
-            if not self.existe(g) or texto is None:
+            if not self.existe(g) or texto is None or not self.capa_editable(self._capa(g)):
                 salida.append({"success": False, "error": {"code": -2130313112, "message": "Failed to set property value for element"}})
                 continue
             self.valores_prop[(g, pid)] = texto
