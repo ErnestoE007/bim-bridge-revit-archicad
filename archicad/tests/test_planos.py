@@ -64,11 +64,10 @@ def test_cada_hoja_es_un_plano_con_sus_vistas_en_su_sitio(paquete):
     assert d["pos"] == pytest.approx(vp["viewOrigin"])            # el origen de la vista cae donde en Revit
     assert d["drawingScale"] == 100
     creados = [it for it in items if it["status"] == "created"]
-    assert len(creados) == 4 + 8
-    # Tablas omitidas con su motivo; la leyenda sin origen va sin recorte y con aviso.
-    omitidos = [it for it in items if it["status"] == "skipped"]
-    assert len(omitidos) == 3 and all("tablas" in it["message"] for it in omitidos)
-    leyenda = _dibujos(falso, hechos["A-601"])[0]["datos"]
+    assert len(creados) == 4 + 8 + 3          # planos, vistas colocadas y las 3 tablas de A-601
+    assert [it for it in items if it["status"] == "skipped"] == []
+    # La leyenda sin origen va sin recorte y con aviso.
+    leyenda = next(e["datos"] for e in _dibujos(falso, hechos["A-601"]) if not e["datos"]["name"].startswith("Tabla - "))
     assert "clipPolygon" not in leyenda
     assert any("sin recorte" in (it.get("hint") or "") for it in items)
 
@@ -79,7 +78,7 @@ def test_reimportar_no_duplica_ni_toca_lo_que_no_cambio(paquete):
     antes = {k: len(_dibujos(falso, p)) for k, p in _planos(falso).items()}
     _prep, items = _importar(falso, paquete)
     assert [it["message"] for it in items if it["status"] == "error"] == []
-    assert {it["status"] for it in items} == {"unchanged", "skipped"}
+    assert {it["status"] for it in items} == {"unchanged"}
     assert {k: len(_dibujos(falso, p)) for k, p in _planos(falso).items()} == antes
     assert len(_planos(falso)) == 4
     subconjuntos = [i for i in falso.muros.navegador.items.values() if i["type"] == "SubSetItem" and i["name"] == "Revit"]

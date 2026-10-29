@@ -1,6 +1,6 @@
 # Historial del plugin BIM Bridge · Revit 2026 → Archicad 29
 
-Última actualización: 29 de octubre de 2026 (hojas → planos).
+Última actualización: 29 de octubre de 2026 (tablas de planificación).
 
 Este documento resume todo lo que se ha hecho en el puente que pasa un modelo de Revit 2026 a Archicad 29: para qué
 sirve, cómo se usa, qué se construyó en cada etapa, qué se probó en tu equipo, qué limitaciones se encontraron y qué
@@ -228,7 +228,7 @@ tuberías y 2 conductos de prueba).
 - Los datos del cajetín que se llaman igual en los dos programas pasan al Plano (hoy, «Aprobado por»).
 - Cada vista colocada en la hoja llega como **dibujo** en el Plano: misma escala, mismo recorte y el modelo en el
   mismo sitio del papel que en Revit (se comprueba al milímetro tras colocarlo), con su número de detalle.
-- No se traducen todavía: las **tablas** colocadas en las hojas (llegan con la etapa de tablas), las **revisiones**
+- No se traducen todavía: las **revisiones**
   (se avisa) y las vistas 3D colocadas en hojas.
 - Al reimportar no se duplican: lo que no cambió se deja; si mueves una vista en la hoja de Revit, el dibujo se borra
   y se vuelve a colocar.
@@ -238,6 +238,28 @@ tuberías y 2 conductos de prueba).
   puestas Archicad no dejaba escribir propiedades (192 errores). Ahora, mientras dura la importación, se muestran y
   desbloquean solo las capas de los elementos de BIM Bridge y al terminar se dejan como estaban (la combinación pasa
   a llamarse «Personalizado», con las mismas capas).
+
+### Tablas de planificación · 29-oct-2026
+
+- Archicad no deja crear Listados desde fuera (ni Tapir ni su API), así que cada tabla de Revit llega como una **copia
+  dibujada**: una hoja de trabajo **«Tabla - <nombre>»** en el Mapa de Vistas, carpeta **Revit → Tablas**, a 1:100,
+  con el título, los encabezados y las celdas tal como los muestra Revit, con sus anchos de columna y altos de fila.
+- Si la tabla está colocada en una hoja de Revit, aparece en su **Plano** de Archicad en el mismo sitio y sin título de
+  dibujo, como en Revit.
+- El texto va sin negrita; lo que en Revit se parte en dos líneas porque no cabe en su celda, aquí se estrecha (y si no
+  basta, se achica) para que quepa.
+- Es una **copia fija**: si cambias el modelo en Archicad, la tabla no se actualiza sola. Al volver a exportar desde
+  Revit e importar, se redibuja (lo que sobra se borra; no se duplica). Los datos de cada elemento llegan aparte, como
+  propiedades del grupo «Revit».
+- En Revit, se exporta con el perfil **«Todo»** (el perfil «Modelo + planos» no incluye las tablas).
+- **Resultado:** 5 tablas (puertas, muros, habitaciones y las dos «de planificación»), las 3 colocadas en A-601 en su
+  sitio, 0 errores. Guardado a las 12:48 del 29-oct-2026.
+- **Arreglos de paso:**
+  - Si al importar estaba delante un Plano (por ejemplo A-601), Archicad creía que los muros y demás no existían e
+    intentaba crearlos otra vez (63 errores; el modelo no se tocó). Ahora la importación pone siempre la planta baja
+    delante antes de mirar qué hay.
+  - En Revit 2026, leer una tabla que no se ha abierto cuenta como «modificar el documento»: se lee dentro de una
+    operación que se deshace al acabar, así el .rvt queda igual.
 
 ---
 
@@ -254,7 +276,9 @@ tuberías y 2 conductos de prueba).
 | Objetos de biblioteca | Algunos no respetan el ancho, fondo o alto pedidos. | Se mide tras colocarlo y se avisa si no cuadra. |
 | Cotas | Archicad engancha las cotas a puntos de cada elemento; Tapir no las crea a partir de coordenadas. | Se omiten con aviso: hay que acotar a mano. |
 | Hojas de trabajo y detalles | Archicad no deja borrarlos por API. | Se reutilizan en cada importación. |
-| Tablas de planificación | Ni Tapir ni la API de Archicad crean Listados Interactivos. | Previsto: datos completos + tabla dibujada en 2D (etapa de tablas). |
+| Tablas de planificación | Ni Tapir ni la API de Archicad crean Listados Interactivos. | Cada tabla llega dibujada en 2D en su hoja de trabajo y en su plano (copia fija), y los datos como propiedades. |
+| Ventana delante al importar | Archicad solo «ve» los elementos de la ventana que está delante. | La importación pone la planta baja delante antes de empezar. |
+| Título de los dibujos | Archicad pone título a cada dibujo de un Plano. | Las tablas se colocan sin título, como en Revit. |
 | Planos | Archicad solo deja cambiar el tamaño en los Planos Maestros y no coloca el dibujo donde se le pide (depende de la vista). | Se elige el Maestro del tamaño de la hoja y, tras colocar cada dibujo, se lleva a su sitio y se comprueba. |
 | Capas ocultas o bloqueadas | Archicad no deja cambiar elementos en capas ocultas o bloqueadas por la combinación de capas. | Se abren durante la importación y luego quedan como estaban. |
 | Propiedades | Archicad exige un valor por defecto y que la propiedad esté «disponible» para la clasificación del elemento; entiende los números solo con punto decimal; las propiedades Sí/No no aceptan valores desde fuera. | Se crean con valor por defecto, disponibles para todas las clasificaciones, los números se envían con punto y los Sí/No van como texto. |
@@ -269,9 +293,9 @@ hueco en muro y el patinillo están duplicados (ID 168507/168788 y 168514/168795
 
 Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío:
 
-- **Lado Archicad (Python):** 286 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
-  viabilidad (P4 a P18).
-- **Lado Revit (C#):** 104 pruebas.
+- **Lado Archicad (Python):** 289 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
+  viabilidad (P4 a P19).
+- **Lado Revit (C#):** 106 pruebas.
 
 Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\spikes\`.
 
@@ -281,8 +305,8 @@ Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\s
 
 | Etapa | Qué hará |
 |---|---|
-| Propiedades (lo que queda) | Elegir los parámetros desde la ventana de Revit, opciones de diseño, propiedades IFC y campos calculados. |
-| Tablas de planificación | Datos completos y tabla dibujada en 2D en su plano. **Es la siguiente.** |
+| Propiedades (lo que queda) | Elegir los parámetros desde la ventana de Revit, opciones de diseño, propiedades IFC y campos calculados. **Es la siguiente.** |
+| Revisiones en las hojas | Hoy se avisa; falta pasarlas al Plano. |
 | Vía híbrida | Lo que no se puede crear nativo (opción IFC, etc.). |
 | Reimportación incremental | Actualizar solo lo que cambió en Revit. |
 | Interfaz completa y prueba con usuarios | Pulir la interfaz y probarla con teclado. |

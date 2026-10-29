@@ -9,7 +9,7 @@ Cómo se crea (pruebas P16, P16b y P16c, AC29 + Tapir 1.7.1):
   derecha = arriba × dirección hacia el observador: así su izquierda es justo hacia donde mira Revit.
   La sección nueva se busca en el Mapa del Proyecto por su nombre entre las que no estaban antes, y se clona.
 - CreateSections y DeleteElements fallan si la ventana activa no es una planta: antes se abre la planta con ChangeWindow.
-- Vista de dibujo y leyenda: Hoja de Trabajo (CreateWorksheets) clonada al Mapa de Vistas. Archicad no deja borrar hojas
+- Vista de dibujo, leyenda y tabla (tablas.py): Hoja de Trabajo (CreateWorksheets) clonada al Mapa de Vistas. Archicad no deja borrar hojas
   de trabajo ni sus clones por la API, así que se reutiliza la que ya se creó (por su ID de referencia).
 - Vistas 3D: no se traducen (Tapir no crea Documentos 3D).
 Los ajustes que no son de la planta (techos reflejados, planos de áreas) quedan como planta normal y se avisa.
@@ -25,7 +25,7 @@ ETIQUETA = "Vistas"
 CARPETA = "Revit"
 SUBCARPETA = {"FloorPlan": "Plantas", "CeilingPlan": "Plantas", "AreaPlan": "Plantas", "EngineeringPlan": "Plantas",
               "Section": "Secciones", "Elevation": "Alzados", "Detail": "Detalles", "DraftingView": "Hojas de trabajo",
-              "Legend": "Hojas de trabajo"}
+              "Legend": "Hojas de trabajo", "Schedule": "Tablas"}
 NOMBRE_TIPO = {"FloorPlan": "Planta", "CeilingPlan": "Plano de techo", "AreaPlan": "Plano de áreas",
                "EngineeringPlan": "Planta de estructura", "Section": "Sección", "Elevation": "Alzado", "Detail": "Detalle",
                "DraftingView": "Vista de dibujo", "Legend": "Leyenda", "ThreeD": "Vista 3D", "Schedule": "Tabla"}
@@ -74,7 +74,7 @@ class VistaPlan:
         """planta | seccion | hoja: cómo se crea en Archicad."""
         if self.tipo in AVISO_PLANTA or self.tipo == "FloorPlan":
             return "planta"
-        return "hoja" if self.tipo in ("DraftingView", "Legend") else "seccion"
+        return "hoja" if self.tipo in ("DraftingView", "Legend", "Schedule") else "seccion"
 
     @property
     def firma(self) -> dict:
@@ -163,8 +163,8 @@ def planificar(vistas: list[dict], modelo: dict, estado: EstadoMapeo | None = No
             plan.omitidos.append((v["uniqueId"], nombre, "Las vistas 3D no se traducen: Archicad no deja crear Documentos 3D "
                                                          "desde fuera. Crea la vista 3D a mano si la necesitas."))
             continue
-        if tipo == "Schedule":
-            continue
+        if tipo == "Schedule" and not v.get("bimbridgeTable"):
+            continue                # la tabla llega por schedules/*.json (tablas.py)
         p = VistaPlan(v, "crear")
         if p.forma == "planta":
             p.nivel = niveles.get(v.get("levelUniqueId", ""))

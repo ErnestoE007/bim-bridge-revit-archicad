@@ -49,7 +49,9 @@ def test_cada_vista_llega_al_mapa_de_vistas_con_nombre_y_escala(paquete):
     assert [it["message"] for it in items if it["status"] == "error"] == []
     assert sorted(it["name"] for it in items if it["status"] == "created") == [
         "Alzado Sur", "Detalle encuentro muro-losa", "Detalle tipo de carpintería", "Leyenda de muros", "Planta 1",
-        "Planta baja", "Sección A-A", "Sección B-B"]
+        "Planta baja", "Sección A-A", "Sección B-B",
+        # Las tablas llegan como hojas de trabajo (tablas.py).
+        "Tabla - Tabla de habitaciones", "Tabla - Tabla de muros", "Tabla - Tabla de puertas"]
     (tres_d,) = [it for it in items if it["status"] == "skipped"]
     assert tres_d["name"] == "{3D}" and "3D" in tres_d["message"]
     assert _clones(falso) == {
@@ -57,14 +59,17 @@ def test_cada_vista_llega_al_mapa_de_vistas_con_nombre_y_escala(paquete):
         "Sección A-A": ("Secciones", "SectionItem", 50), "Sección B-B": ("Secciones", "SectionItem", 50),
         "Alzado Sur": ("Alzados", "SectionItem", 100), "Detalle encuentro muro-losa": ("Detalles", "SectionItem", 5),
         "Detalle tipo de carpintería": ("Hojas de trabajo", "WorksheetDrawingItem", 10),
-        "Leyenda de muros": ("Hojas de trabajo", "WorksheetDrawingItem", 50)}
+        "Leyenda de muros": ("Hojas de trabajo", "WorksheetDrawingItem", 50),
+        "Tabla - Tabla de habitaciones": ("Tablas", "WorksheetDrawingItem", 100),
+        "Tabla - Tabla de muros": ("Tablas", "WorksheetDrawingItem", 100),
+        "Tabla - Tabla de puertas": ("Tablas", "WorksheetDrawingItem", 100)}
     nav = falso.muros.navegador
     revit = [i["name"] for i in nav.items.values() if i["name"].startswith("Revit") and i["mapa"] == "vistas"]
     assert revit == ["Revit"]
     # El piso del Mapa del Proyecto conserva su nombre.
     assert {i["name"] for i in nav.items.values() if i["type"] == "StoryItem" and i["mapa"] == "proyecto"} >= {"Planta baja"}
     assert prep.plan_vistas.describir() == [
-        "Crear en el Mapa de Vistas: 2 plantas, 2 secciones, 1 alzados, 1 detalles, 2 hojas de trabajo"]
+        "Crear en el Mapa de Vistas: 2 plantas, 2 secciones, 1 alzados, 1 detalles, 2 hojas de trabajo, 3 tablas"]
     assert any("Los alzados de Revit llegan como secciones" in a for a in prep.plan_vistas.avisos)
     # Al acabar, la ventana activa vuelve a ser una planta.
     assert nav.ventana == "StoryItem"
@@ -105,7 +110,7 @@ def test_reimportar_no_duplica(paquete):
     prep, items = _importar(falso, paquete)
     assert _clones(falso) == antes
     assert len(falso.muros.navegador.secciones) == 4
-    assert prep.plan_vistas.describir() == ["8 vistas ya coinciden"]
+    assert prep.plan_vistas.describir() == ["11 vistas ya coinciden"]
     assert {it["status"] for it in items} == {"unchanged", "skipped"}
 
 
@@ -134,15 +139,15 @@ def test_si_cambia_la_seccion_se_rehace_y_la_hoja_se_reutiliza(paquete):
     assert clones["Planta 1"] == ("Plantas", "StoryItem", 50)
     assert "Leyenda de muros" not in clones and clones["Leyenda de muros y losas"][0] == "Hojas de trabajo"
     hojas = [i for i in nav.items.values() if i["type"] == "WorksheetDrawingItem" and i["mapa"] == "proyecto"]
-    assert len(hojas) == 2 and "Leyenda de muros y losas" in {h["name"] for h in hojas}
-    assert len([i for i in nav.vistas()]) == 8
+    assert len(hojas) == 2 + 3 and "Leyenda de muros y losas" in {h["name"] for h in hojas}   # + 3 tablas
+    assert len([i for i in nav.vistas()]) == 8 + 3
 
 
 def test_el_estado_recuerda_de_donde_sale_cada_vista(paquete):
     falso = ArchicadFalso()
     prep, _items = _importar(falso, paquete)
     entradas = {e["category"]: e for e in prep.estado.entradas.values() if e["kind"] == "navigator"}
-    assert set(entradas) == {"FloorPlan", "Section", "Elevation", "Detail", "DraftingView", "Legend"}
+    assert set(entradas) == {"FloorPlan", "Section", "Elevation", "Detail", "DraftingView", "Legend", "Schedule"}
     assert entradas["Section"]["sourceGuid"].upper() in falso.muros.navegador.secciones
     assert "sourceGuid" not in entradas["FloorPlan"]
 
@@ -209,5 +214,5 @@ def test_si_se_borra_la_carpeta_revit_se_rehace_sin_repetir_secciones(paquete):
     assert nav.vistas() == []
     _prep, items = _importar(falso, paquete)
     assert [it["message"] for it in items if it["status"] == "error"] == []
-    assert len(nav.secciones) == 4 and len(nav.vistas()) == 8
+    assert len(nav.secciones) == 4 and len(nav.vistas()) == 8 + 3
     assert [i["name"] for i in nav.items.values() if i["mapa"] == "vistas" and i["name"].startswith("Revit")] == ["Revit"]

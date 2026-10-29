@@ -29,7 +29,8 @@ public sealed record CajetinExportado(string Familia, string Tipo, double Ancho,
 public sealed record VistaColocada(string UniqueId, string VistaUniqueId, Punto2 Centro, Punto2 Min, Punto2 Max,
     string Rotacion, string? NumeroDetalle, string? Titulo, Punto2? OrigenVista, double? Angulo);
 
-public sealed record TablaColocada(string UniqueId, string TablaUniqueId, Punto2 Punto);
+/// <summary>Tabla colocada en la hoja: su punto (esquina superior izquierda) y, si Revit la sabe, su caja.</summary>
+public sealed record TablaColocada(string UniqueId, string TablaUniqueId, Punto2 Punto, Punto2? Min = null, Punto2? Max = null);
 
 public sealed record RevisionExportada(int Secuencia, string Numero, string Fecha, string Descripcion, string? EmitidaPor,
     string? EmitidaA);
@@ -91,9 +92,11 @@ public static class PaqueteHojas
         e["viewports"] = new JsonArray(h.Vistas.Select(v => (JsonNode)Vista(v)).ToArray());
         if (h.Tablas.Count > 0)
         {
-            e["schedules"] = new JsonArray(h.Tablas.Select(t => (JsonNode)new JsonObject
+            e["schedules"] = new JsonArray(h.Tablas.Select(t =>
             {
-                ["uniqueId"] = t.UniqueId, ["scheduleUniqueId"] = t.TablaUniqueId, ["point"] = Punto(t.Punto),
+                var o = new JsonObject { ["uniqueId"] = t.UniqueId, ["scheduleUniqueId"] = t.TablaUniqueId, ["point"] = Punto(t.Punto) };
+                if (t.Min is { } mn && t.Max is { } mx) o["outline"] = new JsonObject { ["min"] = Punto(mn), ["max"] = Punto(mx) };
+                return (JsonNode)o;
             }).ToArray());
         }
         if (h.Revisiones.Count > 0)

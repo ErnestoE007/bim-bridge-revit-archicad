@@ -82,6 +82,8 @@ class PlanAnotaciones:
     anotaciones: list[AnotacionPlan] = field(default_factory=list)
     omitidos: list[tuple[str, str, str]] = field(default_factory=list)   # (uniqueId, nombre, motivo)
     ventanas: dict[str, dict] = field(default_factory=dict)  # lugar «db:…» → entrada de su vista (el clon) en el estado
+    sobrantes: list[tuple[str, dict]] = field(default_factory=list)  # (uniqueId, entrada): líneas o textos de una tabla
+                                                                     # que ya no están (la tabla tiene menos filas)
 
     @property
     def hay_cambios(self) -> bool:
@@ -91,13 +93,20 @@ class PlanAnotaciones:
         if not self.anotaciones and not self.omitidos:
             return []
         cuenta: dict[str, int] = {}
-        nuevas = [a for a in self.anotaciones if a.accion != "sin_cambios"]
+        propias = [a for a in self.anotaciones if not a.vista.get("bimbridgeTable")]
+        nuevas = [a for a in propias if a.accion != "sin_cambios"]
         for a in nuevas:
             cuenta[NOMBRE[a.tipo].lower()] = cuenta.get(NOMBRE[a.tipo].lower(), 0) + 1
         lineas = [f"Crear o actualizar {len(nuevas)} anotaciones: " + ", ".join(f"{n} {t}" for t, n in cuenta.items())] \
             if nuevas else []
-        if len(nuevas) < len(self.anotaciones):
-            lineas.append(f"{len(self.anotaciones) - len(nuevas)} anotaciones ya coinciden")
+        if len(nuevas) < len(propias):
+            lineas.append(f"{len(propias) - len(nuevas)} anotaciones ya coinciden")
+        tablas = {a.vista["uniqueId"] for a in self.anotaciones if a.vista.get("bimbridgeTable")}
+        cambiadas = {a.vista["uniqueId"] for a in self.anotaciones if a.vista.get("bimbridgeTable") and a.accion != "sin_cambios"}
+        if cambiadas or self.sobrantes:
+            lineas.append(f"Dibujar {len(cambiadas | {u.split('#')[0] for u, _ in self.sobrantes})} tablas en sus hojas de trabajo")
+        if len(tablas - cambiadas):
+            lineas.append(f"{len(tablas - cambiadas)} tablas ya coinciden")
         if self.omitidos:
             lineas.append(f"{len(self.omitidos)} no se traducen (cotas, notas clave o etiquetas de habitación)")
         return lineas
@@ -109,7 +118,7 @@ def planificar(lista_vistas: list[dict], modelo: dict, estado: EstadoMapeo | Non
     plan = PlanAnotaciones()
     habitaciones = {r["uniqueId"] for r in (modelo.get("elements") or {}).get("rooms", [])}
     for v in lista_vistas:
-        if v.get("viewType") in ("ThreeD", "Schedule"):
+        if v.get("viewType") == "ThreeD" or (v.get("viewType") == "Schedule" and not v.get("bimbridgeTable")):
             continue
         for a in v.get("annotations", []):
             p = AnotacionPlan(a, v)
@@ -125,7 +134,23 @@ def planificar(lista_vistas: list[dict], modelo: dict, estado: EstadoMapeo | Non
                     p.anterior = anterior
                     p.accion = "sin_cambios" if estado.clasificar(p.firma) == "sin_cambios" else "actualizar"
                 plan.anotaciones.append(p)
+    if estado is not None:
+        actuales = {a.uid for a in plan.anotaciones}
+        tablas = tuple(v["uniqueId"] + "#" for v in lista_vistas if v.get("bimbridgeTable"))
+        plan.sobrantes = [(u, e) for u, e in estado.entradas.items()
+                          if e["kind"] == "annotation" and tablas and u.startswith(tablas) and u not in actuales]
     return plan
+
+
+def _borrar_sobrantes(c, plan: PlanAnotaciones, estado: EstadoMapeo) -> None:
+    por_lugar: dict[str, list[str]] = {}
+    for u, e in plan.sobrantes:
+        por_lugar.setdefault(e.get("place", ""), []).append(u)
+    for lugar, uids in por_lugar.items():
+        if lugar and _abrir(c, lugar, plan.ventanas):
+            c.tapir("DeleteElements", {"elements": [{"elementId": {"guid": estado.entradas[u]["archicadGuid"]}} for u in uids]})
+        for u in uids:
+            estado.olvidar(u)
 
 
 # --- aplicar --------------------------------------------------------------------------------------
@@ -190,6 +215,10 @@ def _datos(p: AnotacionPlan, piso: int | None, rellenos: dict[str, str]) -> dict
              "angle": float(a.get("angle", 0.0)), "justification": a.get("justification", "Left")}
         if a.get("height"):
             d["height"] = round(float(a["height"]) * 1000, 3)   # metros en papel → mm
+        estilo = {"anchor": a["anchor"]} if a.get("anchor") else {}
+        estilo |= a.get("textStyle") or {}                      # las celdas de las tablas (tablas.py)
+        if estilo:
+            d["style"] = estilo
         if piso is not None:
             d["floorIndex"] = piso
         return d
@@ -246,6 +275,10 @@ def aplicar(c, plan: PlanAnotaciones, estado: EstadoMapeo, modelo: dict) -> list
     for r in resultados:
         if r.plan.accion == "sin_cambios":
             r.guid = r.plan.anterior["archicadGuid"]
+    if plan.sobrantes:
+        _borrar_sobrantes(c, plan, estado)
+        if not pendientes:
+            vistas.abrir_planta(c)
     if not pendientes:
         return resultados
 

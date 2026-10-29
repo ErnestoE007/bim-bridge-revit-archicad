@@ -63,7 +63,9 @@
       "properties": {
         "header": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
         "body": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
-        "columnWidths": { "description": "Ancho de cada columna en papel, en metros.", "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 } }
+        "columnWidths": { "description": "Ancho de cada columna en papel, en metros.", "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 } },
+        "headerRowHeights": { "description": "Alto de cada fila de la cabecera en papel, en metros.", "type": "array", "items": { "type": "number", "minimum": 0 } },
+        "bodyRowHeights": { "description": "Alto de cada fila del cuerpo en papel, en metros.", "type": "array", "items": { "type": "number", "minimum": 0 } }
       },
       "required": ["header", "body", "columnWidths"],
       "additionalProperties": false

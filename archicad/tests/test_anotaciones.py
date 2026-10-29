@@ -29,8 +29,10 @@ def _importar(falso, paquete):
 
 
 def _dibujos(falso):
-    """Lo dibujado por las anotaciones (los dibujos colocados en los Planos van aparte)."""
-    return {g: e for g, e in falso.muros.navegador.dibujos.items() if e["tipo"] != "Drawing"}
+    """Lo dibujado por las anotaciones (los dibujos colocados en los Planos y las tablas van aparte: test_tablas)."""
+    nav = falso.muros.navegador
+    tablas = {"db:" + i["guid"] for i in nav.items.values() if i["type"] == "WorksheetDrawingItem" and i["name"].startswith("Tabla - ")}
+    return {g: e for g, e in nav.dibujos.items() if e["tipo"] != "Drawing" and e["db"] not in tablas}
 
 
 def _por_texto(falso):
@@ -41,7 +43,7 @@ def test_cada_anotacion_va_a_su_planta_seccion_u_hoja(paquete):
     falso = ArchicadFalso()
     prep, items = _importar(falso, paquete)
     assert [it["message"] for it in items if it["status"] == "error"] == []
-    creados = {it["revitUniqueId"] for it in items if it["status"] == "created"}
+    creados = {it["revitUniqueId"] for it in items if it["status"] == "created" and not it["name"].startswith("Tabla - ")}
     assert creados == {DOC + n for n in ("00001064", "00001065", "0000106f", "00001070", "00001072", "00001073",
                                          "00001074", "00001076", "00001077")}
     omitidos = {it["revitUniqueId"]: it["message"] for it in items if it["status"] == "skipped"}
@@ -70,7 +72,7 @@ def test_cada_anotacion_va_a_su_planta_seccion_u_hoja(paquete):
     # Al acabar, una planta delante.
     assert nav.ventana == "StoryItem"
     assert any("9 anotaciones" in linea for linea in prep.plan_anotaciones.describir())
-    assert {e["place"] for e in prep.estado.entradas.values() if e["kind"] == "annotation"} == {
+    assert {e["place"] for u, e in prep.estado.entradas.items() if e["kind"] == "annotation" and "#" not in u} == {
         "piso:0", "db:" + detalle, "db:" + hoja["guid"],
         "db:" + next(i["guid"] for i in nav.items.values() if i["name"] == "Leyenda de muros" and i["mapa"] == "proyecto")}
 

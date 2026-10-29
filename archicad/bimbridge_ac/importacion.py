@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import (aberturas, anotaciones, atributos, capas, escaleras, estructura, info_proyecto, instalaciones, losas, mobiliario, muros,
-               pisos, planos, propiedades, terreno, ubicacion, vistas, zonas)
+               pisos, planos, propiedades, tablas, terreno, ubicacion, vistas, zonas)
 from .configuracion import Configuracion, cargar_configuracion
 from .contrato import Paquete, leer_paquete, validar_paquete
 from .errores import ErrorArchicad, ErrorBimBridge
@@ -203,6 +203,10 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
     if carpeta_estado is not None:
         destino = ruta_estado(carpeta_estado, documento, c.tapir("GetProjectInfo"))
         estado = EstadoMapeo.cargar(destino, documento)
+    if estado and estado.entradas:
+        # GetElementsByType solo ve la ventana de delante: con un Plano o un Alzado delante, lo ya importado parecería
+        # borrado y se intentaría crear otra vez (y fallaría). Se pone una planta delante antes de mirar qué sigue vivo.
+        vistas.abrir_planta(c)
     plan_muros = muros.PlanMuros()
     if (modelo.get("elements") or {}).get("walls"):
         plan_muros = muros.planificar(modelo, config, muros.leer_favoritos(c), plan_atributos.compuesto_de,
@@ -244,7 +248,12 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
         plan_terreno = terreno.planificar(modelo, config, estado,
                                           terreno.leer_vivos(c) if estado and estado.entradas else set())
     plan_vistas = vistas.PlanVistas()
+    lista_tablas = tablas.de_paquete(paquete.archivos)
     lista_vistas = (paquete.archivos.get("views.json") or {}).get("views", [])
+    if lista_tablas:
+        # Cada tabla llega como una hoja de trabajo con la tabla dibujada: una vista más (tablas.py).
+        de_tablas = {t["uniqueId"] for t in lista_tablas}
+        lista_vistas = [v for v in lista_vistas if v["uniqueId"] not in de_tablas] + tablas.como_vistas(lista_tablas)
     if lista_vistas:
         con_vistas = estado is not None and any(e["kind"] == "navigator" for e in estado.entradas.values())
         plan_vistas = vistas.planificar(lista_vistas, modelo, estado, vistas.leer_vivos(c) if con_vistas else set())
@@ -253,7 +262,8 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
     lista_hojas = (paquete.archivos.get("sheets.json") or {}).get("sheets", [])
     if lista_hojas:
         con_planos = estado is not None and any(e["kind"] == "layout" for e in estado.entradas.values())
-        plan_planos = planos.planificar(lista_hojas, lista_vistas, estado, planos.leer_vivos(c) if con_planos else set())
+        plan_planos = planos.planificar(lista_hojas, lista_vistas, estado, planos.leer_vivos(c) if con_planos else set(),
+                                        lista_tablas)
 
     return Preparacion(ruta, paquete, requisitos, plan_pisos, omitidos, geo_actual, geo_payload, plan_info,
                        plan_atributos, capas_necesarias, plan_muros, plan_aberturas, plan_losas, plan_estructura,
@@ -285,6 +295,7 @@ def importar(c, prep: Preparacion, informe: Informe, avance: Avance | None = Non
     # las de lo que BIM Bridge ya colocó se abren mientras dura la importación y luego quedan como estaban.
     guids = [e["archicadGuid"] for e in prep.estado.entradas.values() if e.get("kind") in ("element", "annotation")] \
         if prep.estado is not None else []
+    vistas.abrir_planta(c)          # los elementos del modelo solo se crean con una planta delante
     with capas.accesibles(c, guids):
         return _etapas(c, prep, informe, etapas, avance, cancelado)
 
@@ -657,6 +668,7 @@ def _anotaciones(c, prep: Preparacion, informe: Informe) -> str:
     except ErrorArchicad as e:
         revision = {id(r): [f"No se pudo releer de Archicad: {e}"] for r in resultados if r.guid and not r.errores}
     bien = 0
+    de_tabla: dict[str, list] = {}       # las líneas y textos de cada tabla van al informe en una sola fila
     for r in resultados:
         p = r.plan
         fallos = r.errores + revision.get(id(r), [])
@@ -666,13 +678,25 @@ def _anotaciones(c, prep: Preparacion, informe: Informe) -> str:
                 informe.agregar("error", anotaciones.ETIQUETA, texto, revit_unique_id=p.uid, name=p.nombre,
                                 route=p.vista.get("route", "N"), archicad_guid=r.guid, command=p.comando, hint=avisos)
             continue
-        estado_informe = {"crear": "created", "actualizar": "updated"}.get(p.accion, "unchanged")
-        informe.agregar(estado_informe, anotaciones.ETIQUETA, anotaciones.describir(r), revit_unique_id=p.uid,
-                        name=p.nombre, route=p.vista.get("route", "N"), archicad_guid=r.guid,
-                        command=p.comando if p.accion != "sin_cambios" else None, hint=avisos)
+        if p.vista.get("bimbridgeTable"):
+            de_tabla.setdefault(p.vista["uniqueId"], []).append(r)
+        else:
+            estado_informe = {"crear": "created", "actualizar": "updated"}.get(p.accion, "unchanged")
+            informe.agregar(estado_informe, anotaciones.ETIQUETA, anotaciones.describir(r), revit_unique_id=p.uid,
+                            name=p.nombre, route=p.vista.get("route", "N"), archicad_guid=r.guid,
+                            command=p.comando if p.accion != "sin_cambios" else None, hint=avisos)
         bien += 1
         if prep.estado is not None and r.guid:
             prep.estado.registrar(p.firma, r.guid, p.comando, tipo="annotation", lugar=p.lugar)
+    for uid, filas in de_tabla.items():
+        vista = filas[0].plan.vista
+        acciones = {r.plan.accion for r in filas}
+        estado_informe = "created" if acciones == {"crear"} else "unchanged" if acciones == {"sin_cambios"} else "updated"
+        textos = sum(1 for r in filas if r.plan.tipo == "text")
+        informe.agregar(estado_informe, anotaciones.ETIQUETA,
+                        f"Tabla dibujada en su hoja de trabajo: {textos} textos y {len(filas) - textos} líneas "
+                        "(copia de Revit; no se actualiza sola)", revit_unique_id=uid, name=vista["name"], route="2D",
+                        command=None if estado_informe == "unchanged" else "CreateTexts")
     for uid, nombre, motivo in plan.omitidos:
         informe.agregar("skipped", anotaciones.ETIQUETA, motivo, revit_unique_id=uid, name=nombre)
     if prep.estado is not None and prep.ruta_estado is not None:

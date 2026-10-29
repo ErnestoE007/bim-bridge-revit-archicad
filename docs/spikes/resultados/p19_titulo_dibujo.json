@@ -1,0 +1,45 @@
+{
+ "Tabla - Tabla de puertas en A-601": {
+  "antes": {
+   "name": null,
+   "nameType": null,
+   "titleLibraryPartIndex": null,
+   "titleElementId": null,
+   "pos": null
+  },
+  "tras_-1": {
+   "respuesta": {
+    "executionResults": [
+     {
+      "success": true
+     }
+    ]
+   },
+   "detalle": {
+    "name": null,
+    "nameType": null,
+    "titleLibraryPartIndex": null,
+    "titleElementId": null,
+    "pos": null
+   }
+  }
+ },
+ "Tabla - Tabla de muros en A-601": {
+  "antes": {
+   "name": null,
+   "nameType": null,
+   "titleLibraryPartIndex": null,
+   "titleElementId": null,
+   "pos": null
+  }
+ },
+ "Tabla - Tabla de habitaciones en A-601": {
+  "antes": {
+   "name": null,
+   "nameType": null,
+   "titleLibraryPartIndex": null,
+   "titleElementId": null,
+   "pos": null
+  }
+ }
+}

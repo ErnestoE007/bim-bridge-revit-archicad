@@ -17,7 +17,7 @@ namespace BimBridge.Revit.Commands;
 /// Abre el asistente "Exportar a Archicad" (4 pasos) y exporta proyecto, ubicación, niveles, materiales,
 /// tipos con capas y muros a un paquete .bimbridge. Si se pide, abre la importación en Archicad.
 /// </summary>
-[Transaction(TransactionMode.ReadOnly)]
+[Transaction(TransactionMode.Manual)]
 public sealed class ExportarCommand : IExternalCommand
 {
     private static readonly string[] Etapas = ["Proyecto, ubicación y niveles", "Materiales y tipos con capas", "Muros",
@@ -272,13 +272,27 @@ public sealed class ExportarCommand : IExternalCommand
 
         IReadOnlyList<VistaExportada> vistas = [];
         IReadOnlyList<HojaExportada> hojas = [];
-        if (eleccion.Categorias.Contains("VISTAS") || eleccion.Categorias.Contains("OST_Sheets"))
+        IReadOnlyList<TablaExportada> tablas = [];
+        if (eleccion.Categorias.Contains("VISTAS") || eleccion.Categorias.Contains("OST_Sheets") || eleccion.Categorias.Contains("OST_Schedules"))
         {
             progreso.Avanzar(11, 0, "Leyendo…");
-            if (eleccion.Categorias.Contains("VISTAS")) vistas = ExportadorVistas.Leer(doc, marco);
-            progreso.Avanzar(11, 60, $"{vistas.Count} vistas");
-            if (eleccion.Categorias.Contains("OST_Sheets")) hojas = ExportadorHojas.Leer(doc, marco);
-            progreso.Avanzar(11, 100, $"{vistas.Count} vistas y {hojas.Count} planos");
+            // Revit rellena las tablas y la caja de las tablas colocadas al leerlas, y eso cuenta como modificar el
+            // documento: se leen dentro de una transacción que se deshace al acabar, así el modelo queda igual.
+            using var lectura = new Transaction(doc, "BIM Bridge · leer vistas y tablas");
+            lectura.Start();
+            try
+            {
+                if (eleccion.Categorias.Contains("VISTAS")) vistas = ExportadorVistas.Leer(doc, marco);
+                progreso.Avanzar(11, 50, $"{vistas.Count} vistas");
+                if (eleccion.Categorias.Contains("OST_Sheets")) hojas = ExportadorHojas.Leer(doc, marco);
+                progreso.Avanzar(11, 75, $"{vistas.Count} vistas y {hojas.Count} planos");
+                if (eleccion.Categorias.Contains("OST_Schedules")) tablas = ExportadorTablas.Leer(doc);
+            }
+            finally
+            {
+                lectura.RollBack();
+            }
+            progreso.Avanzar(11, 100, $"{vistas.Count} vistas, {hojas.Count} planos y {tablas.Count} tablas");
         }
         else
         {
@@ -300,6 +314,8 @@ public sealed class ExportarCommand : IExternalCommand
             escritor.Escribir("model.json", "model", modelo);
             if (vistas.Count > 0) escritor.Escribir(PaqueteVistas.Archivo, "views", PaqueteVistas.Documento(vistas));
             if (hojas.Count > 0) escritor.Escribir(PaqueteHojas.Archivo, "sheets", PaqueteHojas.Documento(hojas));
+            var rutasTablas = new HashSet<string>();
+            foreach (var t in tablas) escritor.Escribir(PaqueteTablas.Ruta(t, rutasTablas), "schedule", PaqueteTablas.Documento(t));
             escritor.Terminar(PaqueteProyecto.Manifiesto(new OrigenPaquete
             {
                 VersionProductor = typeof(ExportarCommand).Assembly.GetName().Version?.ToString(3) ?? "0.0.0",
@@ -339,7 +355,7 @@ public sealed class ExportarCommand : IExternalCommand
                     $"{datos.Familias.Count} familias, {datos.FormasGenericas.Count} modelos in situ y " +
                     $"{datos.Instalaciones.Count} tuberías, conductos y equipos y {datos.Topografia.Count} terrenos; " +
                     $"{parametros.Definiciones.Count} parámetros en {parametros.Valores.Count} elementos" +
-                    (vistas.Count > 0 ? $"; {vistas.Count} vistas" : "") + (hojas.Count > 0 ? $"; {hojas.Count} planos" : "") + $".\n{carpeta}";
+                    (vistas.Count > 0 ? $"; {vistas.Count} vistas" : "") + (hojas.Count > 0 ? $"; {hojas.Count} planos" : "") + (tablas.Count > 0 ? $"; {tablas.Count} tablas" : "") + $".\n{carpeta}";
         if (datos.Omitidos.Count > 0)
             texto += "\n" + string.Join("\n", datos.Omitidos.Select(o => $"⚠ {NombreCategoria(o.Categoria)} no exportado ({o.UniqueId[^8..]}): {o.Motivo}"));
         if (armaduras > 0)

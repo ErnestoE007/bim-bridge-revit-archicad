@@ -61,7 +61,14 @@
             "properties": {
               "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
               "scheduleUniqueId": { "$ref": "comun.schema.json#/$defs/uniqueIdRef" },
-              "point": { "description": "ScheduleSheetInstance.Point: esquina superior izquierda.", "$ref": "comun.schema.json#/$defs/punto2" }
+              "point": { "description": "ScheduleSheetInstance.Point: esquina superior izquierda.", "$ref": "comun.schema.json#/$defs/punto2" },
+              "outline": {
+                "description": "Caja de la tabla en la hoja (get_BoundingBox de la instancia), en metros desde la esquina inferior izquierda del cajetín.",
+                "type": "object",
+                "properties": { "min": { "$ref": "comun.schema.json#/$defs/punto2" }, "max": { "$ref": "comun.schema.json#/$defs/punto2" } },
+                "required": ["min", "max"],
+                "additionalProperties": false
+              }
             },
             "required": ["uniqueId", "scheduleUniqueId", "point"],
             "additionalProperties": false

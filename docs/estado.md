@@ -291,4 +291,26 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
   desbloquean (CreateLayers overwriteExisting) las capas de lo ya importado y al final se restauran.
 - Resultado en tu equipo: 4 planos, 6 dibujos, 3 tablas omitidas, 0 errores; propiedades 62 elementos sin errores.
   Guardado 11:52 del 29-oct. Se borró a mano el subconjunto «P18 subconjunto» de la prueba.
-- Siguiente del plan: tablas de planificación.
+- Siguiente del plan: tablas de planificación (hecho, Fase 16).
+
+## Fase 16 · Tablas de planificación · probada en tu equipo (29-oct-2026)
+- Sin API para Listados Interactivos (nivel C del plan): cada ViewSchedule va a `schedules/<nombre>.json` (definición:
+  campos, filtros, orden, totales; y celdas formateadas con anchos de columna y altos de fila en metros de papel).
+  Revit: `Tablas.cs` + `ExportadorTablas.cs`; categoría `OST_Schedules` en el catálogo (perfil «Todo»).
+- Revit 2026: GetTableData/GetCellText de una tabla no regenerada falla en un comando ReadOnly («Changes are disabled
+  for the active document»): ExportarCommand pasa a TransactionMode.Manual y lee vistas, hojas y tablas dentro de una
+  transacción que se deshace (RollBack). BuiltInCategory/BuiltInParameter son Int64 en 2026: nada de `(int)` al
+  convertirlos.
+- Archicad: `bimbridge_ac/tablas.py`. Cada tabla se presenta a Vistas, Anotaciones y Planos como una vista
+  «Schedule» (`bimbridgeTable`): hoja de trabajo «Tabla - <nombre>» en Revit/Tablas a 1:100 (papel × 100), líneas y
+  textos con claves `uid#parte` (estado con sufijo `#…`; las que desaparecen se borran), y en su Plano con la esquina
+  superior izquierda donde estaba en Revit (`outline` de la instancia). Texto `bold: false`; ancho estimado 0,7 ×
+  altura por letra; si no cabe, widthFactor ≥ 0,75 y luego se reduce la altura.
+- P19 (`spikes/p19_titulo_dibujo.py`): `titleLibraryPartIndex: -1` en SetDetailsOfElements quita el título del
+  dibujo (se relee 0 y sin titleElementId). Las tablas se colocan sin título.
+- P20 (`spikes/diag_existencia.py`): GetElementsByType solo ve la base de datos de la ventana activa. Con un Plano
+  delante, todo lo importado parecía borrado y se intentaba recrear (63 errores, nada borrado). `preparar()` e
+  `importar()` llaman a `vistas.abrir_planta` antes de leer o crear elementos. Comprobado reimportando con A-601
+  delante: 0 errores.
+- Resultado en tu equipo: 5 tablas, 3 colocadas en A-601, 0 errores. Guardado 12:48 del 29-oct.
+- Siguiente del plan: lo que queda de propiedades.

@@ -59,11 +59,16 @@ class SimuladorNavegador:
         return g
 
     def _sincronizar_pisos(self):
+        """Como Archicad: un elemento del Mapa del Proyecto por piso, con el nombre que el piso tenga ahora."""
         for s in self.pisos():
             clave = int(s["index"])
             if clave not in self._pisos_hechos:
                 self._pisos_hechos.add(clave)
                 self._nuevo("StoryItem", s["name"], self.raiz_proyecto, "proyecto", prefix=str(clave), uiId=f"{clave}.")
+            else:
+                for i in self.items.values():
+                    if i["type"] == "StoryItem" and i["mapa"] == "proyecto" and i["prefix"] == str(clave):
+                        i["name"] = s["name"]
 
     def hijos(self, g):
         return [i for i in self.items.values() if i["parent"] == g]
@@ -212,6 +217,9 @@ class SimuladorNavegador:
                "navigatorItemId": d["navigatorItemId"], "bounds": d["bounds"], "nameType": "CustomName",
                "customName": d.get("name", ""), "numberingType": d.get("numberingType", "ByViewId"), "isInNumbering": True,
                "titleLibraryPartIndex": 32, "titleElementId": {"guid": "C7C51D58-9EDA-48EC-AE5E-30AB82D48989"}}
+        if d.get("titleLibraryPartIndex", 32) < 1:      # P19: -1 quita el título y se relee como 0
+            det["titleLibraryPartIndex"] = 0
+            del det["titleElementId"]
         if d.get("clipPolygon"):
             det["clipPolygon"] = d["clipPolygon"] + d["clipPolygon"][:1]
         if d.get("customNumber"):

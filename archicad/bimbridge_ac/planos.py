@@ -11,11 +11,12 @@ Cómo se crea (pruebas P1 y P18, AC29 + Tapir 1.7.1):
 - Datos del cajetín: los campos del Plano (GetLayoutCustomScheme) que se llaman igual que un parámetro de la hoja de
   Revit («Comprobado por», «Aprobado por»…) reciben su valor con SetLayoutSettings.
 - CreateDrawings coloca la vista en el Plano. Las coordenadas del Plano van en METROS con el origen en la esquina
-  inferior izquierda del papel. Con clipPolygon el recorte va en coordenadas absolutas del Plano y el origen del
-  plano 2D de la vista cae en position − mín(recorte) (P18c). Así, con el marco de la vista en la hoja de Revit
-  como recorte y position = origen de la vista en la hoja + mín(marco), el dibujo queda exacto.
+  inferior izquierda del papel. Con clipPolygon el recorte va en coordenadas absolutas del Plano. Dónde deja Archicad
+  el origen del plano 2D de la vista depende de la vista, así que tras crearlo se fija `pos` (el origen) con
+  SetDetailsOfElements, que no mueve el recorte, y se relee.
 - Los dibujos solo se borran con su Plano delante (ChangeWindow).
-- No se traducen todavía: las tablas colocadas (etapa de tablas) y las revisiones.
+- Las tablas colocadas van como el dibujo de su hoja de trabajo «Tabla - <nombre>» (etapa Tablas: tablas.py).
+- No se traducen todavía: las revisiones.
 """
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ import math
 import unicodedata
 from dataclasses import dataclass, field
 
-from . import vistas
+from . import tablas, vistas
 from .errores import ErrorBimBridge
 from .estado_mapeo import EstadoMapeo
 from .muros import _error, _lote
@@ -32,7 +33,7 @@ ETIQUETA = "Planos"
 SUBCONJUNTO = "Revit"
 TOLERANCIA = 0.002   # ±2 mm en el papel
 ISO = {"A0": (1189, 841), "A1": (841, 594), "A2": (594, 420), "A3": (420, 297), "A4": (297, 210)}
-NO_TABLAS = "Las tablas colocadas en las hojas llegan con la etapa de tablas, que todavía no está hecha."
+NO_TABLAS = "La tabla no viene en el paquete: en Revit, marca «tablas de planificación» (perfil «Todo») al exportar."
 
 
 def _norm(texto: str) -> str:
@@ -149,10 +150,12 @@ class PlanPlanos:
 
 
 def planificar(hojas: list[dict], lista_vistas: list[dict], estado: EstadoMapeo | None = None,
-               vivos: set[str] | None = None) -> PlanPlanos:
-    """`vivos`: GUID de base de datos de los Planos que hay ahora en Archicad (si se borró uno, se vuelve a crear)."""
+               vivos: set[str] | None = None, lista_tablas: list[dict] | None = None) -> PlanPlanos:
+    """`vivos`: GUID de base de datos de los Planos que hay ahora en Archicad (si se borró uno, se vuelve a crear).
+    `lista_tablas`: las tablas del paquete; las colocadas en una hoja van como el dibujo de su hoja de trabajo."""
     plan = PlanPlanos()
     por_uid = {v["uniqueId"]: v for v in lista_vistas}
+    tabla_de = {t["uniqueId"]: t for t in lista_tablas or []}
     vivos = vivos or set()
     for h in hojas:
         p = HojaPlan(h)
@@ -162,7 +165,13 @@ def planificar(hojas: list[dict], lista_vistas: list[dict], estado: EstadoMapeo 
             p.accion = "sin_cambios" if estado.clasificar(p.firma) == "sin_cambios" else "actualizar"
         if not h.get("titleBlock"):
             p.avisos.append("La hoja no tiene cajetín en Revit: el Plano toma el tamaño de sus vistas.")
-        for vp in h.get("viewports", []):
+        colocadas = list(h.get("viewports", []))
+        for t in h.get("schedules", []):
+            if t["scheduleUniqueId"] in tabla_de and t["scheduleUniqueId"] in por_uid:
+                colocadas.append(tablas.colocada(tabla_de[t["scheduleUniqueId"]], t))
+            else:
+                plan.omitidos.append((t["uniqueId"], f"Tabla en {h['number']}", NO_TABLAS))
+        for vp in colocadas:
             vista = por_uid.get(vp["viewUniqueId"])
             if vista is not None and vista.get("viewType") == "ThreeD":
                 plan.omitidos.append((vp["uniqueId"], vista["name"], "Las vistas 3D no se traducen: no hay qué colocar."))
@@ -178,8 +187,6 @@ def planificar(hojas: list[dict], lista_vistas: list[dict], estado: EstadoMapeo 
             if abs(float(vp.get("angle", 0.0))) > 1e-6:
                 d.avisos.append("La vista está girada en la hoja: comprueba su posición.")
             p.dibujos.append(d)
-        for t in h.get("schedules", []):
-            plan.omitidos.append((t["uniqueId"], f"Tabla en {h['number']}", NO_TABLAS))
         if h.get("revisions"):
             p.avisos.append(f"{len(h['revisions'])} revisiones de Revit no se traducen todavía.")
         plan.hojas.append(p)
@@ -373,6 +380,8 @@ def aplicar(c, plan: PlanPlanos, estado: EstadoMapeo) -> list[Resultado]:
             # Archicad no deja el origen de la vista donde dice position (depende de la vista): se lleva a su sitio
             # moviendo pos, que no mueve el recorte (P18c).
             detalles = {"pos": _xy(rd.plan.esperado["x"], rd.plan.esperado["y"])}
+            if rd.plan.colocada.get("untitled"):
+                detalles["titleLibraryPartIndex"] = -1     # sin título de dibujo (P19)
             if rd.plan.colocada.get("detailNumber"):
                 detalles |= {"numberingType": "CustomNumber", "customNumber": rd.plan.colocada["detailNumber"]}
             numeros.append((rd, {"elementId": {"guid": rd.guid}, "details": {"typeSpecificDetails": detalles}}))
