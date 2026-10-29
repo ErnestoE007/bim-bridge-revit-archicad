@@ -89,6 +89,21 @@
             "required": ["sequence", "number", "date", "description"],
             "additionalProperties": false
           }
+        },
+        "revisionSchedule": {
+          "description": "Dónde muestra el cajetín de Revit su tabla de revisiones, en metros de papel.",
+          "type": "object",
+          "properties": {
+            "point": { "$ref": "comun.schema.json#/$defs/punto2" },
+            "outline": {
+              "type": "object",
+              "properties": { "min": { "$ref": "comun.schema.json#/$defs/punto2" }, "max": { "$ref": "comun.schema.json#/$defs/punto2" } },
+              "required": ["min", "max"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["point"],
+          "additionalProperties": false
         }
       },
       "required": ["uniqueId", "number", "name", "titleBlock", "viewports"],

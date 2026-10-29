@@ -49,6 +49,7 @@ public class HojasTests
                 new Punto2(0.4, 0.4), "None", "1", "Planta baja", new Punto2(0.11, 0.21), 0)],
             Tablas = [new TablaColocada(Doc + "-00040003", Doc + "-00050001", new Punto2(0.6, 0.5))],
             Revisiones = [new RevisionExportada(1, "A", "29/10/2026", "Emisión", "JE", null)],
+            TablaRevisiones = new TablaColocada(Doc + "-00040004", "", new Punto2(0.7, 0.2), new Punto2(0.7, 0.15), new Punto2(0.8, 0.2)),
         };
         var e = PaqueteHojas.Hoja(hoja);
         Assert.Equal("A-101", (string)e["number"]!);
@@ -61,6 +62,8 @@ public class HojasTests
         Assert.Equal(0.1, (double)v["outline"]!["min"]!["x"]!);
         Assert.Equal(Doc + "-00050001", (string)e["schedules"]![0]!["scheduleUniqueId"]!);
         Assert.Null(e["revisions"]![0]!["issuedTo"]);
+        Assert.Equal(0.7, (double)e["revisionSchedule"]!["point"]!["x"]!);
+        Assert.Equal(0.15, (double)e["revisionSchedule"]!["outline"]!["min"]!["y"]!);
     }
 
     [Fact]

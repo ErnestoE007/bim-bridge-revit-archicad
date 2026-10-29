@@ -17,6 +17,9 @@ public sealed record HojaExportada
     public IReadOnlyList<VistaColocada> Vistas { get; init; } = [];
     public IReadOnlyList<TablaColocada> Tablas { get; init; } = [];
     public IReadOnlyList<RevisionExportada> Revisiones { get; init; } = [];
+
+    /// <summary>Dónde muestra el cajetín su tabla de revisiones (si la tiene).</summary>
+    public TablaColocada? TablaRevisiones { get; init; }
 }
 
 public sealed record CajetinExportado(string Familia, string Tipo, double Ancho, double Alto);
@@ -111,6 +114,12 @@ public static class PaqueteHojas
                 if (!string.IsNullOrWhiteSpace(r.EmitidaA)) o["issuedTo"] = r.EmitidaA;
                 return (JsonNode)o;
             }).ToArray());
+        }
+        if (h.TablaRevisiones is { } tr)
+        {
+            var o = new JsonObject { ["point"] = Punto(tr.Punto) };
+            if (tr.Min is { } mn && tr.Max is { } mx) o["outline"] = new JsonObject { ["min"] = Punto(mn), ["max"] = Punto(mx) };
+            e["revisionSchedule"] = o;
         }
         return e;
     }

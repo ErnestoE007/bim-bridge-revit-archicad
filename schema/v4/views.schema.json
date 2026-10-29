@@ -116,6 +116,18 @@
           "type": "object",
           "properties": {
             "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
+            "kind": { "const": "revisionCloud" },
+            "curves": { "type": "array", "items": { "$ref": "comun.schema.json#/$defs/curva2" }, "minItems": 1 },
+            "revisionNumber": { "type": "string" },
+            "arcLength": { "description": "Longitud de cada festón en papel, en metros.", "type": "number", "exclusiveMinimum": 0 }
+          },
+          "required": ["uniqueId", "kind", "curves"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "uniqueId": { "$ref": "comun.schema.json#/$defs/uniqueId" },
             "kind": { "const": "keynote" },
             "position": { "$ref": "comun.schema.json#/$defs/punto2" },
             "key": { "type": "string" },

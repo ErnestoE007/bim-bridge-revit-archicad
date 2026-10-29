@@ -49,15 +49,20 @@ public class AnotacionesTests
                 new LineaDetalleExportada(Doc + "-00001067", new Curva2(new Punto2(0, 0), new Punto2(1, 0)), "Líneas finas"),
                 new RegionExportada(Doc + "-00001068",
                     [new BucleExportado([new Punto2(0, 0), new Punto2(1, 0), new Punto2(1, 1)], [])], "Ladrillo", null),
+                new NubeExportada(Doc + "-00001069", [new Curva2(new Punto2(0, 0), new Punto2(2, 0)),
+                    new Curva2(new Punto2(2, 0), new Punto2(2, 1))], "3", 0.0127),
             ],
         };
         var e = PaqueteVistas.Vista(vista);
         var anotaciones = e["annotations"]!.AsArray();
-        Assert.Equal(["text", "tag", "dimension", "detailCurve", "filledRegion"], anotaciones.Select(a => (string)a!["kind"]!));
+        Assert.Equal(["text", "tag", "dimension", "detailCurve", "filledRegion", "revisionCloud"], anotaciones.Select(a => (string)a!["kind"]!));
         Assert.Equal(0.0035, (double)anotaciones[0]!["height"]!);
         Assert.Equal(Doc + "-00001031", (string)anotaciones[1]!["taggedUniqueId"]!);
         Assert.Equal("line", (string)anotaciones[3]!["curve"]!["type"]!);
         Assert.Equal(3, anotaciones[4]!["outline"]![0]!["points"]!.AsArray().Count);
+        Assert.Equal(2, anotaciones[5]!["curves"]!.AsArray().Count);
+        Assert.Equal("3", (string)anotaciones[5]!["revisionNumber"]!);
+        Assert.Equal(0.0127, (double)anotaciones[5]!["arcLength"]!);
         Assert.Null(PaqueteVistas.Vista(vista with { Anotaciones = [] })["annotations"]);
     }
 }

@@ -7,6 +7,11 @@ Ningún comando de Tapir ni de la API de Archicad crea Listados Interactivos, as
 - En su plano, colocada donde estaba en Revit (etapa Planos).
 Los datos de cada elemento llegan aparte, como propiedades del grupo «Revit» (etapa Propiedades).
 
+Las revisiones de cada hoja de Revit llegan igual: una tabla «Revisiones <número de hoja>» (Nº, fecha, descripción y,
+si los hay, emitida por / a) dibujada en su hoja de trabajo y colocada en su Plano donde el cajetín de Revit tenía su
+tabla de revisiones o, si no la tenía, en la esquina superior derecha del papel. Archicad no deja crear Emisiones ni
+Cambios por API (Tapir solo los lee), así que el Gestor de Revisiones de Archicad no se toca.
+
 Para no repetir maquinaria, una tabla se presenta a las etapas Vistas, Anotaciones y Planos como una vista más: una
 vista de tipo «Schedule» cuyas anotaciones son las líneas y textos de la tabla, con la esquina superior izquierda de la
 tabla en el origen de la hoja de trabajo.
@@ -23,6 +28,50 @@ ANCHO_LETRA = 0.7               # ancho medio de una letra, en alturas de texto 
 ESTRECHO_MIN = 0.75             # lo más que Archicad deja estrechar un texto (widthFactor)
 PREFIJO = "Tabla - "
 SUBCARPETA = "Tablas"
+
+
+REVISIONES = "Revisiones "
+MARGEN_PAPEL = 0.010            # separación de la tabla de revisiones al borde del papel
+ANCHOS_REVISIONES = {"number": 0.012, "date": 0.022, "description": 0.060, "issuedBy": 0.030, "issuedTo": 0.030}
+TITULOS_REVISIONES = {"number": "Nº", "date": "Fecha", "description": "Descripción", "issuedBy": "Emitida por",
+                      "issuedTo": "Emitida a"}
+
+
+def uid_revisiones(hoja: dict) -> str:
+    """Un UniqueId con la forma de los de Revit (el contrato lo exige): el de la hoja con su número de elemento
+    invertido, que Revit nunca alcanza."""
+    uid = hoja["uniqueId"]
+    return f"{uid[:-8]}{int(uid[-8:], 16) ^ 0xFFFFFFFF:08x}"
+
+
+def de_revisiones(hojas: list[dict]) -> list[dict]:
+    """Una tabla por hoja con revisiones, con la misma forma que las del paquete (schedules/*.json)."""
+    salida = []
+    for h in hojas:
+        revisiones = sorted(h.get("revisions") or [], key=lambda r: r.get("sequence", 0))
+        if not revisiones:
+            continue
+        campos = [k for k in TITULOS_REVISIONES if k in ("number", "date", "description") or any(r.get(k) for r in revisiones)]
+        salida.append({"uniqueId": uid_revisiones(h), "name": REVISIONES + h["number"],
+                       "table": {"header": [["Revisiones"] + [""] * (len(campos) - 1), [TITULOS_REVISIONES[k] for k in campos]],
+                                 "body": [[str(r.get(k) or "") for k in campos] for r in revisiones],
+                                 "columnWidths": [ANCHOS_REVISIONES[k] for k in campos]}})
+    return salida
+
+
+def lugar_revisiones(tabla: dict, hoja: dict) -> dict | None:
+    """Dónde se coloca la tabla de revisiones en el Plano (como una tabla colocada de Revit), o None si la hoja no
+    tiene tamaño (sin cajetín)."""
+    uid = uid_revisiones(hoja) + "#colocada"
+    revit = hoja.get("revisionSchedule")
+    if revit:
+        return {"uniqueId": uid, **revit}
+    cajetin = hoja.get("titleBlock")
+    if not cajetin:
+        return None
+    ancho, _alto = tamano(tabla)
+    return {"uniqueId": uid, "point": {"x": round(float(cajetin["width"]) - MARGEN_PAPEL - ancho, 6),
+                                       "y": round(float(cajetin["height"]) - MARGEN_PAPEL, 6)}}
 
 
 def de_paquete(archivos: dict[str, dict]) -> list[dict]:

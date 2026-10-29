@@ -126,3 +126,14 @@ def test_etiqueta_de_un_elemento_que_no_se_importo_queda_suelta(paquete):
     suelta = next(it for it in items if it["revitUniqueId"] == DOC + "000010aa")
     assert suelta["status"] == "created" and "sin asociar" in suelta["hint"]
     assert "parentElementId" not in _por_texto(falso)["X1"]["datos"]
+
+
+def test_la_nube_de_revision_es_una_polilinea_cerrada_con_festones_hacia_fuera():
+    cuadro = [((0, 0), (2, 0)), ((2, 0), (2, 1)), ((2, 1), (0, 1)), ((0, 1), (0, 0))]   # antihorario
+    nube = {"uniqueId": "x", "kind": "revisionCloud", "arcLength": 0.005,
+            "curves": [{"type": "line", "start": {"x": a[0], "y": a[1]}, "end": {"x": b[0], "y": b[1]}} for a, b in cuadro]}
+    coords, arcos = anotaciones.festones(nube, 100)          # festón de 0,5 m a 1:100
+    assert len(coords) == 4 + 2 + 4 + 2 + 1 and coords[0] == coords[-1]
+    assert all(a["arcAngle"] > 0 for a in arcos) and arcos[-1]["endIndex"] == len(coords) - 1
+    horario = {**nube, "curves": [{"type": "line", "start": c["end"], "end": c["start"]} for c in reversed(nube["curves"])]}
+    assert all(a["arcAngle"] < 0 for a in anotaciones.festones(horario, 100)[1])

@@ -69,6 +69,13 @@ public static class ExportadorHojas
                 : new TablaColocada(t.UniqueId, doc.GetElement(t.ScheduleId).UniqueId, EnHoja(t.Point)))
             .ToList();
 
+        var tablaRevisiones = new FilteredElementCollector(doc, h.Id).OfClass(typeof(ScheduleSheetInstance)).Cast<ScheduleSheetInstance>()
+            .Where(t => t.IsTitleblockRevisionSchedule)
+            .Select(t => t.get_BoundingBox(h) is { } c
+                ? new TablaColocada(t.UniqueId, "", EnHoja(t.Point), EnHoja(c.Min), EnHoja(c.Max))
+                : new TablaColocada(t.UniqueId, "", EnHoja(t.Point)))
+            .FirstOrDefault();
+
         var revisiones = h.GetAllRevisionIds().Select(doc.GetElement).OfType<Revision>()
             .Select(r => new RevisionExportada(r.SequenceNumber, h.GetRevisionNumberOnSheet(r.Id) ?? r.RevisionNumber ?? "",
                 r.RevisionDate ?? "", r.Description ?? "", r.IssuedBy, r.IssuedTo))
@@ -85,6 +92,7 @@ public static class ExportadorHojas
             Vistas = vistas,
             Tablas = tablas,
             Revisiones = revisiones,
+            TablaRevisiones = tablaRevisiones,
         };
     }
 

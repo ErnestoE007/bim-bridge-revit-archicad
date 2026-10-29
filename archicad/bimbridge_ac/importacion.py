@@ -250,7 +250,8 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
         plan_terreno = terreno.planificar(modelo, config, estado,
                                           terreno.leer_vivos(c) if estado and estado.entradas else set())
     plan_vistas = vistas.PlanVistas()
-    lista_tablas = tablas.de_paquete(paquete.archivos)
+    lista_hojas = (paquete.archivos.get("sheets.json") or {}).get("sheets", [])
+    lista_tablas = tablas.de_paquete(paquete.archivos) + tablas.de_revisiones(lista_hojas)
     lista_vistas = (paquete.archivos.get("views.json") or {}).get("views", [])
     if lista_tablas:
         # Cada tabla llega como una hoja de trabajo con la tabla dibujada: una vista más (tablas.py).
@@ -261,7 +262,6 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
         plan_vistas = vistas.planificar(lista_vistas, modelo, estado, vistas.leer_vivos(c) if con_vistas else set())
     plan_anotaciones = anotaciones.planificar(lista_vistas, modelo, estado)
     plan_planos = planos.PlanPlanos()
-    lista_hojas = (paquete.archivos.get("sheets.json") or {}).get("sheets", [])
     if lista_hojas:
         con_planos = estado is not None and any(e["kind"] == "layout" for e in estado.entradas.values())
         plan_planos = planos.planificar(lista_hojas, lista_vistas, estado, planos.leer_vivos(c) if con_planos else set(),

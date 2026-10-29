@@ -16,7 +16,7 @@ Cómo se crea (pruebas P1 y P18, AC29 + Tapir 1.7.1):
   SetDetailsOfElements, que no mueve el recorte, y se relee.
 - Los dibujos solo se borran con su Plano delante (ChangeWindow).
 - Las tablas colocadas van como el dibujo de su hoja de trabajo «Tabla - <nombre>» (etapa Tablas: tablas.py).
-- No se traducen todavía: las revisiones.
+- Las revisiones de la hoja van como una tabla «Revisiones <número>» dibujada y colocada en el Plano (tablas.py).
 """
 from __future__ import annotations
 
@@ -171,6 +171,13 @@ def planificar(hojas: list[dict], lista_vistas: list[dict], estado: EstadoMapeo 
                 colocadas.append(tablas.colocada(tabla_de[t["scheduleUniqueId"]], t))
             else:
                 plan.omitidos.append((t["uniqueId"], f"Tabla en {h['number']}", NO_TABLAS))
+        if h.get("revisions"):
+            t = tabla_de.get(tablas.uid_revisiones(h))
+            lugar = tablas.lugar_revisiones(t, h) if t is not None and t["uniqueId"] in por_uid else None
+            if lugar is not None:
+                colocadas.append(tablas.colocada(t, lugar))
+            else:
+                p.avisos.append("La hoja no tiene cajetín: su tabla de revisiones queda en su hoja de trabajo, sin colocar.")
         for vp in colocadas:
             vista = por_uid.get(vp["viewUniqueId"])
             if vista is not None and vista.get("viewType") == "ThreeD":
@@ -187,8 +194,6 @@ def planificar(hojas: list[dict], lista_vistas: list[dict], estado: EstadoMapeo 
             if abs(float(vp.get("angle", 0.0))) > 1e-6:
                 d.avisos.append("La vista está girada en la hoja: comprueba su posición.")
             p.dibujos.append(d)
-        if h.get("revisions"):
-            p.avisos.append(f"{len(h['revisions'])} revisiones de Revit no se traducen todavía.")
         plan.hojas.append(p)
     if estado is not None:
         actuales = {h["uniqueId"] for h in hojas}

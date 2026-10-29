@@ -86,7 +86,7 @@ def test_cada_tabla_llega_a_su_hoja_de_trabajo_y_a_su_plano(paquete):
     assert dibujo["pos"] == pytest.approx(instancia["point"])
     # Sin título de dibujo, como en Revit (P19).
     assert dibujo["titleLibraryPartIndex"] == -1
-    assert any("Dibujar 3 tablas" in linea for linea in prep.plan_anotaciones.describir())
+    assert any("Dibujar 5 tablas" in linea for linea in prep.plan_anotaciones.describir())
 
 
 def test_si_la_tabla_pierde_filas_se_borran_las_que_sobran(paquete):
@@ -106,3 +106,20 @@ def test_si_la_tabla_pierde_filas_se_borran_las_que_sobran(paquete):
     assert len(_dibujado(falso, hoja)) == antes - sum(1 for c in quitada if c.strip()) - 1
     assert len([h for h in falso.muros.navegador.items.values() if h["name"] == "Tabla - Tabla de puertas"
                 and h["mapa"] == "proyecto"]) == 1
+
+
+def test_las_revisiones_de_cada_hoja_van_como_tabla_en_la_esquina_superior_derecha():
+    hoja = {"uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00000010", "number": "A-101",
+            "titleBlock": {"width": 0.841, "height": 0.594},
+            "revisions": [{"sequence": 3, "number": "3", "date": "16-10-2026", "description": "Huecos"},
+                          {"sequence": 2, "number": "2", "date": "15-10-2026", "description": "Emisión", "issuedBy": "EE"}]}
+    (t,) = tablas.de_revisiones([hoja, {"uniqueId": hoja["uniqueId"][:-1] + "1", "number": "A-201"}])
+    assert t["uniqueId"] == "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-ffffffef" and t["name"] == "Revisiones A-101"
+    assert t["table"]["header"][1] == ["Nº", "Fecha", "Descripción", "Emitida por"]
+    assert [f[0] for f in t["table"]["body"]] == ["2", "3"]          # en el orden de Revit
+    lugar = tablas.lugar_revisiones(t, hoja)
+    ancho, _ = tablas.tamano(t)
+    assert lugar["point"] == pytest.approx({"x": 0.841 - 0.010 - ancho, "y": 0.594 - 0.010})
+    # Si el cajetín de Revit tiene su tabla de revisiones, va donde estaba.
+    revit = {"point": {"x": 0.7, "y": 0.2}}
+    assert tablas.lugar_revisiones(t, {**hoja, "revisionSchedule": revit})["point"] == revit["point"]

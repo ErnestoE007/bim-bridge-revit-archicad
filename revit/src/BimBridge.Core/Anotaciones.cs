@@ -42,6 +42,14 @@ public sealed record RegionExportada(string UniqueId, IReadOnlyList<BucleExporta
     public override string Tipo => "filledRegion";
 }
 
+/// <summary>Nube de revisión: su contorno (los tramos rectos o arcos del boceto) y el número de su revisión.
+/// <see cref="LongitudArco"/> es la longitud de cada festón en papel (m), la del proyecto de Revit.</summary>
+public sealed record NubeExportada(string UniqueId, IReadOnlyList<Curva2> Curvas, string? Revision, double LongitudArco)
+    : AnotacionExportada(UniqueId)
+{
+    public override string Tipo => "revisionCloud";
+}
+
 /// <summary>
 /// Lleva un punto de Revit (metros, ejes internos) al plano 2D de una vista: primero al marco del modelo y luego a
 /// los ejes derecha/arriba de la vista. Un arco conserva su sentido si su normal apunta hacia el observador.
@@ -133,6 +141,11 @@ public static class PaqueteAnotaciones
             case LineaDetalleExportada l:
                 e["curve"] = PaqueteProyecto.Curva(l.Curva);
                 if (!string.IsNullOrWhiteSpace(l.Estilo)) e["lineStyle"] = l.Estilo;
+                break;
+            case NubeExportada n:
+                e["curves"] = new JsonArray(n.Curvas.Select(c => (JsonNode)PaqueteProyecto.Curva(c)).ToArray());
+                if (!string.IsNullOrWhiteSpace(n.Revision)) e["revisionNumber"] = n.Revision;
+                e["arcLength"] = Math.Round(n.LongitudArco, 6) + 0.0;
                 break;
             case RegionExportada r:
                 e["outline"] = new JsonArray(r.Contorno.Select(b => (JsonNode)PaqueteProyecto.Bucle(b)).ToArray());

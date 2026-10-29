@@ -55,7 +55,7 @@ def test_cada_hoja_es_un_plano_con_sus_vistas_en_su_sitio(paquete):
     # Datos del cajetín: solo los campos que se llaman igual que un parámetro de la hoja.
     assert [c["customSchemeName"] for c in a101["datos_cajetin"].values()] == ["Aprobado por"]
     dibujos = _dibujos(falso, a101)
-    assert len(dibujos) == 2
+    assert len(dibujos) == 3            # sus 2 vistas y su tabla de revisiones
     hoja = prep.paquete.archivos["sheets.json"]["sheets"][0]
     vp = hoja["viewports"][0]
     d = next(e["datos"] for e in dibujos if e["datos"]["name"] == vp["title"])
@@ -64,7 +64,7 @@ def test_cada_hoja_es_un_plano_con_sus_vistas_en_su_sitio(paquete):
     assert d["pos"] == pytest.approx(vp["viewOrigin"])            # el origen de la vista cae donde en Revit
     assert d["drawingScale"] == 100
     creados = [it for it in items if it["status"] == "created"]
-    assert len(creados) == 4 + 8 + 3          # planos, vistas colocadas y las 3 tablas de A-601
+    assert len(creados) == 4 + 8 + 3 + 2      # planos, vistas colocadas, las 3 tablas de A-601 y 2 de revisiones
     assert [it for it in items if it["status"] == "skipped"] == []
     # La leyenda sin origen va sin recorte y con aviso.
     leyenda = next(e["datos"] for e in _dibujos(falso, hechos["A-601"]) if not e["datos"]["name"].startswith("Tabla - "))
@@ -102,7 +102,7 @@ def test_si_se_mueve_una_vista_se_recoloca_y_si_cambia_el_nombre_se_ajusta(paque
     a101 = _planos(falso)["A-101"]
     assert a101["name"] == "Plantas generales"
     dibujos = _dibujos(falso, a101)
-    assert len(dibujos) == 2
+    assert len(dibujos) == 3            # sus 2 vistas y su tabla de revisiones
     movido = next(e["datos"] for e in dibujos if e["datos"]["name"] == vp["title"])
     assert movido["pos"] == pytest.approx(vp["viewOrigin"])
 
@@ -117,7 +117,7 @@ def test_si_se_borra_el_plano_en_archicad_se_vuelve_a_crear(paquete):
     _prep, items = _importar(falso, paquete)
     assert [it["message"] for it in items if it["status"] == "error"] == []
     assert "A-101" in _planos(falso)
-    assert len(_dibujos(falso, _planos(falso)["A-101"])) == 2
+    assert len(_dibujos(falso, _planos(falso)["A-101"])) == 3
 
 
 def test_el_maestro_se_elige_por_tamano_y_orientacion():
@@ -160,4 +160,4 @@ def test_si_un_dibujo_no_queda_en_su_sitio_se_rehace_sin_duplicarlo(paquete, mon
     monkeypatch.setattr(falso.muros, "atiende", atiende)
     _prep, items = _importar(falso, paquete)
     assert [it["message"] for it in items if it["status"] == "error"] == []
-    assert len(_dibujos(falso, _planos(falso)["A-101"])) == 2
+    assert len(_dibujos(falso, _planos(falso)["A-101"])) == 3

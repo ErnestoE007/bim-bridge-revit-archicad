@@ -7,7 +7,9 @@ mismo sitio en Archicad.
   crea y borra en la ventana activa.
 - Texto → CreateTexts (la altura en papel pasa a mm). Etiqueta → CreateLabels de texto asociada al elemento ya
   importado (Archicad exige texto: P17). Línea de detalle → CreateLineElements o CreateArcs. Región rellena →
-  CreateHatches con la trama del mismo nombre si existe.
+  CreateHatches con la trama del mismo nombre si existe. Nube de revisión → CreatePolylines cerrada con festones
+  (arcos hacia fuera de la longitud de festón del proyecto de Revit, a la escala de la vista); su etiqueta va como
+  texto suelto (Archicad no asocia etiquetas a polilíneas).
 - No se traducen: cotas (Archicad las engancha a puntos de cada elemento, no a coordenadas), notas clave y etiquetas
   de habitación (la zona ya lleva su sello con el nombre y el área).
 - Reimportar no duplica: el estado guarda cada anotación con su sitio. Si cambia, se borra la vieja (si su sitio
@@ -29,9 +31,11 @@ ETIQUETA = "Anotaciones"
 TOLERANCIA = 0.001
 
 NOMBRE = {"text": "Texto", "tag": "Etiqueta", "dimension": "Cota", "detailCurve": "Línea de detalle",
-          "filledRegion": "Región rellena", "keynote": "Nota clave"}
+          "filledRegion": "Región rellena", "keynote": "Nota clave", "revisionCloud": "Nube de revisión"}
 COMANDO = {"text": "CreateTexts", "tag": "CreateLabels", "line": "CreateLineElements", "arc": "CreateArcs",
-           "filledRegion": "CreateHatches"}
+           "filledRegion": "CreateHatches", "revisionCloud": "CreatePolylines"}
+FESTON = 0.0127                 # longitud de un festón en papel si Revit no la da (½")
+ANGULO_FESTON = 2 * math.pi / 3
 NO_SE_TRADUCE = {
     "dimension": "Las cotas de Revit no se traducen: Archicad las engancha a puntos de cada elemento, no a "
                  "coordenadas. Acótala a mano en Archicad.",
@@ -207,9 +211,48 @@ def _xy(p: dict) -> dict:
     return {"x": round(float(p["x"]), 6), "y": round(float(p["y"]), 6)}
 
 
+def _puntos_curva(curva: dict) -> list[tuple[float, float]]:
+    """Los puntos de un tramo del boceto, del inicio al final (un arco, en cuerdas cortas)."""
+    s, e = curva["start"], curva["end"]
+    if curva["type"] != "arc":
+        return [(s["x"], s["y"]), (e["x"], e["y"])]
+    c, r, ang = curva["center"], float(curva["radius"]), float(curva["arcAngle"])
+    inicio = math.atan2(s["y"] - c["y"], s["x"] - c["x"])
+    n = max(2, math.ceil(abs(ang) / (math.pi / 12)))
+    return [(c["x"] + r * math.cos(inicio + ang * k / n), c["y"] + r * math.sin(inicio + ang * k / n)) for k in range(n + 1)]
+
+
+def festones(a: dict, escala: float) -> tuple[list[dict], list[dict]]:
+    """Contorno de la nube como polilínea cerrada: cada tramo partido en festones de la longitud de Revit (en papel,
+    × la escala de la vista), cada uno un arco hacia fuera."""
+    poli: list[tuple[float, float]] = []
+    for curva in a["curves"]:
+        for q in _puntos_curva(curva):
+            if not poli or math.dist(poli[-1], q) > 1e-6:
+                poli.append(q)
+    if len(poli) > 2 and math.dist(poli[0], poli[-1]) <= 1e-6:
+        poli.pop()
+    largo = float(a.get("arcLength") or FESTON) * max(float(escala or 1), 1)
+    area = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(poli, poli[1:] + poli[:1]))
+    # Un arco positivo queda a la derecha de su cuerda: hacia fuera si el contorno va en sentido antihorario.
+    signo = 1 if area > 0 else -1
+    puntos: list[tuple[float, float]] = []
+    cerrado = poli + poli[:1] if len(poli) > 2 else poli
+    for (x0, y0), (x1, y1) in zip(cerrado, cerrado[1:]):
+        n = max(1, round(math.dist((x0, y0), (x1, y1)) / largo))
+        puntos += [(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n) for k in range(n)]
+    puntos.append(cerrado[-1])
+    coords = [_xy({"x": x, "y": y}) for x, y in puntos]
+    arcos = [{"begIndex": k, "endIndex": k + 1, "arcAngle": round(signo * ANGULO_FESTON, 9)} for k in range(len(puntos) - 1)]
+    return coords, arcos
+
+
 def _datos(p: AnotacionPlan, piso: int | None, rellenos: dict[str, str]) -> dict:
     a = p.anotacion
     suelo = {} if piso is None else {"floorInd": piso}
+    if p.tipo == "revisionCloud":
+        coords, arcos = festones(a, float(p.vista.get("scale") or 1))
+        return {"coordinates": coords, "arcs": arcos, **suelo}
     if p.tipo == "text":
         d = {"coordinate": {**_xy(a["position"]), "z": 0.0}, "text": a["text"],
              "angle": float(a.get("angle", 0.0)), "justification": a.get("justification", "Left")}
@@ -253,6 +296,7 @@ def aplicar(c, plan: PlanAnotaciones, estado: EstadoMapeo, modelo: dict) -> list
         return resultados
     pisos = pisos_de(c.tapir("GetStories")["stories"])
     ventanas = plan.ventanas
+    nubes = {p.uid for p in plan.anotaciones if p.tipo == "revisionCloud"}
     for p in plan.anotaciones:
         r = Resultado(p)
         resultados.append(r)
@@ -263,7 +307,9 @@ def aplicar(c, plan: PlanAnotaciones, estado: EstadoMapeo, modelo: dict) -> list
         p.lugar, entrada = sitio
         if p.lugar.startswith("db:"):
             ventanas[p.lugar] = entrada
-        if p.tipo == "tag":
+        if p.tipo == "tag" and p.anotacion["taggedUniqueId"] in nubes:
+            p.padre = None          # etiqueta de una nube: va como texto suelto (Archicad no etiqueta polilíneas)
+        elif p.tipo == "tag":
             p.padre = estado.guid_de(p.anotacion["taggedUniqueId"])
             if p.padre is None:
                 p.avisos.append("El elemento etiquetado no se importó: la etiqueta queda suelta, sin asociar.")
@@ -309,7 +355,8 @@ def aplicar(c, plan: PlanAnotaciones, estado: EstadoMapeo, modelo: dict) -> list
             por_comando.setdefault(r.plan.comando, []).append(r)
         for comando, lote in por_comando.items():
             clave = {"CreateTexts": "textsData", "CreateLabels": "labelsData", "CreateLineElements": "linesData",
-                     "CreateArcs": "arcsData", "CreateHatches": "hatchesData"}[comando]
+                     "CreateArcs": "arcsData", "CreateHatches": "hatchesData",
+                     "CreatePolylines": "polylinesData"}[comando]
             respuesta = c.tapir(comando, {clave: [_datos(r.plan, piso, rellenos) for r in lote]})
             for r, e in zip(lote, respuesta.get("elements", [])):
                 if "elementId" in e:

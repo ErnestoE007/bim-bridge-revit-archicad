@@ -5,7 +5,8 @@ using BimBridge.Core;
 namespace BimBridge.Revit.Exportacion;
 
 /// <summary>
-/// Fase 14: las anotaciones propias de una vista (textos, etiquetas, cotas, líneas de detalle y regiones rellenas),
+/// Fase 14: las anotaciones propias de una vista (textos, etiquetas, cotas, líneas de detalle, regiones rellenas y
+/// nubes de revisión),
 /// ya en el plano 2D de la vista. Lo que no se puede describir (curvas que no son rectas ni arcos, etiquetas sin
 /// elemento) se deja fuera.
 /// </summary>
@@ -50,6 +51,12 @@ public static class ExportadorAnotaciones
                 return Cota(d, P);
             case DetailCurve c:
                 return new LineaDetalleExportada(c.UniqueId, Curva(c.GeometryCurve, p), c.LineStyle?.Name);
+            case RevisionCloud n:
+                var revision = doc.GetElement(n.RevisionId) as Revision;
+                var arco = RevisionSettings.GetRevisionSettings(doc).RevisionCloudSpacing;
+                var curvas = n.GetSketchCurves().Select(c => Curva(c, p)).ToList();
+                return curvas.Count == 0 ? null
+                    : new NubeExportada(n.UniqueId, curvas, revision?.RevisionNumber, Unidades.Metros(arco));
             case FilledRegion f:
                 var tipo = doc.GetElement(f.GetTypeId()) as FilledRegionType;
                 var trama = tipo is null ? null : doc.GetElement(tipo.ForegroundPatternId)?.Name;
