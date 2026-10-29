@@ -14,6 +14,8 @@ from test_importar_proyecto import ArchicadFalso as ProyectoFalso
 class ArchicadFalso(AtributosFalso):
     """Pisos, ubicación e información del proyecto como en la Fase 2; atributos como en la Fase 3; muros con la regla P4."""
 
+    validar_respuestas = True
+
     def __init__(self):
         super().__init__()
         self.proyecto = ProyectoFalso()
@@ -25,8 +27,9 @@ class ArchicadFalso(AtributosFalso):
         respuesta = self.muros.atiende(comando, parametros)
         if respuesta is not None:
             self.validador.validar_entrada(comando, parametros)
-            # La respuesta pasa por la misma validación que en Archicad.
-            problemas = self.validador.problemas_salida(comando, _sin_errores_por_elemento(respuesta))
+            # La respuesta pasa por la misma validación que en Archicad (salvo si quien llama la apaga, como el cliente).
+            problemas = self.validador.problemas_salida(comando, _sin_errores_por_elemento(respuesta)) \
+                if getattr(self, "validar_respuestas", True) else []
             if problemas:
                 raise ErrorArchicad(comando, "respuesta inesperada: " + "; ".join(map(str, problemas[:3])))
             self.enviados.append(comando)
@@ -83,7 +86,7 @@ def test_recorre_los_cuatro_pasos(paquete):
         None,
         {"accion": "elegir", "ruta": str(paquete)},
         {"accion": "importar", "confirmado": True},
-        None, None, None, None, None, None, None, None, None, None, None, None, None, None,  # nadie cancela durante las etapas
+        None, None, None, None, None, None, None, None, None, None, None, None, None, None, None,  # nadie cancela durante las etapas
         {"accion": "abrir_informe"},
     ], paquete)
     sesion.ejecutar()
@@ -115,7 +118,7 @@ def test_cancelar_entre_etapas_para_y_lo_anota(paquete):
                                                         "Columnas, vigas y cimentaciones", "Escaleras y barandillas",
                                                     "Habitaciones → zonas", "Mobiliario y familias",
                                                     "Tuberías y conductos", "Terreno",
-                                                    "Propiedades y clasificaciones", "Vistas"}
+                                                    "Propiedades y clasificaciones", "Vistas", "Anotaciones"}
     assert sesion.informe.cancelado
 
 
@@ -149,7 +152,7 @@ def test_ruta_desde_revit_va_directo_a_la_vista_previa(paquete):
 
 def test_segunda_importacion_solo_reintenta_lo_que_archicad_no_guardo(paquete):
     sesion, falso, ui = _sesion([{"accion": "elegir", "ruta": str(paquete)}, {"accion": "importar", "confirmado": True},
-                                 None, None, None, None, None, None, None, None, None, None, None, None, None, None,
+                                 None, None, None, None, None, None, None, None, None, None, None, None, None, None, None,
                                  {"accion": "inicio"},
                                  {"accion": "elegir", "ruta": str(paquete)}],
                                 paquete)

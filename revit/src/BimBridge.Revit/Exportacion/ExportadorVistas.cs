@@ -16,7 +16,12 @@ public static class ExportadorVistas
         foreach (var v in new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>()
                      .Where(v => !v.IsTemplate).OrderBy(v => v.ViewType.ToString()).ThenBy(v => v.Name, StringComparer.CurrentCulture))
         {
-            if (Leer(doc, v, marco) is { } vista) salida.Add(vista);
+            if (Leer(doc, v, marco) is { } vista)
+            {
+                salida.Add(Proyector(v, vista, marco) is { } proyector
+                    ? vista with { Anotaciones = ExportadorAnotaciones.Leer(doc, v, proyector) }
+                    : vista);
+            }
         }
         return salida;
     }
@@ -76,6 +81,17 @@ public static class ExportadorVistas
     }
 
     private static Punto3 Vector(XYZ v) => new(v.X, v.Y, v.Z);
+
+    /// <summary>Cómo se llevan las anotaciones de la vista a su plano 2D; null si no se exportan (3D).</summary>
+    private static ProyectorVista? Proyector(View v, VistaExportada vista, MarcoOrigen marco)
+    {
+        if (VistaExportada.EsPlanta(vista.Tipo)) return ProyectorVista.Planta(marco);
+        if (VistaExportada.EsCorte(vista.Tipo) && vista.Direccion is { } d && Math.Abs(d.Z) < 0.9)
+        {
+            return ProyectorVista.Corte(marco, marco.Vector(Vector(v.RightDirection)), d);
+        }
+        return vista.Ruta == "2D" ? ProyectorVista.Dibujo() : null;
+    }
 
     private static int Escala(View v) => v.Scale > 0 ? v.Scale : 1;
 }

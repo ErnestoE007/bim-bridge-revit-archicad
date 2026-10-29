@@ -16,12 +16,13 @@
         "type": "object",
         "properties": {
           "archicadGuid": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" },
-          "kind": { "description": "element, attribute (capa, material, compuesto…) o navigator (vista, plano).", "enum": ["element", "attribute", "navigator", "story"] },
+          "kind": { "description": "element, attribute (capa, material, compuesto…), navigator (vista, plano) o annotation (texto, etiqueta, línea o región de una vista).", "enum": ["element", "attribute", "navigator", "story", "annotation"] },
           "category": { "type": "string" },
           "route": { "$ref": "comun.schema.json#/$defs/ruta" },
           "command": { "type": "string" },
           "contentHash": { "description": "sha256 del elemento en model.json (forma canónica).", "type": "string", "pattern": "^[0-9a-f]{64}$" },
           "importedAt": { "type": "string", "format": "date-time" },
+          "place": { "description": "Anotaciones: dónde se dibujó en Archicad, «piso:<índice>» o «db:<GUID de la sección u hoja>».", "type": "string", "pattern": "^(piso:-?[0-9]+|db:[0-9a-fA-F-]{36})$" },
           "sourceGuid": { "description": "Vistas: GUID de la sección o navigatorItemId de la hoja de trabajo de la que sale el clon del Mapa de Vistas.", "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" }
         },
         "required": ["archicadGuid", "kind", "category", "contentHash", "importedAt"],

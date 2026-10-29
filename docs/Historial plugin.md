@@ -1,0 +1,269 @@
+# Historial del plugin BIM Bridge · Revit 2026 → Archicad 29
+
+Última actualización: 29 de octubre de 2026 (vistas y anotaciones).
+
+Este documento resume todo lo que se ha hecho en el puente que pasa un modelo de Revit 2026 a Archicad 29: para qué
+sirve, cómo se usa, qué se construyó en cada etapa, qué se probó en tu equipo, qué limitaciones se encontraron y qué
+queda pendiente.
+
+---
+
+## 1. Qué es y cómo funciona
+
+El puente tiene dos partes que se hablan por medio de una carpeta («paquete»):
+
+1. **En Revit**, un complemento propio (pestaña **BIM Bridge** de la cinta) lee el modelo y escribe un paquete
+   `Caso Patron.bimbridge` en `E:\Usuarios\ernes\OneDrive\Documentos\BIM Bridge\`. El paquete es una carpeta con
+   archivos de texto (JSON): la información del proyecto, los niveles, los materiales, los tipos y cada elemento con
+   sus medidas.
+2. **En Archicad**, una paleta propia («Importar desde Revit») lee ese paquete y crea los elementos en el proyecto
+   abierto usando **Tapir** (un complemento gratuito de Archicad que deja que un programa externo cree y lea
+   elementos). Después de crear cada elemento lo vuelve a leer de Archicad y comprueba que quedó igual que en Revit.
+   Al final escribe un informe (`report.html` y `report.json`) en la misma carpeta.
+
+**Decisiones de base**
+
+| Tema | Decisión |
+|---|---|
+| Lenguaje del lado Revit | C# (.NET 8). Aceptado por ti el 16-oct-2026. |
+| Lenguaje del lado Archicad | Python 3.11 con Tapir 1.7.1, ya instalado y funcionando en tu equipo. |
+| Unidades | Todo viaja en metros; tu Revit trabaja en metros. |
+| Origen de coordenadas | Elegible al exportar: punto base de proyecto (por defecto), punto de reconocimiento u origen interno. |
+| Repetir la importación | No duplica: el puente recuerda qué elemento de Archicad salió de cada elemento de Revit (archivos en `Documentos\BIM Bridge\estado\`). Si algo cambió en Revit, se actualiza; si lo borraste en Archicad, se vuelve a crear; si se borró en Revit, **no** se borra en Archicad (se avisa). |
+| Seguridad | Nada que destruya lo que ya hay en Archicad (renombrar o mover pisos) se hace sin que marques «Entiendo y quiero aplicarlo». |
+
+**Dónde está todo en tu equipo**
+
+| Qué | Ruta |
+|---|---|
+| Código del plugin | `E:\Proyectos\Plugin Revit y Archicad\Revit a Archicad\Aplicacion - Plugin` |
+| Modelo de pruebas de Revit | `E:\Proyectos\Plugin Revit y Archicad\Revit a Archicad\Caso Patron.rvt` |
+| Paquete exportado | `E:\Usuarios\ernes\OneDrive\Documentos\BIM Bridge\Caso Patron.bimbridge` |
+| Proyecto de Archicad de pruebas | `E:\Usuarios\ernes\OneDrive\Documentos\BIM Bridge\Caso Patron.pln` |
+| Informe de la última importación | `E:\Usuarios\ernes\OneDrive\Documentos\BIM Bridge\report.html` |
+| Plan de trabajo | `plan_trabajo_puente_revit2026_archicad29.md` (en la carpeta del proyecto) |
+| Estado técnico por fase | `Aplicacion - Plugin\docs\estado.md` |
+
+---
+
+## 2. Cómo se usa hoy
+
+1. Abre tu modelo en **Revit 2026** y tu proyecto en **Archicad 29**.
+2. En Revit: pestaña **BIM Bridge** → panel **Archicad** → botón **Exportar a Archicad**.
+3. Se abre una ventana de 4 pasos:
+   - **1. Qué exportar:** casillas por categoría (muros, puertas, losas…), con el número de elementos de cada una.
+     Hay perfiles («Solo modelo», «Modelo + planos», «Todo»).
+   - **2. Mapeos:** qué favorito de Archicad corresponde a cada tipo de Revit y qué objeto de biblioteca a cada
+     familia. Lo que no tiene mapeo sale en ámbar.
+   - **3. Opciones:** origen de coordenadas, carpeta de salida y «abrir la importación en Archicad al terminar».
+   - **4. Revisión y exportar:** resumen, avisos y botón **Exportar**.
+4. Al terminar se abre sola en Archicad la paleta **Importar desde Revit**: vista previa de lo que va a hacer →
+   **Importar** → informe con pestañas «Creado o actualizado», «Omitido» y «Errores», y un botón «Mostrar» que
+   selecciona el elemento en Archicad.
+5. Guarda en Archicad (Archivo → Guardar).
+
+Botones de prueba en Revit (pestaña **BIM Bridge** → panel **Pruebas**): **Probar conexión** (comprueba que
+Archicad y Tapir responden), **Construir Caso Patrón** (crea el modelo de pruebas) y **Añadir tuberías** (añade 3
+tuberías y 2 conductos de prueba).
+
+---
+
+## 3. Lo hecho, etapa por etapa
+
+### Fundaciones y pruebas de viabilidad · 16-oct-2026
+
+- Complemento de Revit instalado con la pestaña **BIM Bridge**. «Probar conexión» respondió Archicad 29 y Tapir 1.7.1.
+- Primer mensaje de prueba («hola») mostrado en Archicad desde Python.
+- Seis pruebas de viabilidad superadas (P1 a P6): conversión de coordenadas, unidades, cómo dibuja Archicad un muro
+  según su línea de referencia, apertura automática de la paleta, etc.
+- **Caso Patrón:** un modelo de Revit pequeño pero completo (sótano, 2 plantas, muros de todos los tipos, curvos,
+  apilados, muro cortina, puertas, ventanas, losas, cubiertas, pilares, vigas, escaleras, habitaciones, mobiliario,
+  terreno…) que sirve para probar cada etapa. El botón hizo 17 de 17 pasos; lo demás se completó a mano.
+
+### Contrato de datos · 16-oct-2026
+
+- Se definió exactamente qué lleva el paquete (esquemas JSON, «contrato v4»). Antes de enviar nada a Archicad se
+  valida el paquete y cada orden a Tapir, para que nunca llegue algo inválido.
+- Informe en JSON y HTML; configuración editable en la carpeta `config\` (capas, materiales, mapeos).
+
+### Proyecto, pisos y ubicación · 16-oct-2026
+
+- Solo los niveles de Revit marcados como «planta de edificio» se convierten en pisos de Archicad.
+- Los pisos se emparejan por nombre y cota, sin destruir los que ya existen (un piso «Cubierta» creado a mano en
+  Archicad se conservó).
+- Latitud, longitud, elevación y norte real pasan a Archicad (Lima, norte a 78°, igual que en Revit).
+- La información del proyecto pasa a Archicad. Un valor vacío o de ejemplo de Revit nunca borra lo que hay en
+  Archicad.
+- **Resultado:** 4 pisos exactos (−3,00 / 0,00 / 3,20 / 6,40).
+
+### Atributos: capas, materiales y compuestos · 16-oct-2026
+
+- Capas según `config\layers.json`, creadas si faltan.
+- Materiales de Revit → superficies y materiales de construcción de Archicad (con regla, el material indicado; sin
+  regla, `RVT - <nombre>` con el color de Revit).
+- Compuestos de muros, losas y cubiertas con sus capas, espesores y núcleo, en el mismo orden que en Revit.
+- Categorías de zona (una por departamento de las habitaciones).
+- **Resultado:** 17 capas y 6 compuestos; la segunda importación no crea nada.
+
+### Interfaz · 16-oct-2026
+
+- La ventana de 4 pasos de Revit y la paleta de Archicad descritas arriba.
+- Se puede cancelar entre etapas y Archicad queda coherente: lo hecho queda en «Creado» y lo no hecho en «Omitido».
+- **Resultado:** exportaste e importaste el Caso Patrón sin ayuda. Ya no hace falta PowerShell para importar.
+
+### Muros · 17-oct-2026
+
+- Las 6 líneas de ubicación de Revit se traducen a la cara correcta en Archicad.
+- Estructura: favorito mapeado → compuesto → muro básico del ancho de Revit.
+- Altura enlazada al piso superior cuando en Revit tiene restricción superior.
+- Muros curvos (también los que Archicad da la vuelta), muros apilados (un muro por miembro) y muro cortina (como
+  Forma con su cuerpo exacto).
+- Comprobación de cada muro: línea ±1 mm, piso, base, altura, espesor, lado exterior, orden de capas, longitud y
+  área ±0,5 %.
+- **Resultado:** 18 muros + muro cortina, 0 errores.
+
+### Puertas, ventanas y huecos · 17-oct-2026
+
+- Cada puerta y ventana en su muro, con ancho, alto, alféizar, lado hacia el que abre y lado de la bisagra igual que
+  en Revit. Huecos en muro en su sitio.
+- **Resultado:** 4 puertas, 3 ventanas y el hueco, 0 errores.
+
+### Losas, cielos rasos y cubiertas · 17-oct-2026
+
+- Suelos y cielos rasos planos → losas nativas; con pendiente o puntos editados → Forma.
+- Cubiertas a varias aguas → cubierta multiplano; de un agua → cubierta de un agua; el resto → Forma.
+- Los patinillos agujerean las losas.
+- **Resultado:** 6 elementos, 0 errores, áreas iguales a Revit (±0,5 %).
+
+### Pilares, vigas y cimentaciones · 20-oct-2026
+
+- Pilares (también girados e inclinados) y vigas con su sección, cota y justificación.
+- Zapatas aisladas → pilar corto; zapatas corridas y losas de cimentación → losa.
+- **Resultado:** 3 pilares y 3 vigas, 0 errores, cotas ±1 mm.
+
+### Escaleras y barandillas · 22-oct-2026
+
+- Tramo recto → escalera nativa de Archicad; descansos → losas.
+- Si Archicad no respeta la huella de Revit (lo calcula a su manera), la escalera va como Forma con su forma exacta.
+- Barandillas siempre como Forma (Tapir no crea barandillas).
+- **Resultado:** la escalera recta nativa (16 contrahuellas, huella 30 cm), la escalera en U como Forma, 4
+  barandillas como Forma, 0 errores.
+
+### Habitaciones → zonas · 22-oct-2026
+
+- Cada habitación de Revit → zona de Archicad con nombre, número, contorno por la cara de acabado y categoría.
+- **Resultado:** 6 zonas, 0 errores, áreas iguales a Revit.
+
+### Mobiliario y familias · 22-oct-2026
+
+- Si hay mapeo a un objeto de la biblioteca de Archicad, se coloca ese objeto y se ajusta a la posición de Revit.
+- Sin mapeo, va como Forma con la forma exacta de la familia (nunca una caja).
+- **Resultado:** 6 elementos (5 muebles y sanitarios + la jardinera in situ) como Forma exacta, 0 errores.
+
+### Tuberías y conductos · 22-oct-2026
+
+- Tu licencia de Archicad 29 **no permite crear tuberías ni conductos nativos** (lo confirmó Tapir y lo confirmó
+  dibujar uno a mano). Por eso van como Forma con su forma exacta en las capas «MEP - Fontanería», «MEP - HVAC» y
+  «MEP - Electricidad». El diámetro, la sección y el sistema quedan en el informe.
+- **Resultado:** 3 tuberías y 2 conductos, 0 errores.
+
+### Terreno (topografía) · 22-oct-2026
+
+- El sólido topográfico de Revit → **malla** de Archicad en la capa «Terreno», con su contorno, sus puntos de cota y
+  su espesor. Los rebajes que otros elementos hacen en el terreno no se pasan.
+- Comprobación: cada punto de Revit se relee de Archicad y tiene que estar a ±5 mm.
+- **Resultado:** 1 malla con 4 puntos de contorno y 5 de cota (de −0,50 a 0,80 m), fondo a −1,50, 0 errores.
+  Archivo `Caso Patron.pln` guardado a las 18:54 del 22-oct-2026.
+
+### Propiedades y clasificaciones · 23-oct-2026
+
+- Los parámetros de Revit elegidos en `config\parameters_whitelist.json` (Marca, Comentarios, Fase de creación,
+  Función, Área, Volumen, Departamento…) llegan a Archicad como **propiedades** en el grupo «Revit», cada una con su
+  tipo (texto, número, longitud, área, volumen). Los Sí/No de Revit llegan como texto «Sí»/«No».
+- El parámetro «Código de montaje» clasifica cada elemento en un sistema de clasificación nuevo, «Revit - Código de
+  montaje».
+- Después de escribirlos, el puente relee cada valor de Archicad y lo compara con Revit.
+- Cambiar un parámetro en Revit ya no rehace el elemento en Archicad: solo se reescribe su propiedad.
+- **Resultado:** 15 parámetros en 69 elementos; 62 escritos y comprobados, 0 errores, ningún elemento rehecho.
+  Los 7 restantes no son un elemento propio en Archicad (los 4 muros apilados se reparten en sus miembros, los 2
+  patinillos van dentro de las losas y la escalera en U). Tu modelo no tiene códigos de montaje, así que la
+  clasificación solo se probó con el paquete de pruebas. Guardado a las 20:36 del 22-oct-2026 (hora de tu equipo).
+
+### Vistas · 28-oct-2026
+
+- Las vistas de Revit llegan al **Mapa de Vistas** de Archicad, en la carpeta «Revit» con las subcarpetas Plantas,
+  Secciones, Alzados, Detalles y Hojas de trabajo, cada una con su nombre y su escala de Revit.
+- Plantas: se clona el piso que le corresponde. Los planos de techo llevan el sufijo «(plano de techo)» porque en
+  Revit se llaman igual que su planta.
+- Secciones y alzados: se dibuja la marca en la planta del piso más cercano a la cota 0, con la profundidad de Revit
+  (los alzados sin plano lejano van con 1000 m).
+- Detalles y vistas de dibujo van como Detalles y Hojas de trabajo; Archicad no deja borrarlos por API, así que en
+  cada importación se reutilizan.
+- **Resultado:** 16 vistas, 0 errores. Guardado a las 21:00 del 28-oct-2026.
+
+### Anotaciones · 29-oct-2026
+
+- Los **textos**, **etiquetas**, **líneas de detalle** (rectas y arcos) y **regiones rellenas** de cada vista de
+  Revit se dibujan en Archicad en su vista: en la planta del piso, o dentro de la sección, alzado, detalle u hoja de
+  trabajo que creó la etapa de vistas.
+- Las etiquetas de puertas, ventanas, muros, etc. quedan **asociadas** al elemento en Archicad (si lo mueves, la
+  etiqueta lo sigue).
+- No se traducen: las **cotas** (Archicad las engancha a puntos de cada elemento, no a coordenadas; hay que acotar a
+  mano) y las etiquetas de habitación (la zona de Archicad ya muestra su sello con nombre y área). Las vistas 3D no
+  llevan anotaciones.
+- Al reimportar no se duplican: lo que no cambió se deja, y lo que cambió se borra y se vuelve a dibujar.
+- **Resultado:** 9 anotaciones creadas (4 textos «VIVIENDA CASO PATRÓN», 4 etiquetas de puerta y 1 de muro), 6
+  omitidas (4 etiquetas de habitación y 2 cotas), 0 errores. Guardado a las 10:39 del 29-oct-2026.
+- Tu Revit tiene el texto, la etiqueta de puerta y la de habitación **repetidos 4 veces** en el mismo sitio; llegan
+  así a Archicad. El texto de las etiquetas llega tal como lo da Revit, con los valores pegados sin separador
+  («2.10000.9000»).
+
+---
+
+## 4. Limitaciones encontradas (no dependen del plugin)
+
+| Tema | Qué pasa | Cómo lo resuelve el puente |
+|---|---|---|
+| Tuberías y conductos | Tu licencia de Archicad no crea MEP nativo. | Van como Forma exacta; el contrato ya lleva eje, sección y sistema por si algún día la licencia lo permite. |
+| Altura de zonas | Tapir no deja fijar la altura de una zona. | Sale del favorito «Zona Genérica» (3,00 m); se avisa si Revit tiene otra (3,20 m). |
+| Huella de escaleras | Archicad calcula la huella a su manera. | Si no cuadra con Revit, la escalera va como Forma exacta. |
+| Barandillas | Tapir no crea barandillas. | Van como Forma exacta. |
+| Capa de los huecos | Archicad no deja cambiar la capa de un hueco. | Queda en la capa de la herramienta Hueco. |
+| Pilares inclinados | Archicad los corta en horizontal; Revit en perpendicular. | Se avisa. |
+| Objetos de biblioteca | Algunos no respetan el ancho, fondo o alto pedidos. | Se mide tras colocarlo y se avisa si no cuadra. |
+| Cotas | Archicad engancha las cotas a puntos de cada elemento; Tapir no las crea a partir de coordenadas. | Se omiten con aviso: hay que acotar a mano. |
+| Hojas de trabajo y detalles | Archicad no deja borrarlos por API. | Se reutilizan en cada importación. |
+| Tablas de planificación | Ni Tapir ni la API de Archicad crean Listados Interactivos. | Previsto: datos completos + tabla dibujada en 2D (etapa de tablas). |
+| Propiedades | Archicad exige un valor por defecto y que la propiedad esté «disponible» para la clasificación del elemento; entiende los números solo con punto decimal; las propiedades Sí/No no aceptan valores desde fuera. | Se crean con valor por defecto, disponibles para todas las clasificaciones, los números se envían con punto y los Sí/No van como texto. |
+
+**Cosas de tu modelo de Revit que se trasladan tal cual:** hay 4 muros apilados idénticos superpuestos en x = 14, el
+hueco en muro y el patinillo están duplicados (ID 168507/168788 y 168514/168795), y la escalera recta arranca a
+−0,17 y llega a +2,50 con 16 contrahuellas.
+
+---
+
+## 5. Pruebas automáticas
+
+Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío:
+
+- **Lado Archicad (Python):** 278 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
+  viabilidad (P4 a P17).
+- **Lado Revit (C#):** 99 pruebas.
+
+Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\spikes\`.
+
+---
+
+## 6. Lo que falta (según el plan)
+
+| Etapa | Qué hará |
+|---|---|
+| Propiedades (lo que queda) | Elegir los parámetros desde la ventana de Revit, opciones de diseño, propiedades IFC y campos calculados. |
+| Hojas → Planos | Los planos de Revit como Planos (Layouts) de Archicad con sus vistas colocadas. **Es la siguiente.** |
+| Tablas de planificación | Datos completos y tabla dibujada en 2D en su plano. |
+| Vía híbrida | Lo que no se puede crear nativo (opción IFC, etc.). |
+| Reimportación incremental | Actualizar solo lo que cambió en Revit. |
+| Interfaz completa y prueba con usuarios | Pulir la interfaz y probarla con teclado. |
+
+Pendiente menor: copiar los agentes de `agentes\` a `.claude\agents\` (no se puede hacer desde aquí) e iniciar git
+en la carpeta del plugin.

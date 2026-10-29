@@ -410,7 +410,7 @@ public static class PaqueteProyecto
         return cubierta;
     }
 
-    private static JsonObject Bucle(BucleExportado b)
+    internal static JsonObject Bucle(BucleExportado b)
     {
         var bucle = new JsonObject { ["points"] = new JsonArray(b.Puntos.Select(p => (JsonNode)Punto(p)).ToArray()) };
         if (b.Arcos.Count > 0)
@@ -663,7 +663,7 @@ public static class PaqueteProyecto
 
     private static JsonObject Caja(CajaExportada c) => new() { ["min"] = Punto(c.Min), ["max"] = Punto(c.Max) };
 
-    private static JsonObject Curva(Curva2 c)
+    internal static JsonObject Curva(Curva2 c)
     {
         var curva = new JsonObject
         {

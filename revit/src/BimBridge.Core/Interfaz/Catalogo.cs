@@ -55,7 +55,7 @@ public static class Catalogo
         new("OST_SWallRectOpening", "huecos en muro", Modelo, true, "Sí: huecos en su muro."),
         new("OST_ShaftOpening", "huecos de patinillo", Modelo, true, "Se exportan; en Archicad llegan con las losas."),
         new("OST_FloorOpening", "huecos en suelo", Modelo, false, Proxima),
-        new("VISTAS", "vistas", VistasYPlanos, true, "Sí: plantas, secciones y alzados en el Mapa de Vistas de Archicad con su nombre y escala; vistas de dibujo y leyendas como hojas de trabajo. Las 3D no."),
+        new("VISTAS", "vistas", VistasYPlanos, true, "Sí: plantas, secciones y alzados en el Mapa de Vistas de Archicad con su nombre y escala; vistas de dibujo y leyendas como hojas de trabajo. Con sus textos, etiquetas, líneas de detalle y regiones rellenas. Las 3D y las cotas no."),
         new("OST_Sheets", "planos", VistasYPlanos, false, Proxima),
         new("OST_Schedules", "tablas de planificación", Tablas, false, Proxima),
         new("DATOS", "información del proyecto, ubicación y niveles", Datos, true, "Sí: se exporta siempre, y los parámetros de la lista blanca (config/parameters_whitelist.json) van como propiedades."),

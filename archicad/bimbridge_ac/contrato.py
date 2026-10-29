@@ -159,6 +159,10 @@ def verificar_referencias(paquete: Paquete) -> list[Problema]:
 
     for archivo, doc in paquete.archivos.items():
         for ruta, nodo in _recorrer(doc, ""):
+            if ".annotations[" in ruta:
+                # Una etiqueta puede señalar algo que no se exporta (un elemento vinculado, una categoría sin
+                # traducción): la importación la deja suelta y lo avisa, el paquete sigue siendo válido.
+                continue
             for campo, valor in nodo.items():
                 valores = []
                 if campo in CAMPOS_REFERENCIA and isinstance(valor, str):

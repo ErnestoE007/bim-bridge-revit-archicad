@@ -25,6 +25,8 @@ public sealed record VistaExportada
     public bool CajaActiva { get; init; }
     /// <summary>Distancia del plano lejano, si la vista recorta en profundidad.</summary>
     public double? Profundidad { get; init; }
+    /// <summary>Textos, etiquetas, cotas, líneas de detalle y regiones rellenas, ya en el plano 2D de la vista.</summary>
+    public IReadOnlyList<AnotacionExportada> Anotaciones { get; init; } = [];
 
     /// <summary>N si Archicad la crea con su modelo; 2D si es una hoja de dibujo; X si no se traduce (3D).</summary>
     public string Ruta => Tipo switch
@@ -64,6 +66,10 @@ public static class PaqueteVistas
             e["upDirection"] = Punto(a);
             e["cropBox"] = new JsonObject { ["min"] = Punto(min), ["max"] = Punto(max), ["active"] = v.CajaActiva };
             if (v.Profundidad is { } p and > 0) e["farClipOffset"] = Math.Round(p, 6) + 0.0;
+        }
+        if (v.Anotaciones.Count > 0)
+        {
+            e["annotations"] = new JsonArray(v.Anotaciones.Select(a => (JsonNode)PaqueteAnotaciones.Anotacion(a)).ToArray());
         }
         return e;
     }

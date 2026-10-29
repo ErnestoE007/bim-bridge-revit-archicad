@@ -6,7 +6,13 @@
 - CreateWorksheets falla si ya hay una hoja con ese ID de referencia, y ni las hojas ni sus clones se pueden borrar.
 - Una sección mira a la izquierda de inicio → fin (no se simula lo que corta).
 """
+import copy
+import json
 import uuid
+
+# Lo que devolvió GetDetailsOfElements en P17 (Archicad 29, Tapir 1.7.1). Líneas, arcos y tramas no cumplen el esquema
+# publicado de Tapir: quien los relee tiene que hacerlo sin validar la respuesta.
+DETALLES_P17 = json.loads(r'''{"Text": {"type": "Text", "floorIndex": 0, "layerIndex": 42, "drawIndex": 10, "id": "", "details": {"position": {"x": 1, "y": 9}, "angle": 0, "height": 3.5, "pen": 86, "justification": "Left", "zCoordinate": 0, "style": {"penIndex": 86, "fontIndex": 156, "bold": true, "italic": false, "underline": false, "justification": "Left", "height": 3.5, "spacing": -1, "angle": 0, "effectStrikeout": false, "effectSuperscript": false, "effectSubscript": false, "effectProtected": false, "widthFactor": 1, "charSpaceFactor": 1, "fixedSize": true, "usedContour": false, "usedFill": false, "contourPenIndex": 65, "fillPenIndex": -1, "anchor": "LeftTop", "fixedAngle": false, "contourOffset": 0, "flipEnabled": true, "textFrameShape": "Rectangle", "textFrameSizeFixed": false, "textFrameFixedWidth": 20, "textFrameFixedHeight": 4, "lineCount": 1, "boxWidth": 25.7883, "boxHeight": 5.50001}, "text": "P17 TEXTO", "paragraphCount": 1, "runs": [{"text": "P17 TEXTO", "penIndex": 86, "fontIndex": 156, "bold": true, "italic": false, "underline": false, "heightOverride": 3.5, "effectStrikeout": false, "effectSuperscript": false, "effectSubscript": false, "effectProtected": false}]}}, "Label": {"type": "Label", "floorIndex": 0, "layerIndex": 7, "drawIndex": 10, "id": "", "details": {"libPart": {"name": "", "parentUnID": {"guid": "00000000-0000-0000-0000-000000000000"}, "ownUnID": {"guid": "00000000-0000-0000-0000-000000000000"}}, "ownerElementId": {"guid": "D046EE6D-0DE7-4F6D-B5F1-FA43C89457C9"}, "ownerElementType": "Door", "begCoordinate": {"x": 3, "y": 0.125}, "midCoordinate": {"x": 4, "y": 1.125}, "endCoordinate": {"x": 5, "y": 1.125}, "hasLeaderLine": true, "labelClass": "Text", "leaderLine": {"penIndex": 85, "lineTypeId": {"guid": "28A7C677-9234-418F-9E4D-D10C22581DF6"}, "contourOffset": 0, "framed": false, "hasLeaderLine": true, "anchorPoint": "Middle", "leaderShape": "Splinear", "squareRootAngle": 1.047197551, "arrowType": "FullArrow15", "arrowVisible": true, "arrowPenIndex": 45, "arrowSize": 2, "hideWithBaseElem": true, "begCoordinate": {"x": 3, "y": 0.125}, "midCoordinate": {"x": 4, "y": 1.125}, "endCoordinate": {"x": 5, "y": 1.125}}, "style": {"penIndex": 76, "fontIndex": 156, "bold": false, "italic": false, "underline": false, "justification": "Left", "height": 3, "spacing": -1, "angle": 0, "effectStrikeout": false, "effectSuperscript": false, "effectSubscript": false, "effectProtected": false, "widthFactor": 1, "charSpaceFactor": 1, "fixedSize": true, "usedContour": false, "usedFill": false, "contourPenIndex": 85, "fillPenIndex": -1, "anchor": "LeftMiddle", "fixedAngle": false, "contourOffset": 0, "flipEnabled": true, "textFrameShape": "Rectangle", "textFrameSizeFixed": false, "textFrameFixedWidth": 20, "textFrameFixedHeight": 4, "lineCount": 1, "boxWidth": 13.496, "boxHeight": 4.71429}, "text": "P17 P1", "paragraphCount": 1, "runs": [{"text": "P17 P1", "penIndex": 76, "fontIndex": 156, "bold": false, "italic": false, "underline": false, "heightOverride": 3, "effectStrikeout": false, "effectSuperscript": false, "effectSubscript": false, "effectProtected": false}]}}, "Line": {"type": "Line", "floorIndex": 0, "layerIndex": 44, "drawIndex": 9, "id": "", "details": {"begCoordinate": {"x": 0, "y": 10}, "endCoordinate": {"x": 2, "y": 10}, "roomSeparator": false, "linePenIndex": 62, "lineTypeId": {"guid": "28A7C677-9234-418F-9E4D-D10C22581DF6"}, "zCoordinate": 0}}, "Arc": {"type": "Arc", "floorIndex": 0, "layerIndex": 44, "drawIndex": 9, "id": "", "details": {"origin": {"x": 0, "y": 10}, "radius": 0.9, "angle": 0, "ratio": 1, "begAngle": 0, "endAngle": 1.570796327, "reflected": false, "roomSeparator": false, "linePenIndex": 62, "lineTypeId": {"guid": "28A7C677-9234-418F-9E4D-D10C22581DF6"}, "zCoordinate": 0}}, "Hatch": {"type": "Hatch", "floorIndex": 0, "layerIndex": 44, "drawIndex": 6, "id": "TRAM - 001", "details": {"coordinates": [{"x": 3, "y": 10}, {"x": 3.5, "y": 10}, {"x": 3.5, "y": 10.25}, {"x": 3, "y": 10.25}, {"x": 3, "y": 10}], "holes": [], "contourPenIndex": 2, "fillPenIndex": 82, "fillBackgroundPenIndex": -1, "fillId": {"guid": "3C9214D0-F26B-423A-BC3F-C01A7D06A186"}, "buildingMaterialId": {"guid": "00000000-0000-0000-0000-000000000000"}, "roomSpecial": 0, "showArea": true, "zCoordinate": 0}}}''')
 
 
 def _guid():
@@ -35,6 +41,8 @@ class SimuladorNavegador:
         self.raiz_mapa_vistas = self._nuevo("FolderItem", "???", None, "vistas")
         self.raiz_vistas = self._nuevo("FolderItem", "Caso Patrón", self.raiz_mapa_vistas, "vistas")
         self.ventana = "StoryItem"
+        self.ventana_db = "piso:0"      # dónde crea y borra Archicad: la base de datos de la ventana activa
+        self.dibujos = {}               # guid -> {"tipo", "db", "datos"}: textos, etiquetas, líneas, arcos y tramas
         self._pisos_hechos = set()
 
     def _nuevo(self, tipo, nombre, padre, mapa, **extra):
@@ -138,7 +146,73 @@ class SimuladorNavegador:
         if i is None:
             return {"success": False, "error": {"code": -1, "message": "Failed to change window"}}
         self.ventana = i["type"]
+        origen = self.items.get(i["source"]) if i["source"] else i
+        if origen["type"] == "StoryItem":
+            self.ventana_db = "piso:" + origen["prefix"]
+        elif origen["type"] == "SectionItem":
+            self.ventana_db = "db:" + origen["corte"]
+        else:
+            self.ventana_db = "db:" + origen["guid"]
         return {"success": True}
+
+    # --- dibujo 2D en la ventana activa (P17) ---------------------------------------------------------
+    def _crear_dibujos(self, tipo, lista):
+        salida = []
+        for d in lista:
+            if tipo == "Label" and not (d.get("text") or d.get("runs")):
+                salida.append(self._err("Missing 'text' (or 'runs') parameter"))
+                continue
+            g = _guid()
+            db = self.ventana_db
+            piso = d.get("floorIndex", d.get("floorInd"))
+            if piso is not None and db.startswith("piso:"):
+                db = f"piso:{int(piso)}"
+            self.dibujos[g] = {"tipo": tipo, "db": db, "datos": dict(d)}
+            salida.append({"elementId": {"guid": g}})
+        return {"elements": salida}
+
+    def _CreateTexts(self, p):
+        return self._crear_dibujos("Text", p["textsData"])
+
+    def _CreateLabels(self, p):
+        return self._crear_dibujos("Label", p["labelsData"])
+
+    def _CreateLineElements(self, p):
+        return self._crear_dibujos("Line", p["linesData"])
+
+    def _CreateArcs(self, p):
+        return self._crear_dibujos("Arc", p["arcsData"])
+
+    def _CreateHatches(self, p):
+        return self._crear_dibujos("Hatch", p["hatchesData"])
+
+    def detalle_dibujo(self, g):
+        e = self.dibujos[g]
+        d = e["datos"]
+        salida = copy.deepcopy(DETALLES_P17[e["tipo"]])
+        det = salida["details"]
+        if e["tipo"] == "Text":
+            det["position"] = {"x": d["coordinate"]["x"], "y": d["coordinate"]["y"]}
+            det["text"] = det["runs"][0]["text"] = d["text"]
+        elif e["tipo"] == "Line":
+            det.update(begCoordinate=d["begCoordinate"], endCoordinate=d["endCoordinate"])
+        elif e["tipo"] == "Arc":
+            det.update(origin=d["origin"], radius=d["radius"], begAngle=d["begAngle"], endAngle=d["endAngle"])
+        elif e["tipo"] == "Hatch":
+            det["coordinates"] = d["coordinates"] + d["coordinates"][:1]
+        elif e["tipo"] == "Label":
+            det["text"] = det["runs"][0]["text"] = d["text"]
+        return salida
+
+    def borrar_dibujos(self, guids):
+        """Archicad solo borra lo que está en la ventana activa; lo demás falla."""
+        hechos = []
+        for g in guids:
+            e = self.dibujos.get(g)
+            if e is not None and e["db"] == self.ventana_db:
+                del self.dibujos[g]
+                hechos.append(g)
+        return hechos
 
     def _CreateSections(self, p):
         salida = []
@@ -184,9 +258,12 @@ class SimuladorNavegador:
 
     def borrar_elementos(self, guids):
         """Lo que DeleteElements hace con las secciones; None si la ventana no deja borrar."""
-        if self.ventana != "StoryItem":
+        # Los textos, líneas y tramas sí se borran en su ventana (P17); lo demás solo con una planta delante.
+        if self.ventana != "StoryItem" and any(g not in self.dibujos for g in guids):
             return False
         for g in guids:
             if (s := self.secciones.pop(g, None)) is not None:
                 self._borrar(s["item"])
+                # Con la sección se va lo que estaba dibujado dentro.
+                self.dibujos = {k: e for k, e in self.dibujos.items() if e["db"] != "db:" + g}
         return True

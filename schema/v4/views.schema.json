@@ -45,7 +45,7 @@
       "additionalProperties": false
     },
     "anotacion": {
-      "description": "Coordenadas en el sistema del modelo (plantas) o del plano de la vista (vistas de dibujo).",
+      "description": "Coordenadas 2D de la vista: plantas en x, y del modelo; secciones, alzados y detalles en (distancia por la derecha de la vista desde el origen del modelo, cota), como dibuja Archicad dentro de una sección (P17); vistas de dibujo y leyendas en sus propias x, y.",
       "oneOf": [
         {
           "type": "object",

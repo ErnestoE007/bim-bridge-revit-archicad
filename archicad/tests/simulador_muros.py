@@ -228,6 +228,10 @@ class SimuladorMuros:
             # P16: con una sección delante, Archicad no borra nada.
             return {"executionResults": [{"success": False, "error": {"code": -2130313215, "message": "Failed to delete the element."}}
                                          for _ in p["elements"]]}
+        dibujos = set(self.navegador.borrar_dibujos([e["elementId"]["guid"] for e in p["elements"]]))
+        if any(e["elementId"]["guid"] in self.navegador.dibujos for e in p["elements"]):
+            # Un texto o una línea de otra ventana: Archicad no lo encuentra.
+            return {"executionResults": [{"success": e["elementId"]["guid"] in dibujos} for e in p["elements"]]}
         for e in p["elements"]:
             g = e["elementId"]["guid"]
             if self.muros.pop(g, None) is not None:
@@ -281,6 +285,9 @@ class SimuladorMuros:
         salida = []
         for e in p["elements"]:
             g = e["elementId"]["guid"]
+            if g in self.navegador.dibujos:
+                salida.append(self.navegador.detalle_dibujo(g))
+                continue
             if g in self.losas or g in self.cubiertas:
                 salida.append(self._detalle_losa_o_cubierta(g))
                 continue
@@ -327,6 +334,9 @@ class SimuladorMuros:
         cajas = []
         for e in p["elements"]:
             g = e["elementId"]["guid"]
+            if g in self.navegador.dibujos:
+                salida.append(self.navegador.detalle_dibujo(g))
+                continue
             if g in self.losas or g in self.cubiertas:
                 cajas.append({"boundingBox3D": self.caja_losa_o_cubierta(g)})
                 continue

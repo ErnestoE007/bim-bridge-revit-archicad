@@ -249,3 +249,23 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
   clasificación está probada solo con el paquete de pruebas. Guardado 20:36.
 - Pendiente: elegir los parámetros desde la ventana de Revit (hoy se editan en `config/parameters_whitelist.json`),
   opciones de diseño, propiedades IFC y campos calculados como expresiones.
+
+## Fase 14 · Vistas y anotaciones · probada en tu equipo (28 y 29-oct-2026)
+- Vistas (`vistas.py`, `ExportadorVistas.cs`, views.json): 16 vistas, 0 errores, en Mapa de Vistas → «Revit»/{Plantas,
+  Secciones, Alzados, Detalles, Hojas de trabajo}. P16d: GetViewSettings devuelve renovationFilterGuid como
+  {"guid": …} → `validacion_tapir._corregir`. P16e: la raíz del PublicViewMap envuelve la carpeta del proyecto;
+  `carpeta()` baja a ella. Guardado 21:00 del 28-oct.
+- Prueba P17 (`spikes/p17_anotaciones.py`): CreateTexts (coordenada + floorIndex, altura en mm), CreateLabels (exige
+  texto; con parentElementId es asociativa y Archicad lleva begCoordinate al elemento), CreateLineElements, CreateArcs y
+  CreateHatches dibujan en la ventana activa (planta, sección u hoja de trabajo); DeleteElements también. En una sección
+  x = distancia a lo largo de su derecha desde el origen del modelo, y = cota absoluta. GetDetailsOfElements de Line,
+  Arc y Hatch no cumple el esquema publicado de Tapir: se lee sin validar.
+- Revit: `ExportadorAnotaciones.cs` + `Anotaciones.cs` (ProyectorVista planta/corte/dibujo) → `views[].annotations`
+  con texto, etiqueta, cota, línea de detalle y región rellena.
+- Archicad: `bimbridge_ac/anotaciones.py`, etapa «Anotaciones». Estado de mapeo con `kind: annotation` y `place`
+  (`piso:N` o `db:<guid>`); al reimportar se deja lo igual y se borra y rehace lo cambiado. Se omiten las cotas y las
+  etiquetas de habitación.
+- Resultado en tu equipo: 9 creadas (4 textos, 5 etiquetas asociadas), 6 omitidas (4 etiquetas de habitación, 2 cotas),
+  0 errores. Guardado 10:39 del 29-oct. Su Revit tiene texto/etiquetas repetidos 4 veces; el texto de etiqueta de Revit
+  llega con los valores pegados («2.10000.9000»).
+- Siguiente del plan: hojas → planos (Layouts).

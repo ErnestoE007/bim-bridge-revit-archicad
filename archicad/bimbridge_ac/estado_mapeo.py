@@ -91,8 +91,9 @@ class EstadoMapeo:
         return sorted(u for u, e in self.entradas.items() if e["kind"] == tipo and u not in unique_ids_actuales)
 
     def registrar(self, elemento: dict, archicad_guid: str, comando: str, tipo: str = "element",
-                  origen: str | None = None) -> None:
-        """`origen`: en las vistas, la sección o la hoja de trabajo de la que sale el clon del Mapa de Vistas."""
+                  origen: str | None = None, lugar: str | None = None) -> None:
+        """`origen`: en las vistas, la sección o la hoja de trabajo de la que sale el clon del Mapa de Vistas.
+        `lugar`: en las anotaciones, dónde se dibujó («piso:0» o «db:<GUID>»), para poder borrarla allí."""
         self.entradas[elemento["uniqueId"]] = {
             "archicadGuid": archicad_guid,
             "kind": tipo,
@@ -104,6 +105,8 @@ class EstadoMapeo:
         }
         if origen:
             self.entradas[elemento["uniqueId"]]["sourceGuid"] = origen
+        if lugar:
+            self.entradas[elemento["uniqueId"]]["place"] = lugar
 
     def olvidar(self, unique_id: str) -> None:
         self.entradas.pop(unique_id, None)
