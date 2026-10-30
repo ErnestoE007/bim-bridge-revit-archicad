@@ -340,4 +340,18 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
 - Resultado en tu equipo: 63 creados o actualizados, 0 errores; puertas con «Superficie de paso» 1,89 y «Anchura»
   0,90; la cama en «Conjunto de opciones 1 · A - Cama al norte». Guardado 16:42 del 29-oct. Pruebas: Python 291,
   C# 111.
-- Siguiente del plan: revisiones en las hojas.
+- Siguiente del plan: revisiones en las hojas (hecho, ver abajo).
+
+## Revisiones de las hojas · probadas en tu equipo (30-oct-2026)
+- Tapir 1.7.x solo LEE revisiones (GetDocumentRevisions, GetRevisionIssues, GetRevisionChanges…): no hay forma de
+  crear Emisiones ni Cambios. Las revisiones van como tabla dibujada: `tablas.de_revisiones(hojas)` crea una tabla
+  sintética por hoja (Nº, Fecha, Descripción, Emitida por/a si hay) que pasa por Vistas, Anotaciones y Planos como
+  las de Revit. UniqueId sintético = el de la hoja con su número de elemento XOR 0xFFFFFFFF (el contrato exige forma
+  Revit). `lugar_revisiones`: donde `revisionSchedule` (nuevo en sheets.json: ScheduleSheetInstance con
+  IsTitleblockRevisionSchedule) o esquina superior derecha del papel a 10 mm.
+- Nubes: `RevisionCloud` → anotación `revisionCloud` (curvas del boceto, revisionNumber, arcLength de
+  RevisionSettings.RevisionCloudSpacing). Archicad: CreatePolylines cerrada; cada tramo en festones de arcLength ×
+  escala, arcAngle 2π/3 con signo = sentido del contorno (positivo = a la derecha de la cuerda; antihorario → fuera).
+  P21 (`spikes/p21_nube.py`) lo comprobó en su Archicad. Etiqueta de una nube → texto suelto.
+- Resultado: tabla de A-101 en su sitio, 0 errores; guardado 13:25. Pruebas: Python 293, C# 111.
+- Siguiente del plan: vía híbrida (Fase 17).

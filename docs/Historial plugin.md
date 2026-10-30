@@ -1,6 +1,6 @@
 # Historial del plugin BIM Bridge · Revit 2026 → Archicad 29
 
-Última actualización: 29 de octubre de 2026 (propiedades: parámetros elegidos en Revit, campos de tablas, calculados y opciones de diseño).
+Última actualización: 30 de octubre de 2026 (revisiones de las hojas).
 
 Este documento resume todo lo que se ha hecho en el puente que pasa un modelo de Revit 2026 a Archicad 29: para qué
 sirve, cómo se usa, qué se construyó en cada etapa, qué se probó en tu equipo, qué limitaciones se encontraron y qué
@@ -289,6 +289,20 @@ tuberías y 2 conductos de prueba).
     el error queda solo en ese elemento.
   - Mover un elemento a una opción de diseño ya no hace que se rehaga en la siguiente importación.
 
+### Revisiones de las hojas · 30-oct-2026
+
+- Archicad 29 no deja crear Emisiones ni Cambios de su Gestor de Revisiones desde fuera (Tapir solo los lee), así que
+  las revisiones llegan **dibujadas**: cada hoja de Revit con revisiones lleva en su Plano una tabla **«Revisiones»**
+  con Nº, fecha y descripción (y «Emitida por» / «Emitida a» si se rellenaron en Revit), en el orden de Revit.
+- La tabla se coloca donde el cajetín de Revit tiene su tabla de revisiones; si el cajetín no la tiene (como tu
+  «A1 vacío»), va en la esquina superior derecha del papel, a 10 mm del borde. Además queda como hoja de trabajo
+  «Tabla - Revisiones <número de hoja>» en Revit → Tablas.
+- Las **nubes de revisión** de las vistas de Revit llegan como polilíneas cerradas con festones hacia fuera, del
+  mismo tamaño de festón que en Revit; su etiqueta va como texto. Tu modelo no tiene nubes: se probó dibujando una de
+  prueba en la planta baja (y se borró).
+- Es una copia fija, como las tablas: al volver a exportar e importar se redibuja sin duplicarse.
+- **Resultado:** tabla de A-101 (revisiones 2 y 3) en su sitio, 0 errores. Guardado a las 13:25 del 30-oct-2026.
+
 ---
 
 ## 4. Limitaciones encontradas (no dependen del plugin)
@@ -309,6 +323,7 @@ tuberías y 2 conductos de prueba).
 | Título de los dibujos | Archicad pone título a cada dibujo de un Plano. | Las tablas se colocan sin título, como en Revit. |
 | Planos | Archicad solo deja cambiar el tamaño en los Planos Maestros y no coloca el dibujo donde se le pide (depende de la vista). | Se elige el Maestro del tamaño de la hoja y, tras colocar cada dibujo, se lleva a su sitio y se comprueba. |
 | Capas ocultas o bloqueadas | Archicad no deja cambiar ni terminar de crear elementos en capas ocultas o bloqueadas por la combinación de capas. | Todas se abren durante la importación y luego quedan como estaban. |
+| Revisiones | Archicad no deja crear Emisiones ni Cambios por API (Tapir solo los lee). | Cada hoja lleva su tabla de revisiones dibujada en el Plano y las nubes van como polilíneas con festones. |
 | Propiedades IFC | La orden de Tapir para escribir propiedades IFC solo existe para Archicad 25 a 27. | No se trasladan; los mismos datos llegan como propiedades del grupo «Revit». |
 | Opciones de diseño | Archicad no deja borrar conjuntos ni opciones por API. | Se buscan por nombre y se reutilizan en cada importación. |
 | Fórmulas de campos calculados | Revit no deja leer la fórmula de un campo calculado. | Llega el valor calculado (copia fija, se actualiza al volver a exportar). |
@@ -324,7 +339,7 @@ hueco en muro y el patinillo están duplicados (ID 168507/168788 y 168514/168795
 
 Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío:
 
-- **Lado Archicad (Python):** 291 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
+- **Lado Archicad (Python):** 293 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
   viabilidad (P4 a P19).
 - **Lado Revit (C#):** 111 pruebas.
 
@@ -336,8 +351,7 @@ Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\s
 
 | Etapa | Qué hará |
 |---|---|
-| Revisiones en las hojas | Hoy se avisa; falta pasarlas al Plano. **Es la siguiente.** |
-| Vía híbrida | Lo que no se puede crear nativo (opción IFC, etc.). |
+| Vía híbrida | Lo que no se puede crear nativo (opción IFC), modelos vinculados, vistas como DWG/PDF y fases. **Es la siguiente.** |
 | Reimportación incremental | Actualizar solo lo que cambió en Revit. |
 | Interfaz completa y prueba con usuarios | Pulir la interfaz y probarla con teclado. |
 
