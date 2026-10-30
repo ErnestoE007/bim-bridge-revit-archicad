@@ -127,7 +127,8 @@ public sealed class FilaProgreso : Observable
 
 /// <summary>Lo que el usuario eligió al pulsar Exportar.</summary>
 public sealed record EleccionExportacion(
-    IReadOnlySet<string> Categorias, OrigenCoordenadas Origen, string Carpeta, bool AbrirEnArchicad, ListaBlanca? Parametros = null);
+    IReadOnlySet<string> Categorias, OrigenCoordenadas Origen, string Carpeta, bool AbrirEnArchicad, ListaBlanca? Parametros = null,
+    bool PorIfc = false);
 
 /// <summary>Un parámetro que tienen los elementos de una categoría (Cantidad: en cuántos de la muestra tiene valor).</summary>
 public sealed record ParametroEnUso(string Categoria, string Nombre, int Cantidad);
@@ -163,6 +164,7 @@ public sealed class AsistenteModelo : Observable
     private OrigenCoordenadas _origen;
     private string _carpeta;
     private bool _abrirEnArchicad;
+    private bool _porIfc;
     private bool _exportando;
     private bool _terminado;
     private string? _mensajeFinal;
@@ -175,6 +177,7 @@ public sealed class AsistenteModelo : Observable
         _origen = prefs.Origen;
         _carpeta = string.IsNullOrWhiteSpace(prefs.Carpeta) ? datos.CarpetaPorDefecto : prefs.Carpeta!;
         _abrirEnArchicad = prefs.AbrirEnArchicad && datos.MotivoSinArchicad is null;
+        _porIfc = prefs.PorIfc;
 
         Grupos = Catalogo.Grupos.Select(g => new GrupoCategorias
         {
@@ -382,6 +385,9 @@ public sealed class AsistenteModelo : Observable
         : $"Al terminar, abrir la importación en Archicad (no disponible: {_datos.MotivoSinArchicad})";
     public bool AbrirEnArchicad { get => _abrirEnArchicad; set => Poner(ref _abrirEnArchicad, value && PuedeAbrirEnArchicad); }
 
+    /// <summary>Muros cortina y barandillas por IFC (Archicad los fusiona) en vez de como Forma.</summary>
+    public bool PorIfc { get => _porIfc; set => Poner(ref _porIfc, value); }
+
     public string RutaPaquete(string titulo) => Path.Combine(Carpeta, PaqueteProyecto.NombreCarpeta(titulo));
 
     // Parámetros que viajan como propiedades de Archicad (config/parameters_whitelist.json).
@@ -501,6 +507,7 @@ public sealed class AsistenteModelo : Observable
             lineas.Add($"Origen: {TextoOrigen(Origen)}.");
             lineas.Add($"Paquete: {RutaPaquete(_datos.TituloModelo)}");
             if (AbrirEnArchicad) lineas.Add("Al terminar se abre la importación en Archicad.");
+            if (PorIfc) lineas.Add("Muros cortina y barandillas van por IFC.");
             return lineas;
         }
     }
@@ -550,7 +557,7 @@ public sealed class AsistenteModelo : Observable
         Progreso.Clear();
         foreach (var e in etapas) Progreso.Add(new FilaProgreso { Nombre = e });
         Exportando = true;
-        return new EleccionExportacion(Marcadas, Origen, Carpeta, AbrirEnArchicad, ListaElegida());
+        return new EleccionExportacion(Marcadas, Origen, Carpeta, AbrirEnArchicad, ListaElegida(), PorIfc);
     }
 
     public void PedirCancelacion()
@@ -577,6 +584,7 @@ public sealed class AsistenteModelo : Observable
             Origen = Origen,
             Carpeta = Carpeta == _datos.CarpetaPorDefecto ? null : Carpeta,
             AbrirEnArchicad = AbrirEnArchicad,
+            PorIfc = PorIfc,
         };
     }
 

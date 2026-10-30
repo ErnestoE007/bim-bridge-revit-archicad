@@ -12,6 +12,7 @@ public sealed record Preferencias
     public OrigenCoordenadas Origen { get; init; } = OrigenCoordenadas.ProjectBasePoint;
     public string? Carpeta { get; init; }
     public bool AbrirEnArchicad { get; init; } = true;
+    public bool PorIfc { get; init; }
 
     private static readonly JsonSerializerOptions Opciones = new()
     {

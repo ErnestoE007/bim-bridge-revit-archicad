@@ -381,7 +381,17 @@ public sealed class ExportarCommand : IExternalCommand
         }
 
         progreso.Avanzar(12, 0, "Leyendo…");
+        // Vía IFC: muros cortina y barandillas salen en un IFC propio y no como Forma.
+        IReadOnlyList<ElementoIfc> elementosIfc = [];
+        // Los vínculos no: su IFC saldría en sus propias coordenadas, no en las del anfitrión.
+        if (eleccion.PorIfc && marcoVinculo is null)
+        {
+            elementosIfc = ExportadorIfc.Elementos(doc,
+                datos.Muros.Where(m => m.Clase == "Curtain").Select(m => m.UniqueId).Concat(datos.Barandillas.Select(b => b.UniqueId)));
+            datos = datos with { Muros = datos.Muros.Where(m => m.Clase != "Curtain").ToList(), Barandillas = [] };
+        }
         var modelo = PaqueteProyecto.Modelo(datos);
+        Ifc.Anadir(modelo, elementosIfc);
         // Los campos de las tablas viajan siempre, para que los Listados de Archicad los tengan; los calculados, con el
         // valor que muestra Revit en cada fila.
         var elementos = PaqueteParametros.Elementos(modelo);
@@ -404,6 +414,15 @@ public sealed class ExportarCommand : IExternalCommand
             {
                 progreso.Avanzar(13, 20, "Vistas 3D y con cotas como PDF/DWG…");
                 (vistas, avisosExternos) = ExportadorVistasExternas.Exportar(doc, vistas, temporal);
+            }
+            if (elementosIfc.Count > 0)
+            {
+                progreso.Avanzar(13, 40, "Muros cortina y barandillas en IFC…");
+                if (ExportadorIfc.Exportar(doc, elementosIfc, temporal, eleccion.Origen) is { } fallo)
+                {
+                    avisosExternos = [.. avisosExternos, $"El IFC de muros cortina y barandillas no se pudo exportar: {fallo}"];
+                    modelo.Remove("ifcFile");
+                }
             }
             escritor.Escribir("model.json", "model", modelo);
             if (vistas.Count > 0) escritor.Escribir(PaqueteVistas.Archivo, "views", PaqueteVistas.Documento(vistas));

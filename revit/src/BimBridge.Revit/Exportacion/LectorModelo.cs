@@ -103,7 +103,7 @@ public static class LectorModelo
         {
             var cuantos = n == 1 ? "1 muro" : $"{n} muros";
             if (tipo.Kind == WallKind.Curtain)
-                avisos.Add(("OST_Walls", $"\"{tipo.Name}\" ({cuantos}) es muro cortina: llega a Archicad como Forma con su cuerpo exacto, no como muro cortina editable."));
+                avisos.Add(("OST_Walls", $"\"{tipo.Name}\" ({cuantos}) es muro cortina: llega a Archicad como Forma con su cuerpo exacto, no como muro cortina editable (o como objeto IFC, con sus paneles y montantes, si marcas «por IFC» en el paso 3)."));
             else if (tipo.Kind == WallKind.Stacked)
                 avisos.Add(("OST_Walls", $"\"{tipo.Name}\" ({cuantos}) es muro apilado: llega a Archicad como un muro por miembro."));
         }

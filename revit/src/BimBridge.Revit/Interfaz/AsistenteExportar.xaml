@@ -193,6 +193,13 @@
                     </CheckBox>
                 </Border>
                 <Border Style="{StaticResource Tarjeta}">
+                    <CheckBox IsChecked="{Binding PorIfc}"
+                              AutomationProperties.Name="Muros cortina y barandillas por IFC en vez de como Forma">
+                        <TextBlock TextWrapping="Wrap"
+                                   Text="Muros cortina y barandillas por IFC: Archicad los fusiona desde un IFC de Revit (objetos IFC con sus montantes, paneles y barrotes) en vez de como Forma exacta" />
+                    </CheckBox>
+                </Border>
+                <Border Style="{StaticResource Tarjeta}">
                     <StackPanel>
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Style="{StaticResource Suave}" Text="{Binding ResumenParametros}" />

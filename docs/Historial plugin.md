@@ -322,7 +322,17 @@ tuberías y 2 conductos de prueba).
   uno para ponerlo a mano con Archivo → Contenido Externo → Colocar Dibujo Externo…
 - **Resultado:** la «Estructura vecina» (3 muros) llegó en su sitio como módulo vinculado; {3D} como PDF y la
   planta baja como DWG; 0 errores; tu proyecto quedó guardado a las 15:44 del 30-oct-2026.
-- **Falta de esta etapa:** la opción de llevar categorías concretas (muro cortina, barandillas) por IFC.
+- **Muros cortina y barandillas por IFC.** En el paso 3 del asistente de Revit hay una casilla nueva, «Muros cortina
+  y barandillas por IFC». Marcada, Revit los exporta en un IFC propio dentro del paquete (`ifc\elementos.ifc`) en vez
+  de como Forma, y Archicad los fusiona como **objetos IFC** con sus paneles, montantes y barrotes dentro. Llegan a su
+  piso, en la capa de BIM Bridge de su categoría («Muros - Exteriores», «Barandillas») y con sus parámetros de Revit
+  como propiedades. Al pasar a IFC se borran las Formas de antes; al volver a importar, se borra lo fusionado la vez
+  anterior y se fusiona de nuevo, sin duplicar.
+- **Resultado del IFC:** el muro cortina y las 4 barandillas llegaron como 5 objetos IFC exactamente donde estaban
+  sus Formas (diferencia máxima 4 mm); 0 errores; la segunda importación dejó el mismo número de elementos (232). Tu
+  proyecto quedó guardado a las 16:11 del 30-oct-2026. La fusión deja en la lista de capas dos capas vacías que
+  inventa el traductor IFC de Archicad («A-GLAZ-CURT-OTLN.Modelo IFC» y «A-FLOR-HRAL-OTLN.Modelo IFC»); se pueden
+  borrar a mano en Opciones → Atributos del Elemento → Capas (Vistas de Modelo)….
 
 ---
 
@@ -348,6 +358,7 @@ tuberías y 2 conductos de prueba).
 | Propiedades IFC | La orden de Tapir para escribir propiedades IFC solo existe para Archicad 25 a 27. | No se trasladan; los mismos datos llegan como propiedades del grupo «Revit». |
 | Fases | Archicad no tiene fases sino estado de reforma por elemento, y Tapir no deja ponerlo. | Cada elemento lleva su fase y su estado de reforma como propiedad; el informe explica cómo ponerlo con Buscar y seleccionar. |
 | Cambiar de proyecto | Archicad abre otro proyecto sin preguntar y descarta lo que no esté guardado. | Antes de abrir el archivo de un vínculo, BIM Bridge guarda tu proyecto (y lo vuelve a guardar al final). |
+| IFC fusionado | Archicad crea capas propias al fusionar un IFC y no deja borrar capas por API. Con la base de coordenadas por defecto de Revit, el IFC llegaba girado y desplazado. | Los objetos se pasan a la capa de BIM Bridge (las capas del IFC quedan vacías). Revit exporta el IFC con la misma base que el origen elegido. |
 | Dibujos externos | Tapir no coloca DWG ni PDF. | Se exportan en el paquete y el informe da la ruta para colocarlos a mano. |
 | Opciones de diseño | Archicad no deja borrar conjuntos ni opciones por API. | Se buscan por nombre y se reutilizan en cada importación. |
 | Fórmulas de campos calculados | Revit no deja leer la fórmula de un campo calculado. | Llega el valor calculado (copia fija, se actualiza al volver a exportar). |
@@ -363,9 +374,9 @@ hueco en muro y el patinillo están duplicados (ID 168507/168788 y 168514/168795
 
 Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío:
 
-- **Lado Archicad (Python):** 304 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
-  viabilidad (P4 a P22).
-- **Lado Revit (C#):** 122 pruebas.
+- **Lado Archicad (Python):** 312 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
+  viabilidad (P4 a P23).
+- **Lado Revit (C#):** 124 pruebas.
 
 Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\spikes\`.
 
@@ -375,8 +386,7 @@ Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\s
 
 | Etapa | Qué hará |
 |---|---|
-| Vía híbrida (resto) | Opción de llevar categorías concretas por IFC. **Es la siguiente.** |
-| Reimportación incremental | Actualizar solo lo que cambió en Revit. |
+| Reimportación incremental | Actualizar solo lo que cambió en Revit. **Es la siguiente.** |
 | Interfaz completa y prueba con usuarios | Pulir la interfaz y probarla con teclado. |
 
 Pendiente menor: copiar los agentes de `agentes\` a `.claude\agents\` (no se puede hacer desde aquí) e iniciar git

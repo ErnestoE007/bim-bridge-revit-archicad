@@ -356,7 +356,7 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
 - Resultado: tabla de A-101 en su sitio, 0 errores; guardado 13:25. Pruebas: Python 293, C# 111.
 - Siguiente del plan: vía híbrida (Fase 17).
 
-## Fase 17 · Vía híbrida: fases, vinculados y DWG/PDF · probada en tu equipo (30-oct-2026)
+## Fase 17 · Vía híbrida: fases, vinculados, DWG/PDF e IFC · probada en tu equipo (30-oct-2026)
 - Fases: `Fases.cs` + `ExportadorFases` → parámetros «Fase de creación», «Fase de derribo», «Estado de reforma»
   (respecto a la última fase) y `model.phases`. Tapir no fija el estado de reforma (SetDetailsOfElements no lo
   tiene; renovationFilterGuid solo se lee): `propiedades.pasos_reforma` lo explica en el informe.
@@ -376,6 +376,19 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
   (Archivo → Contenido Externo → Colocar Dibujo Externo…). El DWG de una planta con vínculo trae además el DWG del
   vínculo (xref) y un .pcp.
 - Resultado: Estructura vecina (3 muros) colocada y actualizada sin duplicar; {3D}.pdf y Planta baja.dwg; 0
-  errores; .pln guardado 15:44. Pruebas: Python 304, C# 122.
-- Falta de la fase: IFC por categorías.
+  errores; .pln guardado 15:44.
+- IFC (casilla del paso 3, `Preferencias.PorIfc`): muros cortina y barandillas salen de `walls`/`railings` a
+  `elements.ifc` (`Ifc.cs`: GlobalId = `ExportUtils.GetExportId` comprimido) y `ExportadorIfc` escribe
+  `ifc/elementos.ifc` (IFC2x3 CV2, vista 3D aislada en transacción deshecha, opción `SitePlacement` =
+  `BaseIfc(origen)`: Project/Shared/Internal). Los vínculos nunca van por IFC. Archicad (`ifc.py`, etapa «Elementos
+  por IFC» antes de propiedades): borra lo previo (Forma o IFC, y las piezas `uid#ifc-N`) → IFCFileOperation merge →
+  diferencia de GetAllElements → GetIFCIdsOfElements.externalIFCId subido por IfcRelAggregates/IfcRelNests hasta el
+  GlobalId de Revit → capa de `capa_para` con SetDetailsOfElements → estado. `importacion._sin_los_de_ifc` quita
+  esos uid de los «eliminados» de muros y escaleras.
+- P23 (`spikes/p23_ifc.py`): merge = 1 Objeto por elemento IFC (el muro cortina con su panel dentro y externalIFCId
+  del panel); capas nuevas «….Modelo IFC»; con la base por defecto llegaba girado ~12° y +3 m en z; con
+  SitePlacement=Project coincide con las Formas (≤4 mm). Revierte reabriendo el .pln.
+- Resultado IFC: 5 objetos, 0 errores, reimportación sin duplicar (232 elementos); .pln guardado 16:11. Pruebas:
+  Python 312, C# 124.
+- Siguiente: reimportación incremental.
 

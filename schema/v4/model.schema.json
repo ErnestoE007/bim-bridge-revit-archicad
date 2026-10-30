@@ -14,6 +14,7 @@
     "parameterDefinitions": { "type": "array", "items": { "$ref": "#/$defs/definicionParametro" } },
     "phases": { "type": "array", "items": { "type": "object", "properties": { "name": { "type": "string" }, "sequence": { "type": "integer" } }, "required": ["name", "sequence"], "additionalProperties": false } },
     "designOptions": { "type": "array", "items": { "$ref": "#/$defs/opcionDiseno" } },
+    "ifcFile": { "description": "Fase 17: IFC con los elementos de elements.ifc, relativo al paquete.", "type": "string", "pattern": "^ifc/" },
     "groups": { "type": "array", "items": { "$ref": "#/$defs/grupo" } },
     "links": { "type": "array", "items": { "$ref": "#/$defs/vinculo" } },
     "geometries": {
@@ -210,6 +211,7 @@
         "foundations": { "type": "array", "items": { "$ref": "#/$defs/cimentacion" } },
         "stairs": { "type": "array", "items": { "$ref": "#/$defs/escalera" } },
         "railings": { "type": "array", "items": { "$ref": "#/$defs/barandilla" } },
+        "ifc": { "type": "array", "items": { "$ref": "#/$defs/elementoIfc" } },
         "rooms": { "type": "array", "items": { "$ref": "#/$defs/habitacion" } },
         "topography": { "type": "array", "items": { "$ref": "#/$defs/topografia" } },
         "familyInstances": { "description": "Mobiliario, sanitarios, equipos y otras familias cargables.", "type": "array", "items": { "$ref": "#/$defs/ejemplarFamilia" } },
@@ -524,6 +526,13 @@
         "systemName": { "type": ["string", "null"] }
       },
       "required": ["category", "system"],
+      "unevaluatedProperties": false
+    },
+    "elementoIfc": {
+      "description": "Fase 17: elemento que viaja en el IFC del paquete (ifcFile); Archicad lo fusiona y lo busca por su GlobalId.",
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": { "ifcGuid": { "description": "GlobalId IFC (22 caracteres).", "type": "string", "pattern": "^[0-9A-Za-z_$]{22}$" } },
+      "required": ["ifcGuid"],
       "unevaluatedProperties": false
     },
     "omitido": {

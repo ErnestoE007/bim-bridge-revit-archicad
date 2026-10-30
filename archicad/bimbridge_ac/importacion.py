@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from . import (aberturas, anotaciones, atributos, capas, escaleras, estructura, info_proyecto, instalaciones, losas, mobiliario, muros,
+from . import (aberturas, anotaciones, atributos, capas, escaleras, estructura, ifc, info_proyecto, instalaciones, losas, mobiliario, muros,
                opciones, pisos, planos, propiedades, tablas, terreno, ubicacion, vinculos, vistas, zonas)
 from .configuracion import Configuracion, cargar_configuracion
 from .contrato import Paquete, leer_paquete, validar_paquete
@@ -23,7 +23,7 @@ from .informe import UMBRAL_CANTIDAD, Informe
 
 ETAPAS = ("Pisos", "Ubicación", "Información del proyecto", "Atributos", "Muros", aberturas.ETIQUETA, losas.ETIQUETA,
           estructura.ETIQUETA, escaleras.ETIQUETA, zonas.ETIQUETA, mobiliario.ETIQUETA, instalaciones.ETIQUETA,
-          terreno.ETIQUETA, propiedades.ETIQUETA, opciones.ETIQUETA, vistas.ETIQUETA, anotaciones.ETIQUETA, planos.ETIQUETA,
+          terreno.ETIQUETA, ifc.ETIQUETA, propiedades.ETIQUETA, opciones.ETIQUETA, vistas.ETIQUETA, anotaciones.ETIQUETA, planos.ETIQUETA,
           vinculos.ETIQUETA)
 
 
@@ -71,6 +71,7 @@ class Preparacion:
     plan_planos: planos.PlanPlanos = field(default_factory=planos.PlanPlanos)
     plan_opciones: opciones.PlanOpciones = field(default_factory=opciones.PlanOpciones)
     plan_vinculos: vinculos.PlanVinculos = field(default_factory=vinculos.PlanVinculos)
+    plan_ifc: ifc.PlanIfc = field(default_factory=ifc.PlanIfc)
     config: Configuracion | None = None
     # UniqueId de cada muro de Revit → GUID de su muro en Archicad. Lo llena la etapa de muros.
     guid_muros: dict[str, str] = field(default_factory=dict)
@@ -101,6 +102,7 @@ class Preparacion:
             Seccion(mobiliario.ETIQUETA, self.plan_mobiliario.describir(), list(self.plan_mobiliario.avisos)),
             Seccion(instalaciones.ETIQUETA, self.plan_instalaciones.describir(), list(self.plan_instalaciones.avisos)),
             Seccion(terreno.ETIQUETA, self.plan_terreno.describir(), list(self.plan_terreno.avisos)),
+            Seccion(ifc.ETIQUETA, self.plan_ifc.describir(), list(self.plan_ifc.avisos)),
             Seccion(propiedades.ETIQUETA, self.plan_propiedades.describir(), list(self.plan_propiedades.avisos)),
             Seccion(opciones.ETIQUETA, self.plan_opciones.describir(), list(self.plan_opciones.avisos)),
             Seccion(vistas.ETIQUETA, self.plan_vistas.describir(), list(self.plan_vistas.avisos)),
@@ -123,14 +125,14 @@ class Preparacion:
     @property
     def hay_cambios(self) -> bool:
         propias = ("Atributos", "Muros", aberturas.ETIQUETA, losas.ETIQUETA, estructura.ETIQUETA, escaleras.ETIQUETA,
-                   zonas.ETIQUETA, mobiliario.ETIQUETA, instalaciones.ETIQUETA, terreno.ETIQUETA,
+                   zonas.ETIQUETA, mobiliario.ETIQUETA, instalaciones.ETIQUETA, terreno.ETIQUETA, ifc.ETIQUETA,
                    propiedades.ETIQUETA, opciones.ETIQUETA, vistas.ETIQUETA, anotaciones.ETIQUETA, planos.ETIQUETA,
                    vinculos.ETIQUETA)
         return (any(s.lineas for s in self.secciones if s.titulo not in propias)
                 or self.plan_atributos.hay_cambios or self.plan_muros.hay_cambios or self.plan_aberturas.hay_cambios
                 or self.plan_losas.hay_cambios or self.plan_estructura.hay_cambios or self.plan_escaleras.hay_cambios
                 or self.plan_zonas.hay_cambios or self.plan_mobiliario.hay_cambios or self.plan_instalaciones.hay_cambios
-                or self.plan_terreno.hay_cambios or self.plan_vistas.hay_cambios or bool(self.plan_opciones.opciones)
+                or self.plan_terreno.hay_cambios or self.plan_ifc.hay_cambios or self.plan_vistas.hay_cambios or bool(self.plan_opciones.opciones)
                 or self.plan_anotaciones.hay_cambios or self.plan_planos.hay_cambios or bool(self.plan_vinculos.pendientes))
 
     @property
@@ -254,6 +256,11 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
     if elementos.get(terreno.LISTA):
         plan_terreno = terreno.planificar(modelo, config, estado,
                                           terreno.leer_vivos(c) if estado and estado.entradas else set())
+    plan_ifc = ifc.PlanIfc()
+    if elementos.get(ifc.LISTA):
+        plan_ifc = ifc.planificar(modelo, ruta, config, estado,
+                                  ifc.leer_vivos(c) if estado and estado.entradas else set())
+        _sin_los_de_ifc((plan_muros, plan_escaleras), {e["uniqueId"] for e in elementos[ifc.LISTA]})
     plan_vistas = vistas.PlanVistas()
     lista_hojas = (paquete.archivos.get("sheets.json") or {}).get("sheets", [])
     lista_tablas = tablas.de_paquete(paquete.archivos) + tablas.de_revisiones(lista_hojas)
@@ -275,9 +282,22 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
     return Preparacion(ruta, paquete, requisitos, plan_pisos, omitidos, geo_actual, geo_payload, plan_info,
                        plan_atributos, capas_necesarias, plan_muros, plan_aberturas, plan_losas, plan_estructura,
                        plan_escaleras, plan_zonas, plan_mobiliario, plan_instalaciones, plan_terreno, plan_propiedades,
-                       plan_vistas, plan_anotaciones, plan_planos, estado=estado, ruta_estado=destino,
+                       plan_vistas, plan_anotaciones, plan_planos, estado=estado, ruta_estado=destino, plan_ifc=plan_ifc,
                        plan_opciones=opciones.planificar(modelo),
                        plan_vinculos=vinculos.planificar(modelo, ruta, c.tapir("GetProjectInfo")), config=config)
+
+
+def _sin_los_de_ifc(planes, uids: set[str]) -> None:
+    """Lo que ahora llega por IFC no se ha borrado en Revit: no se avisa como eliminado en su etapa de siempre."""
+    for plan in planes:
+        antes = len(plan.eliminados)
+        plan.eliminados = [(u, g) for u, g in plan.eliminados if u.split("#")[0] not in uids]
+        if len(plan.eliminados) == antes:
+            continue
+        plan.avisos = [a for a in plan.avisos if not a.startswith(f"{antes} ")]
+        if plan.eliminados:
+            plan.avisos.append(f"{len(plan.eliminados)} elementos importados antes ya no están en Revit: "
+                               "no se borran en Archicad.")
 
 
 def nuevo_informe(prep: Preparacion) -> Informe:
@@ -299,7 +319,7 @@ def importar(c, prep: Preparacion, informe: Informe, avance: Avance | None = Non
         raise ErrorBimBridge("Los pisos no se pueden aplicar así: " + "; ".join(prep.bloqueos))
 
     etapas = (_pisos, _ubicacion, _info, _atributos, _muros, _aberturas, _losas, _estructura, _escaleras, _zonas,
-              _mobiliario, _instalaciones, _terreno, _propiedades, _opciones, _vistas, _anotaciones, _planos)
+              _mobiliario, _instalaciones, _terreno, _ifc, _propiedades, _opciones, _vistas, _anotaciones, _planos)
     # Archicad no deja crear ni cambiar bien elementos en capas ocultas o bloqueadas (depende de la combinación de capas
     # puesta): se abren todas mientras dura la importación y luego quedan como estaban.
     vistas.abrir_planta(c)          # los elementos del modelo solo se crean con una planta delante
@@ -598,6 +618,39 @@ def _terreno(c, prep: Preparacion, informe: Informe) -> str:
     if not plan.todos and not plan.omitidos:
         return "El paquete no trae terreno"
     return _etapa_de_elementos(c, prep, informe, terreno, plan)
+
+
+def _ifc(c, prep: Preparacion, informe: Informe) -> str:
+    """Antes de las propiedades: los objetos fusionados reciben luego los parámetros de Revit como los demás."""
+    plan = prep.plan_ifc
+    for a in plan.avisos:
+        informe.agregar("skipped", ifc.ETIQUETA, a, name="IFC de Revit")
+    if not plan.hay_cambios:
+        return "El paquete no trae elementos por IFC"
+    resultados, avisos = ifc.aplicar(c, plan)
+    for a in avisos:
+        informe.agregar("skipped", ifc.ETIQUETA, a, name="IFC de Revit")
+    estado = prep.estado
+    bien = 0
+    for r in resultados:
+        p = r.plan
+        avisos_el = "; ".join(r.avisos) or None
+        if r.errores:
+            for texto in r.errores:
+                informe.agregar("error", ifc.ETIQUETA, texto, revit_unique_id=p.uid, name=p.nombre, route="H",
+                                command=ifc.COMANDO, hint=avisos_el)
+            if estado is not None:
+                ifc.olvidar(estado, p.uid)     # lo de antes ya se borró
+            continue
+        informe.agregar("updated" if p.previos else "created", ifc.ETIQUETA, ifc.describir(r), revit_unique_id=p.uid,
+                        name=p.nombre, route="H", archicad_guid=r.guid, command=ifc.COMANDO, hint=avisos_el)
+        bien += 1
+        if estado is not None:
+            ifc.registrar(estado, r)
+    if estado is not None and prep.ruta_estado is not None:
+        prep.ruta_estado.parent.mkdir(parents=True, exist_ok=True)
+        estado.guardar(prep.ruta_estado)
+    return f"{bien} de {len(resultados)}"
 
 
 def _propiedades(c, prep: Preparacion, informe: Informe) -> str:
