@@ -303,6 +303,27 @@ tuberías y 2 conductos de prueba).
 - Es una copia fija, como las tablas: al volver a exportar e importar se redibuja sin duplicarse.
 - **Resultado:** tabla de A-101 (revisiones 2 y 3) en su sitio, 0 errores. Guardado a las 13:25 del 30-oct-2026.
 
+### Vía híbrida: fases, modelos vinculados y vistas como DWG/PDF · 30-oct-2026
+
+- **Fases.** Cada elemento lleva tres propiedades nuevas del grupo «Revit»: **Fase de creación**, **Fase de derribo**
+  (si se derriba) y **Estado de reforma** (Existente, Derribo o Nuevo, según la última fase del proyecto). Archicad
+  no deja poner el estado de reforma desde fuera, así que el informe explica el paso a mano: Edición → Buscar y
+  seleccionar…, criterio «Estado de reforma» igual a Nuevo (o Derribo, o Existente), y con todo seleccionado poner
+  ese estado en la paleta Reforma. En tu modelo los 63 elementos son «Nuevo» (todo está en «Nueva construcción»).
+- **Modelos vinculados.** En el paso 1 del asistente de Revit hay una casilla nueva, «modelos vinculados». Cada
+  vínculo cargado viaja dentro del paquete (carpeta `links`) con su geometría ya en el sitio del anfitrión. Al
+  importar, BIM Bridge **guarda tu proyecto**, crea junto a él la carpeta «Caso Patron - vínculos» con un archivo
+  de Archicad por vínculo («Caso Patron - Estructura vecina.pln»), importa ahí el vínculo, vuelve a tu proyecto y lo
+  coloca como **módulo vinculado** (Archivo → Contenido Externo → Gestor de Módulos Vinculados) en la capa
+  «Revit - Modelos vinculados». Al volver a importar, el módulo se actualiza sin duplicarse. Los proyectos sin
+  guardar o de Teamwork no pueden hacerlo: se avisa.
+- **Vistas que no se traducen enteras.** Las 3D viajan como **PDF** y las que tienen cotas como **DWG** (con sus
+  cotas), en la carpeta `external` del paquete. Tapir no coloca dibujos externos: el informe dice la ruta de cada
+  uno para ponerlo a mano con Archivo → Contenido Externo → Colocar Dibujo Externo…
+- **Resultado:** la «Estructura vecina» (3 muros) llegó en su sitio como módulo vinculado; {3D} como PDF y la
+  planta baja como DWG; 0 errores; tu proyecto quedó guardado a las 15:44 del 30-oct-2026.
+- **Falta de esta etapa:** la opción de llevar categorías concretas (muro cortina, barandillas) por IFC.
+
 ---
 
 ## 4. Limitaciones encontradas (no dependen del plugin)
@@ -325,6 +346,9 @@ tuberías y 2 conductos de prueba).
 | Capas ocultas o bloqueadas | Archicad no deja cambiar ni terminar de crear elementos en capas ocultas o bloqueadas por la combinación de capas. | Todas se abren durante la importación y luego quedan como estaban. |
 | Revisiones | Archicad no deja crear Emisiones ni Cambios por API (Tapir solo los lee). | Cada hoja lleva su tabla de revisiones dibujada en el Plano y las nubes van como polilíneas con festones. |
 | Propiedades IFC | La orden de Tapir para escribir propiedades IFC solo existe para Archicad 25 a 27. | No se trasladan; los mismos datos llegan como propiedades del grupo «Revit». |
+| Fases | Archicad no tiene fases sino estado de reforma por elemento, y Tapir no deja ponerlo. | Cada elemento lleva su fase y su estado de reforma como propiedad; el informe explica cómo ponerlo con Buscar y seleccionar. |
+| Cambiar de proyecto | Archicad abre otro proyecto sin preguntar y descarta lo que no esté guardado. | Antes de abrir el archivo de un vínculo, BIM Bridge guarda tu proyecto (y lo vuelve a guardar al final). |
+| Dibujos externos | Tapir no coloca DWG ni PDF. | Se exportan en el paquete y el informe da la ruta para colocarlos a mano. |
 | Opciones de diseño | Archicad no deja borrar conjuntos ni opciones por API. | Se buscan por nombre y se reutilizan en cada importación. |
 | Fórmulas de campos calculados | Revit no deja leer la fórmula de un campo calculado. | Llega el valor calculado (copia fija, se actualiza al volver a exportar). |
 | Propiedades | Archicad exige un valor por defecto y que la propiedad esté «disponible» para la clasificación del elemento; entiende los números solo con punto decimal; las propiedades Sí/No no aceptan valores desde fuera. | Se crean con valor por defecto, disponibles para todas las clasificaciones, los números se envían con punto y los Sí/No van como texto. |
@@ -339,9 +363,9 @@ hueco en muro y el patinillo están duplicados (ID 168507/168788 y 168514/168795
 
 Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío:
 
-- **Lado Archicad (Python):** 293 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
-  viabilidad (P4 a P19).
-- **Lado Revit (C#):** 111 pruebas.
+- **Lado Archicad (Python):** 304 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
+  viabilidad (P4 a P22).
+- **Lado Revit (C#):** 122 pruebas.
 
 Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\spikes\`.
 
@@ -351,7 +375,7 @@ Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\s
 
 | Etapa | Qué hará |
 |---|---|
-| Vía híbrida | Lo que no se puede crear nativo (opción IFC), modelos vinculados, vistas como DWG/PDF y fases. **Es la siguiente.** |
+| Vía híbrida (resto) | Opción de llevar categorías concretas por IFC. **Es la siguiente.** |
 | Reimportación incremental | Actualizar solo lo que cambió en Revit. |
 | Interfaz completa y prueba con usuarios | Pulir la interfaz y probarla con teclado. |
 

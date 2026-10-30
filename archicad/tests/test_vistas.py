@@ -218,3 +218,19 @@ def test_si_se_borra_la_carpeta_revit_se_rehace_sin_repetir_secciones(paquete):
     assert [it["message"] for it in items if it["status"] == "error"] == []
     assert len(nav.secciones) == 4 and len(nav.vistas()) == 8 + 5
     assert [i["name"] for i in nav.items.values() if i["mapa"] == "vistas" and i["name"].startswith("Revit")] == ["Revit"]
+
+
+def test_las_vistas_3d_y_con_cotas_llegan_como_pdf_o_dwg_para_colocar_a_mano(paquete):
+    doc = _vistas_json(paquete)
+    tres_d = next(v for v in doc["views"] if v["viewType"] == "ThreeD")
+    planta = next(v for v in doc["views"] if v["viewType"] == "FloorPlan")
+    tres_d["externalFile"], planta["externalFile"] = "external/_3D_.pdf", "external/Planta baja.dwg"
+    _guardar_vistas(paquete, doc)
+    (paquete / "external").mkdir()
+    (paquete / "external" / "_3D_.pdf").write_bytes(b"%PDF")
+    (paquete / "external" / "Planta baja.dwg").write_bytes(b"AC1032")
+    _prep, items = _importar(ArchicadFalso(), paquete)
+    externos = [it for it in items if it["status"] == "skipped" and it.get("route") == "H"]
+    assert {it["name"] for it in externos} == {tres_d["name"], planta["name"]}
+    dwg = next(it for it in externos if it["name"] == planta["name"])
+    assert "DWG" in dwg["message"] and "Colocar Dibujo Externo" in dwg["hint"] and "Planta baja.dwg" in dwg["hint"]

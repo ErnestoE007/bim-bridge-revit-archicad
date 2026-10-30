@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import (aberturas, anotaciones, atributos, capas, escaleras, estructura, info_proyecto, instalaciones, losas, mobiliario, muros,
-               opciones, pisos, planos, propiedades, tablas, terreno, ubicacion, vistas, zonas)
+               opciones, pisos, planos, propiedades, tablas, terreno, ubicacion, vinculos, vistas, zonas)
 from .configuracion import Configuracion, cargar_configuracion
 from .contrato import Paquete, leer_paquete, validar_paquete
 from .errores import ErrorArchicad, ErrorBimBridge
@@ -23,7 +23,8 @@ from .informe import UMBRAL_CANTIDAD, Informe
 
 ETAPAS = ("Pisos", "Ubicación", "Información del proyecto", "Atributos", "Muros", aberturas.ETIQUETA, losas.ETIQUETA,
           estructura.ETIQUETA, escaleras.ETIQUETA, zonas.ETIQUETA, mobiliario.ETIQUETA, instalaciones.ETIQUETA,
-          terreno.ETIQUETA, propiedades.ETIQUETA, opciones.ETIQUETA, vistas.ETIQUETA, anotaciones.ETIQUETA, planos.ETIQUETA)
+          terreno.ETIQUETA, propiedades.ETIQUETA, opciones.ETIQUETA, vistas.ETIQUETA, anotaciones.ETIQUETA, planos.ETIQUETA,
+          vinculos.ETIQUETA)
 
 
 class PaqueteNoValido(ErrorBimBridge):
@@ -69,6 +70,8 @@ class Preparacion:
     plan_anotaciones: anotaciones.PlanAnotaciones = field(default_factory=anotaciones.PlanAnotaciones)
     plan_planos: planos.PlanPlanos = field(default_factory=planos.PlanPlanos)
     plan_opciones: opciones.PlanOpciones = field(default_factory=opciones.PlanOpciones)
+    plan_vinculos: vinculos.PlanVinculos = field(default_factory=vinculos.PlanVinculos)
+    config: Configuracion | None = None
     # UniqueId de cada muro de Revit → GUID de su muro en Archicad. Lo llena la etapa de muros.
     guid_muros: dict[str, str] = field(default_factory=dict)
     # Qué elemento de Archicad salió de cada elemento de Revit (para no duplicar al repetir).
@@ -103,6 +106,7 @@ class Preparacion:
             Seccion(vistas.ETIQUETA, self.plan_vistas.describir(), list(self.plan_vistas.avisos)),
             Seccion(anotaciones.ETIQUETA, self.plan_anotaciones.describir()),
             Seccion(planos.ETIQUETA, self.plan_planos.describir(), list(self.plan_planos.avisos)),
+            Seccion(vinculos.ETIQUETA, self.plan_vinculos.describir(), self.plan_vinculos.avisos),
         ]
 
     @property
@@ -120,13 +124,14 @@ class Preparacion:
     def hay_cambios(self) -> bool:
         propias = ("Atributos", "Muros", aberturas.ETIQUETA, losas.ETIQUETA, estructura.ETIQUETA, escaleras.ETIQUETA,
                    zonas.ETIQUETA, mobiliario.ETIQUETA, instalaciones.ETIQUETA, terreno.ETIQUETA,
-                   propiedades.ETIQUETA, opciones.ETIQUETA, vistas.ETIQUETA, anotaciones.ETIQUETA, planos.ETIQUETA)
+                   propiedades.ETIQUETA, opciones.ETIQUETA, vistas.ETIQUETA, anotaciones.ETIQUETA, planos.ETIQUETA,
+                   vinculos.ETIQUETA)
         return (any(s.lineas for s in self.secciones if s.titulo not in propias)
                 or self.plan_atributos.hay_cambios or self.plan_muros.hay_cambios or self.plan_aberturas.hay_cambios
                 or self.plan_losas.hay_cambios or self.plan_estructura.hay_cambios or self.plan_escaleras.hay_cambios
                 or self.plan_zonas.hay_cambios or self.plan_mobiliario.hay_cambios or self.plan_instalaciones.hay_cambios
                 or self.plan_terreno.hay_cambios or self.plan_vistas.hay_cambios or bool(self.plan_opciones.opciones)
-                or self.plan_anotaciones.hay_cambios or self.plan_planos.hay_cambios)
+                or self.plan_anotaciones.hay_cambios or self.plan_planos.hay_cambios or bool(self.plan_vinculos.pendientes))
 
     @property
     def resumen_manifiesto(self) -> dict[str, str]:
@@ -271,7 +276,8 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
                        plan_atributos, capas_necesarias, plan_muros, plan_aberturas, plan_losas, plan_estructura,
                        plan_escaleras, plan_zonas, plan_mobiliario, plan_instalaciones, plan_terreno, plan_propiedades,
                        plan_vistas, plan_anotaciones, plan_planos, estado=estado, ruta_estado=destino,
-                       plan_opciones=opciones.planificar(modelo))
+                       plan_opciones=opciones.planificar(modelo),
+                       plan_vinculos=vinculos.planificar(modelo, ruta, c.tapir("GetProjectInfo")), config=config)
 
 
 def nuevo_informe(prep: Preparacion) -> Informe:
@@ -298,13 +304,18 @@ def importar(c, prep: Preparacion, informe: Informe, avance: Avance | None = Non
     # puesta): se abren todas mientras dura la importación y luego quedan como estaban.
     vistas.abrir_planta(c)          # los elementos del modelo solo se crean con una planta delante
     with capas.accesibles(c):
-        return _etapas(c, prep, informe, etapas, avance, cancelado)
+        if not _etapas(c, prep, informe, etapas, avance, cancelado, final=False):
+            return False
+    # Los vínculos cambian de proyecto (guardan, abren su archivo y vuelven): fuera del bloque de capas, que se
+    # restauran en el proyecto que esté abierto.
+    return _etapas(c, prep, informe, (_vinculos,), avance, cancelado, inicio=len(etapas))
 
 
-def _etapas(c, prep: Preparacion, informe: Informe, etapas, avance: Avance, cancelado: Callable[[], bool]) -> bool:
-    for i, etapa in enumerate(etapas):
+def _etapas(c, prep: Preparacion, informe: Informe, etapas, avance: Avance, cancelado: Callable[[], bool],
+            inicio: int = 0, final: bool = True) -> bool:
+    for i, etapa in enumerate(etapas, start=inicio):
         if cancelado():
-            for j in range(i, len(etapas)):
+            for j in range(i, len(ETAPAS)):
                 informe.agregar("skipped", ETAPAS[j], "Importación cancelada antes de esta etapa.")
                 avance(j, "cancelado", "No hecho")
             informe.terminar(cancelado=True)
@@ -317,7 +328,8 @@ def _etapas(c, prep: Preparacion, informe: Informe, etapas, avance: Avance, canc
             texto = "Con errores"
         errores = sum(1 for it in informe.items if it["category"] == ETAPAS[i] and it["status"] == "error")
         avance(i, "error" if errores else "hecho", texto if not errores else f"{errores} errores")
-    informe.terminar()
+    if final:
+        informe.terminar()
     return True
 
 
@@ -616,6 +628,9 @@ def _propiedades(c, prep: Preparacion, informe: Informe) -> str:
         informe.agregar("updated", propiedades.ETIQUETA, propiedades.describir(r), revit_unique_id=el.uid, name=el.nombre,
                         archicad_guid=r.guid, command="SetPropertyValuesOfElements")
         bien += 1
+    pasos = propiedades.pasos_reforma(plan)
+    if pasos:
+        informe.agregar("skipped", propiedades.ETIQUETA, pasos[0], name="Fases de Revit", hint=pasos[1])
     return f"{bien} de {len(resultados)}"
 
 
@@ -671,6 +686,12 @@ def _vistas(c, prep: Preparacion, informe: Informe) -> str:
             estado.registrar(p.firma, r.guid, comando, tipo="navigator", origen=r.origen)
     for uid, nombre, motivo in plan.omitidos:
         informe.agregar("skipped", vistas.ETIQUETA, motivo, revit_unique_id=uid, name=nombre)
+    for uid, nombre, archivo in plan.externos:
+        ruta = prep.ruta / archivo
+        if not ruta.exists():
+            continue
+        mensaje, pista = vistas.externo(nombre, ruta)
+        informe.agregar("skipped", vistas.ETIQUETA, mensaje, revit_unique_id=uid, name=nombre, route="H", hint=pista)
     for uid, guid in plan.eliminados:
         informe.agregar("skipped", vistas.ETIQUETA, "Ya no está en Revit. No se borra en Archicad: bórrala a mano si sobra.",
                         revit_unique_id=uid, archicad_guid=guid)
@@ -783,6 +804,46 @@ def _planos(c, prep: Preparacion, informe: Informe) -> str:
         prep.ruta_estado.parent.mkdir(parents=True, exist_ok=True)
         prep.estado.guardar(prep.ruta_estado)
     return f"{bien} de {len(resultados)} planos"
+
+
+def _vinculos(c, prep: Preparacion, informe: Informe) -> str:
+    """Cada vínculo de Revit en su propio archivo de Archicad, colocado aquí como módulo vinculado."""
+    plan = prep.plan_vinculos
+    for a in plan.avisos:
+        informe.agregar("skipped", vinculos.ETIQUETA, a)
+    if not plan.pendientes:
+        return "No hay" if not plan.vinculos else "Ninguno"
+
+    def importar_vinculo(c, v: vinculos.VinculoPlan) -> str:
+        sub = preparar(c, v.paquete, prep.config, carpeta_estado=v.destino.parent / "estado")
+        if sub.bloqueos:
+            raise ErrorBimBridge("los pisos del vínculo no se pueden aplicar así: " + "; ".join(sub.bloqueos))
+        inf = nuevo_informe(sub)
+        importar(c, sub, inf)
+        ruta = inf.guardar(v.destino.parent / f"{v.destino.stem} - informe")[1]
+        cuenta = {e: sum(1 for it in inf.items if it["status"] == e) for e in ("created", "updated", "error")}
+        texto = f"{cuenta['created'] + cuenta['updated']} elementos importados en {v.destino.name}"
+        if cuenta["error"]:
+            texto += f", {cuenta['error']} con errores (mira {ruta})"
+        return texto
+
+    resultados = vinculos.aplicar(c, plan, prep.estado, importar_vinculo)
+    if prep.estado is not None and prep.ruta_estado is not None:
+        prep.estado.guardar(prep.ruta_estado)
+    bien = 0
+    for r in resultados:
+        v = r.plan
+        if r.errores:
+            for e in r.errores:
+                informe.agregar("error", vinculos.ETIQUETA, e, revit_unique_id=v.uid, name=v.archivo,
+                                archicad_guid=r.guid, command=vinculos.COMANDO)
+            continue
+        estado = "created" if r.accion == "colocado" else "updated"
+        informe.agregar(estado, vinculos.ETIQUETA, f"Módulo vinculado ({r.texto}).", revit_unique_id=v.uid,
+                        name=v.archivo, route="H", archicad_guid=r.guid,
+                        command=vinculos.COMANDO if r.accion == "colocado" else "UpdateHotlinks")
+        bien += 1
+    return f"{bien} de {len(resultados)} · proyecto guardado"
 
 
 def _etapa_de_elementos(c, prep: Preparacion, informe: Informe, modulo, plan) -> str:

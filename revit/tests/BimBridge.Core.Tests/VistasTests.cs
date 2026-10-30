@@ -50,4 +50,24 @@ public class VistasTests
         Assert.Equal("4.0.0", (string)d["schemaVersion"]!);
         Assert.Single(d["views"]!.AsArray());
     }
+
+    [Fact]
+    public void LasVistas3DVanComoPdfYLasDeCotasComoDwg()
+    {
+        var tresD = new VistaExportada { UniqueId = Doc + "-00031009", Nombre = "{3D}", Tipo = "ThreeD", Escala = 100 };
+        var conCotas = new VistaExportada
+        {
+            UniqueId = Doc + "-00031010", Nombre = "Planta baja", Tipo = "FloorPlan", Escala = 100,
+            Anotaciones = [new CotaExportada(Doc + "-00001066", "linear", [new Punto2(0, 0), new Punto2(4, 0)], "4.00")],
+        };
+        Assert.Equal("pdf", tresD.FormatoExterno);
+        Assert.Equal("dwg", conCotas.FormatoExterno);
+        Assert.Null(Seccion().FormatoExterno);
+
+        var usados = new HashSet<string>();
+        Assert.Equal("_3D_", PaqueteVistas.NombreExterno(tresD, usados));
+        Assert.Equal("_3D_ (2)", PaqueteVistas.NombreExterno(tresD, usados));
+        var nodo = PaqueteVistas.Vista(conCotas with { ArchivoExterno = "external/Planta baja.dwg" });
+        Assert.Equal("external/Planta baja.dwg", nodo["externalFile"]!.GetValue<string>());
+    }
 }

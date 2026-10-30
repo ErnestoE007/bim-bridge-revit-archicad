@@ -55,8 +55,9 @@ public static class Catalogo
         new("OST_SWallRectOpening", "huecos en muro", Modelo, true, "Sí: huecos en su muro."),
         new("OST_ShaftOpening", "huecos de patinillo", Modelo, true, "Se exportan; en Archicad llegan con las losas."),
         new("OST_FloorOpening", "huecos en suelo", Modelo, false, Proxima),
+        new(Vinculos.Clave, "modelos vinculados", Modelo, true, "Sí: cada vínculo de Revit cargado se importa en su propio archivo de Archicad y se coloca en el tuyo como módulo vinculado, en su sitio."),
         new("VISTAS", "vistas", VistasYPlanos, true, "Sí: plantas, secciones y alzados en el Mapa de Vistas de Archicad con su nombre y escala; vistas de dibujo y leyendas como hojas de trabajo. Con sus textos, etiquetas, líneas de detalle y regiones rellenas. Las 3D y las cotas no."),
-        new("OST_Sheets", "planos", VistasYPlanos, true, "Sí: cada hoja como Plano de Archicad en el subconjunto «Revit», con su número, nombre, tamaño, el Plano Maestro de su tamaño y sus vistas colocadas en el mismo sitio y escala. Las tablas colocadas llegan con las tablas; las revisiones no."),
+        new("OST_Sheets", "planos", VistasYPlanos, true, "Sí: cada hoja como Plano de Archicad en el subconjunto «Revit», con su número, nombre, tamaño, el Plano Maestro de su tamaño y sus vistas colocadas en el mismo sitio y escala. Las tablas colocadas llegan con las tablas, y las revisiones como tabla en la esquina del plano."),
         new("OST_Schedules", "tablas de planificación", Tablas, true, "Sí: cada tabla como copia dibujada en 2D en una hoja de trabajo «Tabla - <nombre>», colocada en su plano donde estaba en Revit. Archicad no deja crear Listados desde fuera; los datos de cada elemento llegan como propiedades."),
         new("DATOS", "información del proyecto, ubicación y niveles", Datos, true, "Sí: se exporta siempre, y los parámetros de la lista blanca (config/parameters_whitelist.json) van como propiedades."),
     ];

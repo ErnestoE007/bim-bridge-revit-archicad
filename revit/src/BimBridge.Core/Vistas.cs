@@ -27,6 +27,16 @@ public sealed record VistaExportada
     public double? Profundidad { get; init; }
     /// <summary>Textos, etiquetas, cotas, líneas de detalle y regiones rellenas, ya en el plano 2D de la vista.</summary>
     public IReadOnlyList<AnotacionExportada> Anotaciones { get; init; } = [];
+    /// <summary>La vista como PDF o DWG dentro del paquete (external/…), si no se traduce entera.</summary>
+    public string? ArchivoExterno { get; init; }
+
+    /// <summary>
+    /// Formato en que la vista viaja además como archivo: pdf si es 3D (Archicad no crea Documentos 3D desde fuera),
+    /// dwg si tiene cotas (no se traducen y el DWG las conserva); null si se traduce entera.
+    /// </summary>
+    public string? FormatoExterno => Tipo == "ThreeD" ? "pdf"
+        : Anotaciones.Any(a => a.Tipo == "dimension") ? "dwg"
+        : null;
 
     /// <summary>N si Archicad la crea con su modelo; 2D si es una hoja de dibujo; X si no se traduce (3D).</summary>
     public string Ruta => Tipo switch
@@ -44,6 +54,17 @@ public sealed record VistaExportada
 public static class PaqueteVistas
 {
     public const string Archivo = "views.json";
+    public const string CarpetaExternos = "external";
+
+    /// <summary>Nombre del archivo externo de una vista (sin extensión), sin caracteres que Windows no admite y sin repetir.</summary>
+    public static string NombreExterno(VistaExportada v, ISet<string> usados)
+    {
+        var limpio = new string(v.Nombre.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) || ch is '/' or '\\' or ':' or '{' or '}' ? '_' : ch).ToArray()).Trim();
+        if (limpio.Length == 0) limpio = "vista";
+        var nombre = limpio;
+        for (var i = 2; !usados.Add(nombre.ToLowerInvariant()); i++) nombre = $"{limpio} ({i})";
+        return nombre;
+    }
 
     public static JsonObject Documento(IReadOnlyList<VistaExportada> vistas) => new()
     {
@@ -67,6 +88,7 @@ public static class PaqueteVistas
             e["cropBox"] = new JsonObject { ["min"] = Punto(min), ["max"] = Punto(max), ["active"] = v.CajaActiva };
             if (v.Profundidad is { } p and > 0) e["farClipOffset"] = Math.Round(p, 6) + 0.0;
         }
+        if (v.ArchivoExterno is { } externo) e["externalFile"] = externo;
         if (v.Anotaciones.Count > 0)
         {
             e["annotations"] = new JsonArray(v.Anotaciones.Select(a => (JsonNode)PaqueteAnotaciones.Anotacion(a)).ToArray());

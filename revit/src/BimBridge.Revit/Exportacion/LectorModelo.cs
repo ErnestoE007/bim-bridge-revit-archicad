@@ -60,6 +60,8 @@ public static class LectorModelo
         var tablas = new FilteredElementCollector(doc).OfClass(typeof(ViewSchedule)).Cast<ViewSchedule>()
             .Count(t => !t.IsTemplate && !t.IsTitleblockRevisionSchedule && !t.IsInternalKeynoteSchedule);
         if (tablas > 0) conteos["OST_Schedules"] = tablas;
+        var vinculos = ExportadorVinculos.Contar(doc);
+        if (vinculos > 0) conteos[BimBridge.Core.Vinculos.Clave] = vinculos;
 
         return new Resultado(conteos, tipos, familias, Avisos(doc), parametros, CamposTablas(doc));
     }

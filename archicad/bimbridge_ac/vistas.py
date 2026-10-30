@@ -17,6 +17,7 @@ Los ajustes que no son de la planta (techos reflejados, planos de áreas) quedan
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from .estado_mapeo import EstadoMapeo
 from .muros import _error, _lote, piso_para, pisos_de
@@ -94,6 +95,7 @@ class PlanVistas:
     omitidos: list[tuple[str, str, str]] = field(default_factory=list)
     eliminados: list[tuple[str, str]] = field(default_factory=list)
     avisos: list[str] = field(default_factory=list)
+    externos: list[tuple[str, str, str]] = field(default_factory=list)   # (uniqueId, nombre, external/…)
 
     @property
     def todos(self) -> list[VistaPlan]:
@@ -148,6 +150,15 @@ def profundidad_de(vista: dict) -> float:
 
 # --- plan -----------------------------------------------------------------------------------------
 
+def externo(nombre: str, ruta: Path) -> tuple[str, str]:
+    """Mensaje y pista del informe para una vista que llega además como PDF o DWG (Tapir no coloca archivos externos)."""
+    if ruta.suffix.lower() == ".pdf":
+        mensaje = f"La vista «{nombre}» es 3D: va como PDF para que la tengas en un Plano."
+    else:
+        mensaje = f"La vista «{nombre}» tiene cotas que no se traducen: va además como DWG, con sus cotas."
+    return mensaje, f"Colócalo a mano (en un Plano o en una planta) con Archivo → Contenido Externo → Colocar Dibujo Externo…: {ruta}"
+
+
 def planificar(vistas: list[dict], modelo: dict, estado: EstadoMapeo | None = None,
                vivos: set[str] | None = None) -> PlanVistas:
     """`vivos`: navigatorItemId (en mayúsculas) de los elementos que hay hoy en el Mapa de Vistas."""
@@ -159,6 +170,8 @@ def planificar(vistas: list[dict], modelo: dict, estado: EstadoMapeo | None = No
     for v in vistas:
         actuales.add(v["uniqueId"])
         nombre, tipo = v["name"], v["viewType"]
+        if v.get("externalFile"):
+            plan.externos.append((v["uniqueId"], nombre, v["externalFile"]))
         if tipo == "ThreeD":
             plan.omitidos.append((v["uniqueId"], nombre, "Las vistas 3D no se traducen: Archicad no deja crear Documentos 3D "
                                                          "desde fuera. Crea la vista 3D a mano si la necesitas."))

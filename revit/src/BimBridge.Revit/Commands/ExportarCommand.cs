@@ -22,7 +22,12 @@ public sealed class ExportarCommand : IExternalCommand
 {
     private static readonly string[] Etapas = ["Proyecto, ubicación y niveles", "Materiales y tipos con capas", "Muros",
         "Puertas, ventanas y huecos", "Losas, cielos rasos y cubiertas", "Pilares, vigas y cimentaciones", "Escaleras y barandillas",
-        "Habitaciones", "Mobiliario y familias", "Tuberías y conductos", "Terreno", "Vistas y planos", "Parámetros", "Escribir el paquete"];
+        "Habitaciones", "Mobiliario y familias", "Tuberías y conductos", "Terreno", "Vistas y planos", "Parámetros", "Escribir el paquete", "Modelos vinculados"];
+
+    /// <summary>Lo que no se exporta de un modelo vinculado: sus vistas, planos y tablas, y los vínculos de sus vínculos.</summary>
+    private static readonly string[] SoloAnfitrion = ["VISTAS", "OST_Sheets", "OST_Schedules", Vinculos.Clave];
+
+    private const int EtapaVinculos = 14;
 
     private static readonly string[] CategoriasAberturas =
         ["OST_Doors", "OST_Windows", "OST_SWallRectOpening", "OST_ShaftOpening", "OST_FloorOpening"];
@@ -86,7 +91,14 @@ public sealed class ExportarCommand : IExternalCommand
                     avisoLista = $"\n(No se guardó la lista de parámetros: {ex.Message})";
                 }
             }
-            var resultado = ExportarPaquete(app, doc, eleccion, progreso, asistente.RutaPaquete(doc.Title), lista);
+            var (vinculos, avisosVinculos) = eleccion.Categorias.Contains(Vinculos.Clave)
+                ? ExportadorVinculos.Leer(doc, ExportadorProyecto.Leer(doc, eleccion.Origen).Marco)
+                : ([], []);
+            var resultado = ExportarPaquete(app, doc, eleccion, progreso, asistente.RutaPaquete(doc.Title), lista,
+                vinculos: vinculos.Select(v => v.Datos).ToList());
+            if (resultado.Ok && resultado.Carpeta is not null)
+                resultado = resultado with { Mensaje = resultado.Mensaje + ExportarVinculos(app, eleccion, progreso, resultado.Carpeta, lista, vinculos, avisosVinculos) };
+            else progreso.Avanzar(EtapaVinculos, 100, "");
             if (avisoLista is not null) resultado = resultado with { Mensaje = resultado.Mensaje + avisoLista };
             try
             {
@@ -118,13 +130,49 @@ public sealed class ExportarCommand : IExternalCommand
         return Result.Succeeded;
     }
 
+    /// <summary>Cada vínculo cargado, como paquete propio en links/ dentro del anfitrión ya escrito.</summary>
+    private static string ExportarVinculos(
+        Autodesk.Revit.ApplicationServices.Application app, EleccionExportacion eleccion, IProgresoExportacion progreso,
+        string carpeta, ListaBlanca lista, IReadOnlyList<ExportadorVinculos.Vinculo> vinculos, IReadOnlyList<string> avisos)
+    {
+        var texto = string.Concat(avisos.Select(a => "\n⚠ " + a));
+        if (vinculos.Count == 0)
+        {
+            progreso.Avanzar(EtapaVinculos, 100, avisos.Count > 0 ? "Ninguno cargado" : "No hay");
+            return texto;
+        }
+        var soloModelo = eleccion with { Categorias = eleccion.Categorias.Except(SoloAnfitrion).ToHashSet(), AbrirEnArchicad = false };
+        for (var i = 0; i < vinculos.Count; i++)
+        {
+            var v = vinculos[i];
+            var r = ExportarPaquete(app, v.Documento, soloModelo, new ProgresoVinculo(progreso, i, vinculos.Count, v.Datos.Archivo),
+                Path.Combine(carpeta, v.Datos.Paquete!.Replace('/', Path.DirectorySeparatorChar)), lista, v.Marco);
+            texto += r.Ok ? $"\nVínculo «{v.Datos.Archivo}» exportado en {v.Datos.Paquete}."
+                : $"\n⚠ Vínculo «{v.Datos.Archivo}»: {r.Mensaje}";
+        }
+        progreso.Avanzar(EtapaVinculos, 100, $"{vinculos.Count} vínculos");
+        return texto;
+    }
+
+    /// <summary>El progreso de un vínculo, todo en la etapa de vínculos.</summary>
+    private sealed class ProgresoVinculo(IProgresoExportacion progreso, int indice, int total, string nombre) : IProgresoExportacion
+    {
+        public void Avanzar(int etapa, double porcentaje, string estado)
+        {
+            var hecho = (etapa + porcentaje / 100.0) / EtapaVinculos;
+            progreso.Avanzar(EtapaVinculos, 100.0 * (indice + Math.Min(hecho, 1)) / total, $"{indice + 1} de {total} · {nombre}: {estado}");
+        }
+    }
+
     /// <summary>Lee Revit, escribe el paquete en una carpeta temporal y solo al final sustituye el anterior.</summary>
+    /// <param name="marcoVinculo">Solo para un modelo vinculado: su marco ya compuesto con el del anfitrión.</param>
     private static ResultadoExportacion ExportarPaquete(
         Autodesk.Revit.ApplicationServices.Application app, Document doc, EleccionExportacion eleccion,
-        IProgresoExportacion progreso, string carpeta, ListaBlanca listaBlanca)
+        IProgresoExportacion progreso, string carpeta, ListaBlanca listaBlanca, MarcoOrigen? marcoVinculo = null,
+        IReadOnlyList<VinculoExportado>? vinculos = null)
     {
         progreso.Avanzar(0, 10, "Leyendo…");
-        var (datosProyecto, avisos, marco) = ExportadorProyecto.Leer(doc, eleccion.Origen);
+        var (datosProyecto, avisos, marco) = ExportadorProyecto.Leer(doc, eleccion.Origen, marcoVinculo);
         progreso.Avanzar(0, 100, $"{datosProyecto.Niveles.Count} niveles");
 
         progreso.Avanzar(1, 0, "Leyendo…");
@@ -338,17 +386,25 @@ public sealed class ExportarCommand : IExternalCommand
         // valor que muestra Revit en cada fila.
         var elementos = PaqueteParametros.Elementos(modelo);
         var parametros = ExportadorParametros.Leer(doc, elementos, listaBlanca.Con(PaqueteTablas.CamposPorCategoria(tablas)))
-            .Con(calculados);
+            .Con(calculados).Con(ExportadorFases.Leer(doc, elementos.Select(e => e.UniqueId)));
         PaqueteParametros.Anadir(modelo, parametros);
+        Fases.Anadir(modelo, ExportadorFases.Nombres(doc));
+        Vinculos.Anadir(modelo, vinculos ?? []);
         PaqueteOpciones.Anadir(modelo, ExportadorOpciones.Leer(doc, elementos.Select(e => e.UniqueId)));
         progreso.Avanzar(12, 100, $"{parametros.Definiciones.Count} parámetros en {parametros.Valores.Count} elementos");
 
         progreso.Avanzar(13, 10, "Escribiendo…");
         var temporal = carpeta + ".tmp";
+        IReadOnlyList<string> avisosExternos = [];
         try
         {
             if (Directory.Exists(temporal)) Directory.Delete(temporal, true);
             var escritor = new EscritorPaquete(temporal);
+            if (vistas.Count > 0)
+            {
+                progreso.Avanzar(13, 20, "Vistas 3D y con cotas como PDF/DWG…");
+                (vistas, avisosExternos) = ExportadorVistasExternas.Exportar(doc, vistas, temporal);
+            }
             escritor.Escribir("model.json", "model", modelo);
             if (vistas.Count > 0) escritor.Escribir(PaqueteVistas.Archivo, "views", PaqueteVistas.Documento(vistas));
             if (hojas.Count > 0) escritor.Escribir(PaqueteHojas.Archivo, "sheets", PaqueteHojas.Documento(hojas));
@@ -399,6 +455,9 @@ public sealed class ExportarCommand : IExternalCommand
         if (armaduras > 0)
             texto += $"\n⚠ {armaduras} armaduras no se trasladan: Archicad no tiene armado nativo (si las necesitas, van por IFC).";
         if (avisos.Count > 0) texto += "\n" + string.Join("\n", avisos.Select(a => "⚠ " + a));
+        if (avisosExternos.Count > 0) texto += "\n" + string.Join("\n", avisosExternos.Select(a => "⚠ " + a));
+        var externos = vistas.Count(v => v.ArchivoExterno is not null);
+        if (externos > 0) texto += $"\n{externos} vistas van además como PDF o DWG en {PaqueteVistas.CarpetaExternos}/ (las 3D y las que tienen cotas).";
         return new ResultadoExportacion(true, texto, carpeta);
     }
 

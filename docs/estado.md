@@ -355,3 +355,27 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
   P21 (`spikes/p21_nube.py`) lo comprobó en su Archicad. Etiqueta de una nube → texto suelto.
 - Resultado: tabla de A-101 en su sitio, 0 errores; guardado 13:25. Pruebas: Python 293, C# 111.
 - Siguiente del plan: vía híbrida (Fase 17).
+
+## Fase 17 · Vía híbrida: fases, vinculados y DWG/PDF · probada en tu equipo (30-oct-2026)
+- Fases: `Fases.cs` + `ExportadorFases` → parámetros «Fase de creación», «Fase de derribo», «Estado de reforma»
+  (respecto a la última fase) y `model.phases`. Tapir no fija el estado de reforma (SetDetailsOfElements no lo
+  tiene; renovationFilterGuid solo se lee): `propiedades.pasos_reforma` lo explica en el informe.
+- Vinculados: `ExportadorVinculos` (RevitLinkInstance cargados, no reflejados) → `MarcoOrigen.DeVinculo` compone el
+  marco del anfitrión con GetTotalTransform; cada ejemplar se exporta con `ExportarPaquete` en
+  `links/<nombre>.bimbridge` (sin vistas/planos/tablas) y `model.links` lo lista. `contrato.leer_paquete` ignora
+  `links/`. Archicad (`vinculos.py`, etapa «Modelos vinculados», fuera de `capas.accesibles`): SaveProject →
+  copia del .pln anfitrión en «<proyecto> - vínculos/<vínculo>.pln» (vaciada la 1ª vez) → OpenProject → importación
+  anidada (estado e informe propios en esa carpeta) → SaveProject → OpenProject anfitrión → CreateHotlinkNodes
+  (AllStories) + CreateHotlinkInstances (0,0,0, piso 0, adjustLevelDiffs false, capa «Revit - Modelos vinculados»)
+  o UpdateHotlinks si ya estaba (estado de mapeo, categoría OST_RvtLinks) → SaveProject.
+- P22 (`spikes/p22_vinculo.py`): OpenProject descarta lo no guardado SIN preguntar; la paleta ScriptUI sobrevive al
+  cambio de proyecto; el módulo .pln en el origen deja cada muro en su piso y cota exactos; el ejemplar nace en la
+  capa por defecto (bloqueada). `spikes/diag_vinculos.py` lista módulos y muros vinculados.
+- DWG/PDF: `VistaExportada.FormatoExterno` (3D → pdf, con cotas → dwg); `ExportadorVistasExternas` exporta a
+  `external/` antes de escribir views.json (`externalFile`). Archicad: `vistas.externo` → omitido ruta H con la ruta
+  (Archivo → Contenido Externo → Colocar Dibujo Externo…). El DWG de una planta con vínculo trae además el DWG del
+  vínculo (xref) y un .pcp.
+- Resultado: Estructura vecina (3 muros) colocada y actualizada sin duplicar; {3D}.pdf y Planta baja.dwg; 0
+  errores; .pln guardado 15:44. Pruebas: Python 304, C# 122.
+- Falta de la fase: IFC por categorías.
+

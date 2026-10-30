@@ -62,6 +62,19 @@ public sealed class MarcoOrigen
 
     public double Cota(double cotaInterna) => cotaInterna - Origen.Z;
 
+    /// <summary>
+    /// Marco para un modelo vinculado: lleva sus coordenadas internas directamente a las del paquete anfitrión.
+    /// El vínculo pasa de sus internas a las del anfitrión girando <paramref name="giro"/> (antihorario, rad) y
+    /// desplazando <paramref name="traslacion"/> (m); después se aplica este marco.
+    /// </summary>
+    public MarcoOrigen DeVinculo(Punto3 traslacion, double giro)
+    {
+        var (s, c) = Math.SinCos(-giro);
+        var dx = Origen.X - traslacion.X;
+        var dy = Origen.Y - traslacion.Y;
+        return new MarcoOrigen(new Punto3(dx * c - dy * s, dx * s + dy * c, Origen.Z - traslacion.Z), Giro - giro);
+    }
+
     public static bool EstaLejos(Punto3 enContrato) =>
         Math.Sqrt(enContrato.X * enContrato.X + enContrato.Y * enContrato.Y) > DistanciaLejana;
 }

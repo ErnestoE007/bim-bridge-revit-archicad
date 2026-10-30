@@ -100,11 +100,16 @@ class Paquete:
         return self.archivos["model.json"]  # type: ignore[return-value]
 
 
+CARPETA_VINCULOS = "links"
+
+
 def leer_paquete(ruta: Path) -> Paquete:
     paquete = Paquete(str(ruta))
     if ruta.is_dir():
         for f in ruta.rglob("*.json"):
             rel = f.relative_to(ruta).as_posix()
+            if rel.startswith(CARPETA_VINCULOS + "/"):
+                continue        # los paquetes de los modelos vinculados se leen aparte (vinculos.py)
             paquete.archivos[rel] = json.loads(f.read_text(encoding="utf-8"))
     else:
         with zipfile.ZipFile(ruta) as z:

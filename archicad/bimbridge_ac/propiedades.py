@@ -27,6 +27,8 @@ CODIGO = "Código de montaje"
 DESCRIPCION = "Descripción de montaje"
 LOTE = 500
 GRUPO_POR_DEFECTO = "Revit"
+REFORMA = "Estado de reforma"
+ESTADOS_REFORMA = ("Existente", "Derribo", "Nuevo")
 
 UNIDAD_A_TIPO = {"m": "length", "m2": "area", "m3": "volume"}
 
@@ -54,6 +56,7 @@ class PlanPropiedades:
     elementos: list[ElementoDatos] = field(default_factory=list)
     codigos: dict[str, str] = field(default_factory=dict)
     avisos: list[str] = field(default_factory=list)
+    reforma: dict[str, int] = field(default_factory=dict)   # estado de reforma de Revit → nº de elementos
 
     @property
     def hay_cambios(self) -> bool:
@@ -106,8 +109,29 @@ def planificar(modelo: dict, config: Configuracion | None = None) -> PlanPropied
                 plan.codigos.setdefault(codigo, desc or codigo)
             for k, v in valores.items():
                 por_nombre.setdefault(k, []).append(v)
+            if valores.get(REFORMA) in ESTADOS_REFORMA:
+                plan.reforma[valores[REFORMA]] = plan.reforma.get(valores[REFORMA], 0) + 1
     plan.propiedades = [PropiedadPlan(n, _tipo(definiciones.get(n), vs)) for n, vs in sorted(por_nombre.items())]
+    if pasos_reforma(plan):
+        plan.avisos.append(pasos_reforma(plan)[0])
     return plan
+
+
+def pasos_reforma(plan: PlanPropiedades) -> list[str]:
+    """Las fases de Revit, en el estado de reforma de Archicad: Tapir no deja ponerlo, así que se explica cómo.
+
+    Solo cuando hay algo que hacer: elementos nuevos o de derribo (si todo es existente, no hay reforma)."""
+    if not plan.reforma or set(plan.reforma) == {"Existente"}:
+        return []
+    cuentas = ", ".join(f"{plan.reforma[e]} {e.lower()}" for e in ESTADOS_REFORMA if e in plan.reforma)
+    return [
+        f"Fases de Revit: {cuentas}. Archicad no deja poner el estado de reforma desde fuera: cada elemento lleva la "
+        f"propiedad «{plan.grupo} · {REFORMA}» para hacerlo a mano.",
+        f"Para cada estado: Edición → Buscar y seleccionar…, criterio «{REFORMA}» (grupo {plan.grupo}) es igual a "
+        "Derribo (o Nuevo, o Existente), botón + para seleccionar, y con todo seleccionado pon ese mismo estado en "
+        "la paleta Reforma (Ventana → Paletas → Reforma). Después el filtro de reforma de cada vista los muestra "
+        "como en las fases de Revit.",
+    ]
 
 
 # --- texto de los valores ---------------------------------------------------------------------

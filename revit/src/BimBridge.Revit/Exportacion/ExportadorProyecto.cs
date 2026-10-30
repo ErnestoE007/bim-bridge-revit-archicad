@@ -12,13 +12,14 @@ public static class ExportadorProyecto
     /// <param name="Marco">Paso de coordenadas internas al origen elegido, para el resto de elementos.</param>
     public sealed record Resultado(DatosProyecto Datos, IReadOnlyList<string> Avisos, MarcoOrigen Marco);
 
-    public static Resultado Leer(Document doc, OrigenCoordenadas origen)
+    /// <param name="marcoVinculo">Para un modelo vinculado: el marco del anfitrión compuesto con el vínculo.</param>
+    public static Resultado Leer(Document doc, OrigenCoordenadas origen, MarcoOrigen? marcoVinculo = null)
     {
         var avisos = new List<string>();
 
         // Coordenadas compartidas: la transformación total lleva de compartidas a internas.
         var compartidas = doc.ActiveProjectLocation.GetTotalTransform();
-        var marco = Marco(doc, origen, compartidas);
+        var marco = marcoVinculo ?? Marco(doc, origen, compartidas);
 
         // Norte real: el eje +Y compartido, expresado en ejes de proyecto (internos).
         var norte = compartidas.OfVector(XYZ.BasisY);

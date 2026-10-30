@@ -141,3 +141,28 @@ def test_capas_ocultas_por_la_combinacion_se_abren_y_luego_quedan_como_estaban(p
     _prep, items = _importar(falso, paquete)
     assert [it["message"] for it in items if it["status"] == "error"] == []
     assert {h["name"]: (h["isHidden"], h["isLocked"]) for h in falso.attrs["Layer"]} == antes
+
+
+def test_las_fases_de_revit_van_como_propiedad_y_el_informe_explica_el_estado_de_reforma(paquete):
+    def fases(modelo):
+        modelo["phases"] = [{"name": "Existente", "sequence": 0}, {"name": "Nueva construcción", "sequence": 1}]
+        muros = modelo["elements"]["walls"]
+        for i, m in enumerate(muros):
+            estado = "Derribo" if i == 0 else "Nuevo" if i == 1 else "Existente"
+            m.setdefault("parameters", {}).update({"Fase de creación": "Existente", "Estado de reforma": estado})
+            if estado == "Derribo":
+                m["parameters"]["Fase de derribo"] = "Nueva construcción"
+    _editar(paquete, fases)
+    falso = ArchicadFalso()
+    prep, items = _importar(falso, paquete)
+    assert prep.plan_propiedades.reforma["Derribo"] == 1 and prep.plan_propiedades.reforma["Nuevo"] == 1
+    assert {"Derribo", "Nuevo"} <= set(_valores(falso, "Estado de reforma").values())
+    fase = next(it for it in items if it.get("name") == "Fases de Revit")
+    assert fase["status"] == "skipped" and "1 derribo, 1 nuevo" in fase["message"]
+    assert "Buscar y seleccionar" in fase["hint"]
+    assert any("Fases de Revit" in a for a in prep.plan_propiedades.avisos)
+
+
+def test_si_todo_es_existente_no_hay_pasos_de_reforma():
+    plan = propiedades.PlanPropiedades(reforma={"Existente": 4})
+    assert propiedades.pasos_reforma(plan) == []
