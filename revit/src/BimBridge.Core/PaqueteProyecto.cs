@@ -76,6 +76,13 @@ public static class PaqueteProyecto
     public static readonly string[] CamposInformacion =
         ["name", "number", "clientName", "address", "status", "issueDate", "author", "organizationName", "buildingName"];
 
+    /// <summary>
+    /// Fase 18 · las categorías que se eligieron al exportar (y la clave de vínculos): Archicad solo propone borrar
+    /// lo que falta de una categoría que sí se exportó, no lo que simplemente no se pidió esta vez.
+    /// </summary>
+    public static void AnadirCategorias(JsonObject modelo, IEnumerable<string> categorias) =>
+        modelo["exportedCategories"] = new JsonArray(categorias.Order(StringComparer.Ordinal).Select(c => (JsonNode)c!).ToArray());
+
     public static JsonObject Modelo(DatosProyecto datos)
     {
         var proyecto = new JsonObject();

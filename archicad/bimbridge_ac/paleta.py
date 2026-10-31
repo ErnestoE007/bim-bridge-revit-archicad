@@ -191,11 +191,14 @@ def pantalla_vista_previa(prep: importacion.Preparacion, error: str | None = Non
     if destructivo:
         cuerpo += ('<div class="aviso" role="alert"><b>Esto cambia lo que ya hay en Archicad:</b>' + _lista(destructivo)
                    + '<label><input type="checkbox" id="confirmo"> Entiendo y quiero aplicarlo</label></div>')
+    if prep.plan_eliminados.elementos:
+        cuerpo += ('<div class="aviso"><b>Ya no están en Revit:</b> ' + _e(prep.plan_eliminados.resumen())
+                   + '<label><input type="checkbox" id="borrar"> Borrar también en Archicad</label></div>')
     if not prep.hay_cambios:
         cuerpo += '<div class="ok">Archicad ya coincide con el paquete: no hay nada que cambiar.</div>'
     js = ("var c=document.getElementById('confirmo');"
           "if(c&&!c.checked){document.getElementById('estado').textContent='Marca «Entiendo y quiero aplicarlo» para seguir.';c.focus();return}"
-          "enviar({accion:'importar',confirmado:!!c},this)")
+          "var b=document.getElementById('borrar');enviar({accion:'importar',confirmado:!!c,borrar:!!(b&&b.checked)},this)")
     desactivado = " disabled" if prep.bloqueos else ""
     texto = "Importar" if prep.hay_cambios else "Comprobar y ver informe"
     barra = (f'<button data-envia onclick="{_accion({"accion": "volver"})}">Atrás</button>'
@@ -354,6 +357,7 @@ class Sesion:
             if self.prep.destructivo and not accion.get("confirmado"):
                 self.ui.mostrar(pantalla_vista_previa(self.prep, "Marca «Entiendo y quiero aplicarlo» para seguir."))
                 return
+            self.prep.plan_eliminados.borrar = bool(accion.get("borrar"))
             self._importar()
         elif tipo == "mostrar" and accion.get("guid"):
             elementos = [{"elementId": {"guid": accion["guid"]}}]

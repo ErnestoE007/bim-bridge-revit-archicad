@@ -62,6 +62,14 @@ public class PaqueteProyectoTests
     }
 
     [Fact]
+    public void ElModeloDiceQueCategoriasSeExportaron()
+    {
+        var modelo = PaqueteProyecto.Modelo(CasoPatron());
+        PaqueteProyecto.AnadirCategorias(modelo, ["OST_Walls", "OST_Doors", "VINCULOS"]);
+        Assert.Equal(["OST_Doors", "OST_Walls", "VINCULOS"], modelo["exportedCategories"]!.AsArray().Select(n => n!.GetValue<string>()));
+    }
+
+    [Fact]
     public void ElManifiestoLlevaLosCamposObligatorios()
     {
         var m = PaqueteProyecto.Manifiesto(new OrigenPaquete

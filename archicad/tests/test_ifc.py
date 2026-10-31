@@ -116,7 +116,20 @@ def test_reimportar_borra_lo_anterior_y_no_duplica(paquete):
         ifc.registrar(estado, r)
     primeros = {r.guid for r in resultados}
 
+    # Mismo IFC (solo cambia la fecha del historial): no se toca nada.
+    archivo = paquete / "ifc" / "elementos.ifc"
+    archivo.write_text(TEXTO_IFC.replace("DATA;", "DATA;\n#1=IFCOWNERHISTORY($,$,$,.ADDED.,1793394319,$,$,0);"),
+                       encoding="utf-8")
     plan = ifc.planificar(_modelo(), paquete, config, estado, set(falso.elementos))
+    assert not plan.hay_cambios and {e.accion for e in plan.elementos} == {"sin_cambios"}
+    falso.llamadas.clear()
+    resultados, _ = ifc.aplicar(falso, plan)
+    assert falso.comandos() == [] and {r.guid for r in resultados} == primeros
+
+    # Cambia algo en el IFC: todo se borra y se fusiona de nuevo.
+    archivo.write_text(TEXTO_IFC.replace("168594", "168595"), encoding="utf-8")
+    plan = ifc.planificar(_modelo(), paquete, config, estado, set(falso.elementos))
+    assert {e.accion for e in plan.elementos} == {"actualizar"}
     assert {g for e in plan.elementos for g in e.previos} == primeros
     assert "2 ya estaban" in plan.describir()[1]
     falso.llamadas.clear()
@@ -161,14 +174,3 @@ def test_sin_archivo_ifc_se_explica(tmp_path):
     plan = ifc.planificar(_modelo(), tmp_path, cargar_configuracion())
     assert not plan.hay_cambios and "desmarca «por IFC»" in plan.avisos[0]
 
-
-def test_lo_que_pasa_a_ifc_no_se_avisa_como_borrado_en_revit():
-    from types import SimpleNamespace
-    from bimbridge_ac.importacion import _sin_los_de_ifc
-    muros = SimpleNamespace(eliminados=[(MURO, "G1"), ("otro", "G2")],
-                            avisos=["2 muros importados antes ya no están en Revit: no se borran en Archicad."])
-    escaleras = SimpleNamespace(eliminados=[(BARANDILLA + ifc.PARTE + "2", "G3")],
-                                avisos=["1 tramos, descansos o barandillas importados antes ya no están en Revit"])
-    _sin_los_de_ifc((muros, escaleras), {MURO, BARANDILLA})
-    assert muros.eliminados == [("otro", "G2")] and muros.avisos[0].startswith("1 elementos")
-    assert escaleras.eliminados == [] and escaleras.avisos == []

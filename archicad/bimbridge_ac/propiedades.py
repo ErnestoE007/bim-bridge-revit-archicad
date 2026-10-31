@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 
 from .configuracion import Configuracion
 from .estado_mapeo import EstadoMapeo
+from .errores import ErrorArchicad
 from .muros import _error, _lote
 
 ETIQUETA = "Propiedades y clasificaciones"
@@ -181,6 +182,7 @@ class Resultado:
     guid: str | None
     errores: list[str] = field(default_factory=list)
     clasificado: bool = False
+    sin_cambios: bool = False       # Archicad ya tenía todos sus valores: no se escribe nada (Fase 18)
 
 
 def _items(c) -> list[dict]:
@@ -292,6 +294,16 @@ def aplicar(c, plan: PlanPropiedades, estado: EstadoMapeo | None) -> tuple[list[
     sistema, items = _preparar_clasificacion(c, plan, avisos)
     _preparar_propiedades(c, plan, avisos)
     propiedades = {p.nombre: p for p in plan.propiedades}
+
+    # Reimportación: lo que Archicad ya tiene igual no se vuelve a escribir.
+    try:
+        previa = comprobar(c, plan, vivos)
+    except ErrorArchicad:
+        previa = {}
+    for r in vivos:
+        if previa.get(id(r)) == [] and all(propiedades[k].guid for k in r.elemento.valores):
+            r.sin_cambios = True
+    vivos = [r for r in vivos if not r.sin_cambios]
 
     if sistema is not None:
         con_codigo = [r for r in vivos if r.elemento.codigo in items]

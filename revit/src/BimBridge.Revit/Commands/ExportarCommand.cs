@@ -392,6 +392,7 @@ public sealed class ExportarCommand : IExternalCommand
         }
         var modelo = PaqueteProyecto.Modelo(datos);
         Ifc.Anadir(modelo, elementosIfc);
+        PaqueteProyecto.AnadirCategorias(modelo, eleccion.Categorias);
         // Los campos de las tablas viajan siempre, para que los Listados de Archicad los tengan; los calculados, con el
         // valor que muestra Revit en cada fila.
         var elementos = PaqueteParametros.Elementos(modelo);

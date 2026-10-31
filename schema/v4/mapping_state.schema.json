@@ -27,6 +27,7 @@
           "contentHash": { "description": "sha256 del elemento en model.json (forma canónica).", "type": "string", "pattern": "^[0-9a-f]{64}$" },
           "importedAt": { "type": "string", "format": "date-time" },
           "place": { "description": "Anotaciones: dónde se dibujó en Archicad, «piso:<índice>» o «db:<GUID de la sección u hoja>». Dibujos: «db:<GUID del Plano>».", "type": "string", "pattern": "^(piso:-?[0-9]+|db:[0-9a-fA-F-]{36})$" },
+          "archicadHash": { "description": "Fase 18: huella de lo que Archicad tenía del elemento al acabar la última importación (caja 3D, tipo, piso y capa), para avisar si se editó a mano.", "type": "string", "pattern": "^[0-9a-f]{64}$" },
           "sourceGuid": { "description": "Vistas: GUID de la sección o navigatorItemId de la hoja de trabajo de la que sale el clon del Mapa de Vistas.", "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" }
         },
         "required": ["archicadGuid", "kind", "category", "contentHash", "importedAt"],

@@ -11,6 +11,7 @@ Lo que mide la prueba P23 (Archicad 29 + Tapir):
 """
 from __future__ import annotations
 
+import hashlib
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -34,6 +35,12 @@ class ElementoIfcPlan:
     elemento: dict
     capa: str
     previos: list[str] = field(default_factory=list)      # GUID de lo fusionado (o la Forma) de la vez anterior
+    huella_ifc: str = ""                                  # del contenido del IFC (sin fechas): si no cambia, no se fusiona
+    accion: str = "crear"                                 # crear | actualizar | sin_cambios
+
+    @property
+    def firma(self) -> dict:
+        return {**self.elemento, "ifcData": self.huella_ifc}
 
     @property
     def uid(self) -> str:
@@ -52,7 +59,7 @@ class PlanIfc:
 
     @property
     def hay_cambios(self) -> bool:
-        return bool(self.archivo and self.elementos)
+        return bool(self.archivo and any(e.accion != "sin_cambios" for e in self.elementos))
 
     def describir(self) -> list[str]:
         if not self.hay_cambios:
@@ -69,6 +76,13 @@ def _partes(estado: EstadoMapeo, uid: str) -> list[str]:
     return sorted(k for k in estado.entradas if k.startswith(uid + PARTE))
 
 
+def huella_archivo(texto: str) -> str:
+    """Huella de lo que dice el IFC, sin la cabecera ni el historial de propietario (llevan la fecha de exportación)."""
+    datos = texto[texto.find("DATA;"):] if "DATA;" in texto else texto
+    lineas = [l for l in datos.splitlines() if "IFCOWNERHISTORY" not in l]
+    return hashlib.sha256("\n".join(lineas).encode("utf-8")).hexdigest()
+
+
 def planificar(modelo: dict, ruta_paquete: Path, config: Configuracion, estado: EstadoMapeo | None = None,
                vivos: set[str] | None = None) -> PlanIfc:
     elementos = (modelo.get("elements") or {}).get(LISTA) or []
@@ -81,14 +95,26 @@ def planificar(modelo: dict, ruta_paquete: Path, config: Configuracion, estado: 
                            "exporta de nuevo o desmarca «por IFC» en el paso 3.")
         return plan
     plan.archivo = archivo
+    huella = huella_archivo(archivo.read_text(encoding="utf-8", errors="replace"))
     vivos = {g.upper() for g in (vivos or set())}
     for e in elementos:
         capa, _ = config.capa_para(e["category"], e.get("typeName"))
-        p = ElementoIfcPlan(e, capa)
+        p = ElementoIfcPlan(e, capa, huella_ifc=huella)
         if estado is not None:
             guids = [estado.guid_de(e["uniqueId"])] + [estado.guid_de(k) for k in _partes(estado, e["uniqueId"])]
             p.previos = [g for g in guids if g and g.upper() in vivos]
+            entrada = estado.entradas.get(e["uniqueId"])
+            if p.previos and len(p.previos) == len([g for g in guids if g]) and entrada \
+                    and entrada["command"] == COMANDO and estado.clasificar(p.firma) == "sin_cambios":
+                p.accion = "sin_cambios"
+            elif p.previos:
+                p.accion = "actualizar"
         plan.elementos.append(p)
+    if plan.hay_cambios:
+        # El IFC se fusiona entero: si algo cambió, todo lo de antes se borra y se fusiona de nuevo.
+        for p in plan.elementos:
+            if p.accion == "sin_cambios":
+                p.accion = "actualizar"
     return plan
 
 
@@ -141,6 +167,8 @@ def aplicar(c, plan: PlanIfc) -> tuple[list[Resultado], list[str]]:
     Devuelve los resultados y los avisos generales (piezas que no se sabe de quién son)."""
     resultados = [Resultado(p) for p in plan.elementos]
     if not plan.hay_cambios:
+        for r in resultados:
+            r.guids = list(r.plan.previos)
         return resultados, []
     viejos = [g for p in plan.elementos for g in p.previos]
     if viejos:
@@ -201,7 +229,7 @@ def registrar(estado: EstadoMapeo, res: Resultado) -> None:
     olvidar(estado, uid)
     for i, g in enumerate(res.guids):
         clave = uid if i == 0 else f"{uid}{PARTE}{i + 1}"
-        estado.registrar({**res.plan.elemento, "uniqueId": clave}, g, COMANDO)
+        estado.registrar({**res.plan.firma, "uniqueId": clave}, g, COMANDO)
 
 
 def describir(res: Resultado) -> str:

@@ -61,6 +61,8 @@ def test_reimportar_reutiliza_las_propiedades(paquete):
     _prep, items = _importar(falso, paquete)
     assert falso.muros.props.keys() == antes.keys()
     assert [it["message"] for it in items if it["status"] == "error"] == []
+    # Nada cambió: no se reescribe nada (Fase 18).
+    assert {it["status"] for it in items if it["status"] != "skipped"} == {"unchanged"}
 
 
 def test_cambiar_un_parametro_no_rehace_el_elemento(paquete):
@@ -71,8 +73,9 @@ def test_cambiar_un_parametro_no_rehace_el_elemento(paquete):
     def cambio(m):
         m["elements"]["walls"][0]["parameters"]["Resistencia al fuego"] = "EI 240"
     _editar(paquete, cambio)
-    _importar(falso, paquete)
+    _prep, items = _importar(falso, paquete)
     assert set(falso.muros.muros) == muros
+    assert len([it for it in items if it["status"] == "updated"]) == 1
     assert "EI 240" in _valores(falso, "Resistencia al fuego").values()
 
 

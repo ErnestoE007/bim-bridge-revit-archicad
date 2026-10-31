@@ -334,6 +334,23 @@ tuberías y 2 conductos de prueba).
   inventa el traductor IFC de Archicad («A-GLAZ-CURT-OTLN.Modelo IFC» y «A-FLOR-HRAL-OTLN.Modelo IFC»); se pueden
   borrar a mano en Opciones → Atributos del Elemento → Capas (Vistas de Modelo)….
 
+### Reimportación incremental · 31-oct-2026
+
+- Al volver a importar, cada elemento se compara con lo que se importó la vez anterior: lo que no cambió **no se
+  toca** (ni su geometría, ni sus propiedades, ni el IFC, ni el modelo vinculado, que ya no se reabre si su paquete
+  es igual). Solo se actualiza lo que cambió en Revit.
+- **Lo borrado en Revit:** la vista previa lo lista al final («Ya no están en Revit: 1 puertas») con una casilla
+  **«Borrar también en Archicad»**. Sin marcarla no se borra nada y el informe lo deja anotado con su botón
+  «Mostrar»; marcada, se borra. Solo se propone borrar lo de categorías que sí exportaste esta vez.
+- **Lo editado a mano en Archicad:** al acabar cada importación se guarda cómo quedó cada elemento (tamaño, piso y
+  capa). Si al reimportar alguien lo había cambiado a mano y ese elemento también cambió en Revit (o se va a
+  borrar), la vista previa avisa antes de importar de que se perderá lo editado.
+- **Teamwork:** antes de cambiar o borrar, se reservan esos elementos; si otro usuario los tiene, se avisa.
+- **Prueba en tu PC** (con una copia del paquete en la que se movieron 3 muros y se quitó la puerta P1, sin tocar
+  tu .rvt): se actualizaron exactamente esos 3 muros y se borró la puerta; los otros 185 elementos quedaron sin
+  cambios; 0 errores. Después se importó tu paquete real y todo volvió a quedar como en Revit (la puerta P1 se
+  creó de nuevo). Tu proyecto quedó guardado a las 14:09 del 31-oct-2026.
+
 ---
 
 ## 4. Limitaciones encontradas (no dependen del plugin)
@@ -374,9 +391,9 @@ hueco en muro y el patinillo están duplicados (ID 168507/168788 y 168514/168795
 
 Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío:
 
-- **Lado Archicad (Python):** 312 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
-  viabilidad (P4 a P23).
-- **Lado Revit (C#):** 124 pruebas.
+- **Lado Archicad (Python):** 317 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
+  viabilidad (P4 a P24).
+- **Lado Revit (C#):** 125 pruebas.
 
 Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\spikes\`.
 
@@ -386,8 +403,7 @@ Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\s
 
 | Etapa | Qué hará |
 |---|---|
-| Reimportación incremental | Actualizar solo lo que cambió en Revit. **Es la siguiente.** |
-| Interfaz completa y prueba con usuarios | Pulir la interfaz y probarla con teclado. |
+| Interfaz completa y prueba con usuarios | Pulir la interfaz y probarla con teclado. **Es la siguiente.** |
 
 Pendiente menor: copiar los agentes de `agentes\` a `.claude\agents\` (no se puede hacer desde aquí) e iniciar git
 en la carpeta del plugin.

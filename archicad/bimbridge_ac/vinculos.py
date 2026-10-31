@@ -15,6 +15,7 @@ Lo que mide la prueba P22 (Archicad 29 + Tapir):
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
 from dataclasses import dataclass, field
@@ -38,7 +39,7 @@ class VinculoPlan:
     archivo: str
     paquete: Path | None
     destino: Path | None
-    accion: str                     # crear | actualizar | omitir
+    accion: str                     # crear | actualizar | sin_cambios | omitir
     motivo: str | None = None
     firma: dict = field(default_factory=dict)
 
@@ -53,7 +54,11 @@ class PlanVinculos:
 
     @property
     def pendientes(self) -> list[VinculoPlan]:
-        return [v for v in self.vinculos if v.accion != "omitir"]
+        return [v for v in self.vinculos if v.accion not in ("omitir", "sin_cambios")]
+
+    @property
+    def sin_cambios(self) -> list[VinculoPlan]:
+        return [v for v in self.vinculos if v.accion == "sin_cambios"]
 
     def describir(self) -> list[str]:
         if not self.pendientes:
@@ -79,7 +84,10 @@ def _nombre_archivo(archivo: str) -> str:
     return re.sub(r'[<>:"/\\|?*]', "_", Path(archivo).stem).strip() or "vinculo"
 
 
-def planificar(modelo: dict, ruta_paquete: Path, proyecto: dict) -> PlanVinculos:
+def planificar(modelo: dict, ruta_paquete: Path, proyecto: dict, estado: EstadoMapeo | None = None,
+               vivos: set[str] | None = None) -> PlanVinculos:
+    """Con `estado` y `vivos`: un vínculo cuyo paquete no cambió y cuyo módulo sigue colocado no se vuelve a abrir
+    (Fase 18)."""
     plan = PlanVinculos()
     ruta_proyecto = Path(proyecto["projectPath"]) if proyecto.get("projectPath") else None
     usados: set[str] = set()
@@ -107,6 +115,13 @@ def planificar(modelo: dict, ruta_paquete: Path, proyecto: dict) -> PlanVinculos
         usados.add(nombre.casefold())
         v.destino = carpeta(ruta_proyecto) / f"{nombre}.pln"
         v.accion = "actualizar" if v.destino.exists() else "crear"
+        modelo_vinculo = v.paquete / "model.json"
+        if modelo_vinculo.exists():
+            v.firma["paquete"] = hashlib.sha256(modelo_vinculo.read_bytes()).hexdigest()
+        guid = estado.guid_de(v.uid) if estado else None
+        if (v.accion == "actualizar" and guid and guid.upper() in {g.upper() for g in (vivos or set())}
+                and estado.clasificar(v.firma) == "sin_cambios"):
+            v.accion = "sin_cambios"
     return plan
 
 

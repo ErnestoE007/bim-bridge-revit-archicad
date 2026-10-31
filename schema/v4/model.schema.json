@@ -15,6 +15,7 @@
     "phases": { "type": "array", "items": { "type": "object", "properties": { "name": { "type": "string" }, "sequence": { "type": "integer" } }, "required": ["name", "sequence"], "additionalProperties": false } },
     "designOptions": { "type": "array", "items": { "$ref": "#/$defs/opcionDiseno" } },
     "ifcFile": { "description": "Fase 17: IFC con los elementos de elements.ifc, relativo al paquete.", "type": "string", "pattern": "^ifc/" },
+    "exportedCategories": { "description": "Fase 18: categorías elegidas al exportar (OST_… y VINCULOS). Solo se proponen para borrar en Archicad los elementos de estas categorías que ya no están.", "type": "array", "items": { "type": "string" } },
     "groups": { "type": "array", "items": { "$ref": "#/$defs/grupo" } },
     "links": { "type": "array", "items": { "$ref": "#/$defs/vinculo" } },
     "geometries": {

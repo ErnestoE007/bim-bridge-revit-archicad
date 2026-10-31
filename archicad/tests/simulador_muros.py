@@ -78,6 +78,11 @@ class SimuladorMuros:
             return {"favorites": list(self.favoritos)}
         return {"favorites": list(self.favoritos_aberturas.get(p["elementType"], []))}
 
+    def _GetAllElements(self, _p):
+        todos = [self.muros, self.formas, self.aberturas, self.losas, self.cubiertas, self.columnas, self.vigas,
+                 self.escaleras, self.zonas, self.objetos, self.mallas]
+        return {"elements": [{"elementId": {"guid": g}} for d in todos for g in d]}
+
     def _GetElementsByType(self, p):
         if p["elementType"] in ("Door", "Window", "Opening"):
             return {"elements": [{"elementId": {"guid": g}} for g, a in self.aberturas.items() if a["tipo"] == p["elementType"]]}
@@ -340,8 +345,9 @@ class SimuladorMuros:
         cajas = []
         for e in p["elements"]:
             g = e["elementId"]["guid"]
-            if g in self.navegador.dibujos:
-                salida.append(self.navegador.detalle_dibujo(g))
+            if g not in self.formas and not any(g in d for d in (self.losas, self.cubiertas, self.columnas, self.vigas,
+                                                                     self.escaleras, self.objetos)):
+                cajas.append({"error": {"code": 1, "message": "Sin caja."}})
                 continue
             if g in self.losas or g in self.cubiertas:
                 cajas.append({"boundingBox3D": self.caja_losa_o_cubierta(g)})

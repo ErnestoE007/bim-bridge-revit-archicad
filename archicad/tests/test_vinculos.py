@@ -146,3 +146,18 @@ def test_leer_el_paquete_no_mezcla_los_de_los_vinculos(entorno):
     (paquete / "model.json").write_text(json.dumps({"x": 1}), encoding="utf-8")
     (paquete / "links" / "Estructura vecina.bimbridge" / "model.json").write_text("{}", encoding="utf-8")
     assert list(leer_paquete(paquete).archivos) == ["model.json"]
+
+
+def test_si_el_paquete_del_vinculo_no_cambio_no_se_vuelve_a_abrir(entorno):
+    paquete, pln, proyecto = entorno
+    (paquete / "links" / "Estructura vecina.bimbridge" / "model.json").write_text('{"a": 1}', encoding="utf-8")
+    falso = ArchicadVinculos(pln)
+    estado = EstadoMapeo("doc")
+    vinculos.aplicar(falso, vinculos.planificar(_modelo(), paquete, proyecto, estado), estado, lambda c, v: "3 elementos")
+
+    plan = vinculos.planificar(_modelo(), paquete, proyecto, estado, set(falso.ejemplares))
+    assert plan.pendientes == [] and len(plan.sin_cambios) == 1 and plan.describir() == []
+    # Borrado a mano en Archicad: se vuelve a colocar.
+    assert vinculos.planificar(_modelo(), paquete, proyecto, estado, set()).pendientes[0].accion == "actualizar"
+    (paquete / "links" / "Estructura vecina.bimbridge" / "model.json").write_text('{"a": 2}', encoding="utf-8")
+    assert vinculos.planificar(_modelo(), paquete, proyecto, estado, set(falso.ejemplares)).pendientes[0].accion == "actualizar"

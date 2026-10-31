@@ -390,5 +390,23 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
   SitePlacement=Project coincide con las Formas (≤4 mm). Revierte reabriendo el .pln.
 - Resultado IFC: 5 objetos, 0 errores, reimportación sin duplicar (232 elementos); .pln guardado 16:11. Pruebas:
   Python 312, C# 124.
-- Siguiente: reimportación incremental.
+
+## Fase 18 · Reimportación incremental · probada en tu equipo (31-oct-2026)
+- Ya existía: huella por elemento en mapping_state (nuevo/cambiado/sin cambios), ModifyWalls en muros y borrar y
+  recrear en el resto. Añadido:
+- `eliminados.py` (etapa «Eliminados en Revit», tras terreno): estado `kind=element` cuyo uid (sin `#…`) no está en
+  ningún `uniqueId` del paquete (recorrido recursivo, también tramos dentro de escaleras y `links`), de una categoría
+  cubierta (`model.exportedCategories` de Revit ∪ las presentes; OST_Stairs cubre Run/Landings, VINCULOS →
+  OST_RvtLinks) y vivo. Casilla «Borrar también en Archicad» en la vista previa (`plan_eliminados.borrar`);
+  DeleteElements y lo que ya no existe (puertas de un muro borrado) cuenta como borrado. `sin_los_borrables` quita
+  los avisos «ya no están» de cada etapa.
+- Editado a mano: `archicadHash` en mapping_state (caja 3D al mm, tipo, piso, capa) al final de la importación
+  (`_guardar_huellas`); en preparar se compara para lo que va a «actualizar» (introspección `_a_cambiar`) o borrar.
+- Teamwork: `ReserveElements` de lo que cambia o se borra si `isTeamwork` (sin probar: no hay Teamwork).
+- Sin reescrituras: propiedades relee y salta lo que ya coincide (`sin_cambios`); IFC lleva `ifcData` (huella del
+  DATA sin IFCOWNERHISTORY) y no se fusiona si nada cambió; vínculos llevan sha256 de su model.json y no se reabren.
+- P24 (`spikes/p24_prueba_incremental.py`): copia del paquete con 3 muros movidos y la puerta P1 quitada → 3 muros
+  updated + 1 deleted, 185 unchanged, 0 errores; reimportar el real lo devolvió. .pln guardado 14:09. Pruebas:
+  Python 317, C# 125.
+- Siguiente: interfaz completa (Fase 19).
 
