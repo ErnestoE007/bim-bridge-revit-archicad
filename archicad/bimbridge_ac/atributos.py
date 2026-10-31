@@ -346,7 +346,7 @@ def planificar(modelo: dict, manifiesto: dict, config: Configuracion, existentes
     for t in modelo.get("types", []):
         if t["category"] == "OST_Walls" and t.get("kind") in ("Stacked", "Curtain"):
             plan.avisos.append(f"\"{t['name']}\" es un muro {'apilado' if t['kind'] == 'Stacked' else 'cortina'}: "
-                               "no lleva compuesto; se trata en la fase de muros.")
+                               "no lleva compuesto propio; llega con los muros.")
     return plan
 
 

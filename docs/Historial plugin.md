@@ -52,16 +52,18 @@ El puente tiene dos partes que se hablan por medio de una carpeta («paquete»):
 2. En Revit: pestaña **BIM Bridge** → panel **Archicad** → botón **Exportar a Archicad**.
 3. Se abre una ventana de 4 pasos:
    - **1. Qué exportar:** casillas por categoría (muros, puertas, losas…), con el número de elementos de cada una.
-     Hay perfiles («Solo modelo», «Modelo + planos», «Todo»).
+     Hay perfiles de fábrica («Solo modelo», «Modelo + planos», «Todo») y los que guardes tú con **Guardar como
+     perfil** (casillas, origen y opción IFC). **Exportar perfiles…** / **Importar perfiles…** los pasan a otros
+     equipos de la oficina.
    - **2. Mapeos:** qué favorito de Archicad corresponde a cada tipo de Revit y qué objeto de biblioteca a cada
-     familia. Lo que no tiene mapeo sale en ámbar.
+     familia. Lo que no tiene mapeo sale en ámbar. Arriba hay un buscador y la casilla **Solo sin mapear**.
    - **3. Opciones:** origen de coordenadas, carpeta de salida, «abrir la importación en Archicad al terminar» y qué
-     parámetros de Revit llegan como propiedades de Archicad.
+     parámetros de Revit llegan como propiedades de Archicad. Cada opción lleva debajo una línea que explica qué hace.
    - **4. Revisión y exportar:** resumen, avisos y botón **Exportar**.
 4. Al terminar se abre sola en Archicad la paleta **Importar desde Revit**: vista previa de lo que va a hacer →
    **Importar** → informe con pestañas «Creado o actualizado», «Omitido» y «Errores», y un botón «Mostrar» que
-   selecciona el elemento en Archicad.
-5. Guarda en Archicad (Archivo → Guardar).
+   selecciona el elemento en Archicad. Cada omitido y cada error dice **qué hacer**.
+5. Al acabar, la importación **guarda el proyecto de Archicad** sola (el informe lo dice: «Proyecto guardado: …»).
 
 Botones de prueba en Revit (pestaña **BIM Bridge** → panel **Pruebas**): **Probar conexión** (comprueba que
 Archicad y Tapir responden), **Construir Caso Patrón** (crea el modelo de pruebas) y **Añadir tuberías** (añade 3
@@ -351,6 +353,25 @@ tuberías y 2 conductos de prueba).
   cambios; 0 errores. Después se importó tu paquete real y todo volvió a quedar como en Revit (la puerta P1 se
   creó de nuevo). Tu proyecto quedó guardado a las 14:09 del 31-oct-2026.
 
+### Interfaz completa · 31-oct-2026
+
+- **Perfiles de la oficina** (Revit, paso 1): escribe un nombre y pulsa **Guardar como perfil**; guarda las
+  casillas marcadas, el origen y la opción IFC. **Borrar perfil** lo quita (los de fábrica no se borran).
+  **Exportar perfiles…** crea un archivo para pasarlo a otros equipos, que lo cargan con **Importar perfiles…**.
+- **Editor de mapeos** (paso 2): buscador por categoría, familia, tipo, favorito o sugerencia; casilla **Solo sin
+  mapear** y botón **Quitar filtro**; dice cuántas filas se ven («Mostrando 4 de 21 filas»).
+- **Ayuda**: cada opción del paso 3 tiene una línea que dice qué hace; el paso 4 resume perfil, grupos, parámetros,
+  origen, IFC y cómo funciona la reimportación. En Archicad, cada fila de «Omitido» y «Errores» dice **qué hacer**
+  (por ejemplo «No hace falta hacer nada: el hueco se recorta en su losa»), y las casillas de la vista previa
+  explican qué pasa si no se marcan.
+- **Guardar al acabar**: la importación guarda el .pln siempre (antes solo cuando había modelos vinculados). Si el
+  proyecto no tiene nombre, lo avisa; en Teamwork recuerda usar Enviar y recibir.
+- Textos al día: huecos en suelo ya se exportan, los muros cortina y barandillas mencionan la vía IFC, y la
+  ventana es algo más alta.
+- **Prueba en tu PC:** se guardó y borró un perfil de prueba, se filtraron los mapeos, se exportó con el perfil
+  «Todo» y se importó: 191 elementos sin cambios, 22 omitidos (todos con su «qué hacer»), 0 errores. Tu proyecto
+  quedó guardado a las 15:01 del 31-oct-2026. No quedó nada de prueba.
+
 ---
 
 ## 4. Limitaciones encontradas (no dependen del plugin)
@@ -391,9 +412,9 @@ hueco en muro y el patinillo están duplicados (ID 168507/168788 y 168514/168795
 
 Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío:
 
-- **Lado Archicad (Python):** 317 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
+- **Lado Archicad (Python):** 319 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
   viabilidad (P4 a P24).
-- **Lado Revit (C#):** 125 pruebas.
+- **Lado Revit (C#):** 128 pruebas.
 
 Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\spikes\`.
 
@@ -403,7 +424,9 @@ Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\s
 
 | Etapa | Qué hará |
 |---|---|
-| Interfaz completa y prueba con usuarios | Pulir la interfaz y probarla con teclado. **Es la siguiente.** |
+| Modelos grandes | Probar con un proyecto real de más de 20 000 elementos (hace falta uno tuyo). |
+| Entrega final | Un solo instalador para cualquier computadora, manual y venta por suscripción. |
+| Prueba con usuarios | Que 3 personas de tu oficina exporten, importen y lean el informe sin ayuda. |
 
 Pendiente menor: copiar los agentes de `agentes\` a `.claude\agents\` (no se puede hacer desde aquí) e iniciar git
 en la carpeta del plugin.

@@ -52,6 +52,8 @@ public sealed class ExportarCommand : IExternalCommand
         var instalacion = Instalacion.Leer(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!);
         var mapeos = instalacion.CarpetaConfig is { } config && Directory.Exists(config) ? Mapeos.Cargar(config) : Mapeos.Vacio();
         var (preferencias, problemaPrefs) = Preferencias.Cargar(Preferencias.RutaPorDefecto);
+        var (perfiles, problemaPerfiles) = PerfilesOficina.Cargar(PerfilesOficina.RutaPorDefecto);
+        problemaPrefs = problemaPrefs is null ? problemaPerfiles : problemaPerfiles is null ? problemaPrefs : problemaPrefs + "\n" + problemaPerfiles;
         var modelo = LectorModelo.Leer(doc);
         var archicad = LeerArchicad(modelo);
 
@@ -69,6 +71,7 @@ public sealed class ExportarCommand : IExternalCommand
             ObjetosGdl = archicad.Objetos,
             Mapeos = mapeos,
             Preferencias = preferencias,
+            PerfilesOficina = perfiles,
             CarpetaPorDefecto = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "BIM Bridge"),
             MotivoSinArchicad = MotivoSinArchicad(instalacion, archicad.Vivo),
         };
@@ -120,7 +123,8 @@ public sealed class ExportarCommand : IExternalCommand
             if (instalacion.CarpetaConfig is { } carpeta) m.Guardar(carpeta);
         }
 
-        var ventana = new AsistenteExportar(asistente, doc.Title, Etapas, Exportar, GuardarMapeos);
+        var ventana = new AsistenteExportar(asistente, doc.Title, Etapas, Exportar, GuardarMapeos,
+            p => p.Guardar(PerfilesOficina.RutaPorDefecto));
         new WindowInteropHelper(ventana).Owner = commandData.Application.MainWindowHandle;
         if (problemaPrefs is not null)
         {

@@ -16,13 +16,11 @@ public static class Catalogo
 
     public static readonly string[] Grupos = [Modelo, VistasYPlanos, Tablas, Datos];
 
-    private const string Proxima = "Se cuenta; se exporta en su fase.";
-
     private const string Mep = "Sí: como Forma con su cuerpo exacto en la capa de instalaciones, con su sistema y su sección en la descripción.";
 
     public static readonly IReadOnlyList<CategoriaCatalogo> Categorias =
     [
-        new("OST_Walls", "muros", Modelo, true, "Sí: muros nativos con su compuesto. Los apilados, un muro por miembro; los cortina, como Forma."),
+        new("OST_Walls", "muros", Modelo, true, "Sí: muros nativos con su compuesto. Los apilados, un muro por miembro; los cortina, como Forma (o por IFC si lo marcas en el paso 3)."),
         new("OST_Floors", "suelos", Modelo, true, "Sí: losas nativas con su contorno, huecos y compuesto; las de pendiente, como Forma."),
         new("OST_Roofs", "cubiertas", Modelo, true, "Sí: cubiertas nativas de varias aguas o de un agua; el resto, como Forma con su cuerpo."),
         new("OST_Ceilings", "techos", Modelo, true, "Sí: como losa de Archicad con su cara inferior a la altura de Revit."),
@@ -33,7 +31,7 @@ public static class Catalogo
         new("OST_StructuralFraming", "vigas", Modelo, true, "Sí: vigas nativas a la cota de Revit con su justificación; las de perfil, como Forma. La armadura no."),
         new("OST_StructuralFoundation", "cimentaciones", Modelo, true, "Sí: zapatas aisladas como pilar corto; corridas y losas de cimentación, como losa."),
         new("OST_Stairs", "escaleras", Modelo, true, "Sí: cada tramo recto como escalera de Archicad con sus peldaños; los descansos como losas; las curvas o compensadas, como Forma."),
-        new("OST_StairsRailing", "barandillas", Modelo, true, "Sí, como Forma con su cuerpo exacto (Archicad no crea barandillas desde fuera)."),
+        new("OST_StairsRailing", "barandillas", Modelo, true, "Sí: como Forma con su cuerpo exacto, o como objeto IFC si lo marcas en el paso 3 (Archicad no crea barandillas desde fuera)."),
         new("OST_Rooms", "habitaciones", Modelo, true, "Sí: como zona con su nombre, número y contorno por la cara de acabado; el área se compara con la de Revit."),
         new("OST_Toposolid", "terreno", Modelo, true, "Sí: como malla de Archicad con el contorno y los puntos de cota de su cara superior, y su espesor."),
         new("OST_Topography", "superficies topográficas antiguas", Modelo, true, "Sí: como malla de Archicad con sus puntos."),
@@ -53,8 +51,8 @@ public static class Catalogo
         new("OST_CableTray", "bandejas de cables", Modelo, true, Mep),
         new("OST_Conduit", "tubos eléctricos", Modelo, true, Mep),
         new("OST_SWallRectOpening", "huecos en muro", Modelo, true, "Sí: huecos en su muro."),
-        new("OST_ShaftOpening", "huecos de patinillo", Modelo, true, "Se exportan; en Archicad llegan con las losas."),
-        new("OST_FloorOpening", "huecos en suelo", Modelo, false, Proxima),
+        new("OST_ShaftOpening", "huecos de patinillo", Modelo, true, "Sí: recortados en las losas que atraviesan."),
+        new("OST_FloorOpening", "huecos en suelo", Modelo, true, "Sí: recortados en su losa."),
         new(Vinculos.Clave, "modelos vinculados", Modelo, true, "Sí: cada vínculo de Revit cargado se importa en su propio archivo de Archicad y se coloca en el tuyo como módulo vinculado, en su sitio."),
         new("VISTAS", "vistas", VistasYPlanos, true, "Sí: plantas, secciones y alzados en el Mapa de Vistas de Archicad con su nombre y escala; vistas de dibujo y leyendas como hojas de trabajo. Con sus textos, etiquetas, líneas de detalle y regiones rellenas. Las 3D y las cotas no."),
         new("OST_Sheets", "planos", VistasYPlanos, true, "Sí: cada hoja como Plano de Archicad en el subconjunto «Revit», con su número, nombre, tamaño, el Plano Maestro de su tamaño y sus vistas colocadas en el mismo sitio y escala. Las tablas colocadas llegan con las tablas, y las revisiones como tabla en la esquina del plano."),

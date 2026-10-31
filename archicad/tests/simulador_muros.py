@@ -73,6 +73,10 @@ class SimuladorMuros:
         return {"isUntitled": False, "isTeamwork": False, "projectName": "Caso Patron",
                 "projectPath": "E:/BIM Bridge/Caso Patron.pln", "projectLocation": "E:/BIM Bridge/Caso Patron.pln"}
 
+    def _SaveProject(self, _p):
+        self.guardados = getattr(self, "guardados", 0) + 1
+        return {"success": True}
+
     def _GetFavoritesByType(self, p):
         if p["elementType"] == "Wall":
             return {"favorites": list(self.favoritos)}

@@ -121,3 +121,39 @@ def test_teamwork_reserva_antes_de_cambiar():
     assert t.llamadas[0][0] == "ReserveElements" and "1 elementos están reservados por otro" in avisos[0]
     assert eliminados.reservar(Teamwork({"executionResults": [{"success": True}]}), ["A"]) == []
     assert eliminados.reservar(t, []) == []
+
+
+class Guardable:
+    def __init__(self, respuesta):
+        self.respuesta = respuesta
+        self.llamadas = []
+
+    def tapir(self, comando, p=None):
+        self.llamadas.append(comando)
+        return self.respuesta
+
+
+def test_al_acabar_se_guarda_el_proyecto(paquete):
+    from bimbridge_ac.informe import Informe
+    falso = ArchicadFalso()
+    prep = importacion.preparar(falso, paquete, carpeta_estado=paquete.parent / "estado")
+    c = Guardable({"success": True})
+    prep.proyecto = {"projectPath": r"E:\BIM Bridge\Caso Patron.pln", "isUntitled": False}
+    inf = Informe("x")
+    importacion.guardar_proyecto(c, prep, inf)
+    assert c.llamadas == ["SaveProject"] and inf.guardado == "Proyecto guardado: Caso Patron.pln"
+
+    prep.proyecto = {"isUntitled": True}
+    inf = Informe("x")
+    importacion.guardar_proyecto(Guardable({}), prep, inf)
+    assert inf.items[0]["status"] == "skipped" and "Guardar como" in inf.items[0]["hint"]
+
+    prep.proyecto = {"projectPath": "a.pln"}
+    inf = Informe("x")
+    importacion.guardar_proyecto(Guardable({"success": False, "error": {"message": "solo lectura"}}), prep, inf)
+    assert inf.items[0]["status"] == "error" and "solo lectura" in inf.items[0]["message"]
+
+    prep.proyecto = {"projectPath": "a.pln", "isTeamwork": True}
+    c = Guardable({})
+    importacion.guardar_proyecto(c, prep, Informe("x"))
+    assert c.llamadas == []

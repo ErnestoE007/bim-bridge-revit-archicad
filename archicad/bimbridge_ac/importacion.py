@@ -358,11 +358,38 @@ def importar(c, prep: Preparacion, informe: Informe, avance: Avance | None = Non
     with capas.accesibles(c):
         seguir = _etapas(c, prep, informe, etapas, avance, cancelado, final=False)
         _guardar_huellas(c, prep)
-        if not seguir:
-            return False
-    # Los vínculos cambian de proyecto (guardan, abren su archivo y vuelven): fuera del bloque de capas, que se
-    # restauran en el proyecto que esté abierto.
-    return _etapas(c, prep, informe, (_vinculos,), avance, cancelado, inicio=len(etapas))
+    if seguir:
+        # Los vínculos cambian de proyecto (guardan, abren su archivo y vuelven): fuera del bloque de capas, que se
+        # restauran en el proyecto que esté abierto.
+        seguir = _etapas(c, prep, informe, (_vinculos,), avance, cancelado, inicio=len(etapas))
+    guardar_proyecto(c, prep, informe)
+    return seguir
+
+
+GUARDAR = "Guardar proyecto"
+
+
+def guardar_proyecto(c, prep: Preparacion, informe: Informe) -> None:
+    """Al acabar (también si se canceló) se guarda el proyecto: lo importado no se pierde si Archicad se cierra.
+    Un proyecto sin título no se puede guardar desde fuera, y en Teamwork se envía y recibe a mano."""
+    proyecto = prep.proyecto or {}
+    if proyecto.get("isTeamwork"):
+        informe.guardado = "Proyecto de Teamwork: pulsa Enviar y recibir para compartir lo importado."
+        return
+    if proyecto.get("isUntitled") or not proyecto.get("projectPath"):
+        informe.agregar("skipped", GUARDAR, "El proyecto no tiene nombre todavía: no se ha podido guardar.",
+                        hint="Guárdalo tú con Archivo → Guardar como… para no perder lo importado.")
+        return
+    try:
+        r = c.tapir("SaveProject")
+    except ErrorArchicad as exc:
+        r = {"success": False, "error": {"message": str(exc)}}
+    if isinstance(r, dict) and r.get("success") is False:
+        informe.agregar("error", GUARDAR, f"Archicad no pudo guardar el proyecto: {(r.get('error') or {}).get('message', r)}",
+                        hint="Guárdalo tú con Archivo → Guardar (Ctrl+S).")
+        return
+    nombre = re.split(r"[\\/]", proyecto["projectPath"])[-1]
+    informe.guardado = f"Proyecto guardado: {nombre}"
 
 
 def _guardar_huellas(c, prep: Preparacion) -> None:

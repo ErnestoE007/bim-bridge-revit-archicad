@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,6 +22,42 @@ ETIQUETA = {
 }
 UMBRAL_CANTIDAD = 0.5  # %
 
+# Qué hacer con cada omitido o error que no trae su propia pista: (texto que aparece en el motivo, pista).
+# Se mira en orden; la primera que encaja gana.
+PISTAS = (
+    (r"cancelada antes de esta etapa", "Vuelve a importar el mismo paquete: lo ya hecho no se repite."),
+    (r"Ya no está en Revit", "Al reimportar, marca «Borrar también en Archicad» en la vista previa, o bórralo a mano."),
+    (r"no está en Archicad: sus parámetros", "Si es un muro apilado (llega como un muro por miembro) o un patinillo "
+                                             "(se recorta en la losa), no hace falta hacer nada. Si no, mira en "
+                                             "«Omitido» o «Errores» por qué no se creó."),
+    (r"etiqueta de una habitación", "No hace falta hacer nada: el sello de la zona ya muestra nombre y área."),
+    (r"Sin muro anfitrión", "No hace falta hacer nada: el hueco se recorta en su losa."),
+    (r"cotas de Revit no se traducen|tiene cotas", "Acota en Archicad con la herramienta Cota, o usa el DWG con "
+                                                   "cotas que va en la carpeta «external» del paquete."),
+    (r"vistas? 3D", "Crea la vista 3D a mano en Archicad; la imagen de Revit va como PDF para ponerla en un Plano."),
+    (r"No es planta de edificio", "No hace falta hacer nada. Si quieres ese piso, marca «Planta de edificio» en el "
+                                  "nivel de Revit y exporta de nuevo."),
+    (r"no lleva compuesto", "No hace falta hacer nada: el muro llega igualmente."),
+    (r"no trae ubicación", "Pon la ubicación en Revit (Gestionar → Ubicación) y exporta de nuevo si la necesitas."),
+    (r"Failed to set property|edge type|capas? .*(oculta|bloquead)", "Comprueba en Archicad que las capas de BIM Bridge no estén bloqueadas y "
+                                     "vuelve a importar."),
+    (r"reservad", "Pide a quien lo tiene reservado en Teamwork que lo libere y vuelve a importar."),
+    (r"IFC", "Exporta de nuevo desde Revit, o desmarca «por IFC» en el paso 3 para que lleguen como Forma."),
+    (r"no se pudo leer|dañad|JSON", "Exporta de nuevo el paquete desde Revit."),
+)
+PISTA_OMITIDO = "Si lo necesitas en Archicad, créalo a mano o cámbialo en Revit y exporta de nuevo."
+PISTA_ERROR = "Vuelve a importar. Si el error se repite, guarda report.json y envíalo a soporte de BIM Bridge."
+
+
+def pista(status: str, message: str) -> str | None:
+    """Qué hacer con un elemento omitido o con error, en una línea."""
+    if status not in ("skipped", "error"):
+        return None
+    for patron, texto in PISTAS:
+        if re.search(patron, message, re.IGNORECASE):
+            return texto
+    return PISTA_ERROR if status == "error" else PISTA_OMITIDO
+
 
 def _ahora() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -37,6 +74,7 @@ class Informe:
     cancelado: bool = False
     items: list[dict] = field(default_factory=list)
     diferencias: list[dict] = field(default_factory=list)
+    guardado: str | None = None          # «Proyecto guardado: …», lo dice la pantalla final
 
     def agregar(self, status: str, category: str, message: str = "", *, revit_unique_id: str | None = None,
                 name: str = "", route: str | None = None, archicad_guid: str | None = None,
@@ -46,7 +84,7 @@ class Informe:
         if status in ("skipped", "error") and not message:
             raise ValueError("un elemento omitido o con error necesita su motivo")
         item = {"status": status, "revitUniqueId": revit_unique_id, "category": category, "message": message,
-                "archicadGuid": archicad_guid, "command": command, "hint": hint}
+                "archicadGuid": archicad_guid, "command": command, "hint": hint or pista(status, message)}
         if name:
             item["name"] = name
         if route:

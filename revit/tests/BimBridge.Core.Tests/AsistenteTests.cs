@@ -271,4 +271,78 @@ public class AsistenteTests
         Assert.Equal(lista.PorCategoria["OST_Doors"], vuelta.PorCategoria["OST_Doors"]);
         Assert.NotNull(a.EmpezarExportacion(["x"]).Parametros);
     }
+
+    [Fact]
+    public void Un_perfil_de_la_oficina_se_guarda_se_comparte_y_se_borra()
+    {
+        var a = new AsistenteModelo(Datos());
+        a.Perfil = "Todo";
+        a.Filas.Single(f => f.Categoria.Clave == "OST_Furniture").Marcada = false;
+        a.Origen = OrigenCoordenadas.SurveyPoint;
+        a.PorIfc = true;
+        var perfiles = a.GuardarPerfil("  Oficina sin muebles ");
+        Assert.Equal("Oficina sin muebles", a.Perfil);
+        Assert.True(a.EsPerfilPropio);
+        Assert.Contains("Oficina sin muebles", a.NombresPerfiles);
+        Assert.Throws<ArgumentException>(() => a.GuardarPerfil("todo"));
+        Assert.Throws<ArgumentException>(() => a.GuardarPerfil(" "));
+
+        // Otro equipo lo importa y, al elegirlo, marca lo mismo y pone sus opciones.
+        var b = new AsistenteModelo(Datos());
+        Assert.Equal(1, b.ImportarPerfiles(perfiles.Exportar()));
+        Assert.Equal(OrigenCoordenadas.ProjectBasePoint, b.Origen);
+        b.Perfil = "Oficina sin muebles";
+        Assert.DoesNotContain("OST_Furniture", b.Marcadas);
+        Assert.Contains("OST_Sheets", b.Marcadas);
+        Assert.Equal(OrigenCoordenadas.SurveyPoint, b.Origen);
+        Assert.True(b.PorIfc);
+        Assert.Contains(b.Resumen, l => l.Contains("Perfil: Oficina sin muebles"));
+
+        // Las preferencias lo recuerdan, con lo desmarcado a mano respecto a él.
+        b.Filas.Single(f => f.Categoria.Clave == "OST_Sheets").Marcada = false;
+        var prefs = b.PreferenciasActuales();
+        Assert.Equal(["OST_Sheets"], prefs.Desmarcadas);
+        var c = new AsistenteModelo(Datos(prefs) with { PerfilesOficina = b.PerfilesDeLaOficina });
+        Assert.Equal("Oficina sin muebles", c.Perfil);
+        Assert.DoesNotContain("OST_Sheets", c.Marcadas);
+
+        b.BorrarPerfil();
+        Assert.Equal(Catalogo.PerfilPorDefecto, b.Perfil);
+        Assert.DoesNotContain("Oficina sin muebles", b.NombresPerfiles);
+        Assert.Throws<FormatException>(() => b.ImportarPerfiles("no es json"));
+    }
+
+    [Fact]
+    public void Los_perfiles_se_leen_y_guardan_en_disco()
+    {
+        var ruta = Path.Combine(Directory.CreateTempSubdirectory().FullName, "perfiles.json");
+        Assert.Empty(PerfilesOficina.Cargar(ruta).Perfiles.Perfiles);
+        var p = new PerfilesOficina();
+        p.Poner(new PerfilGuardado { Nombre = "Licencia", Marcadas = ["OST_Walls", "DATOS"] });
+        p.Guardar(ruta);
+        var (leidos, problema) = PerfilesOficina.Cargar(ruta);
+        Assert.Null(problema);
+        Assert.Equal(["OST_Walls", "DATOS"], leidos.Buscar("licencia")!.Marcadas);
+        File.WriteAllText(ruta, "{roto");
+        Assert.NotNull(PerfilesOficina.Cargar(ruta).Problema);
+    }
+
+    [Fact]
+    public void El_editor_de_mapeos_busca_y_filtra_lo_que_falta()
+    {
+        var a = new AsistenteModelo(Datos());
+        a.Perfil = "Todo";
+        var filas = a.FilasFavoritos.Concat(a.FilasGdl).ToList();
+        Assert.All(filas, f => Assert.True(a.MapeoVisible(f)));
+        Assert.Equal($"{filas.Count} filas", a.TextoFiltroMapeos);
+
+        a.FiltroMapeos = "tabique";
+        Assert.Equal(["Muro básico · Tabique 10"], filas.Where(a.MapeoVisible).Select(f => f.Origen));
+        Assert.StartsWith("Mostrando 1 de", a.TextoFiltroMapeos);
+
+        a.FiltroMapeos = "";
+        a.SoloSinMapear = true;
+        Assert.DoesNotContain(filas.Where(a.MapeoVisible), f => f.Origen == "Muro básico · Ladrillo 25");
+        Assert.All(filas.Where(a.MapeoVisible), f => Assert.True(f.Falta));
+    }
 }

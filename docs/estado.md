@@ -408,5 +408,23 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
 - P24 (`spikes/p24_prueba_incremental.py`): copia del paquete con 3 muros movidos y la puerta P1 quitada → 3 muros
   updated + 1 deleted, 185 unchanged, 0 errores; reimportar el real lo devolvió. .pln guardado 14:09. Pruebas:
   Python 317, C# 125.
-- Siguiente: interfaz completa (Fase 19).
+- Siguiente: interfaz completa (Fase 19) — hecha, ver abajo.
 
+
+## Fase 19 · Interfaz completa · probada en tu equipo (31-oct-2026)
+- `PerfilesOficina` (Core): perfiles con nombre (marcadas, origen, PorIfc) en %AppData%\BimBridge\perfiles.json,
+  Exportar/Importar JSON `{version, perfiles}`; no admite nombres de fábrica. AsistenteModelo: NombresPerfiles
+  observable, GuardarPerfil/BorrarPerfil/ImportarPerfiles, `ClavesDelPerfil` (Preferencias.Desmarcadas relativo al
+  perfil, también los propios).
+- Paso 2: `FiltroMapeos`, `SoloSinMapear`, `MapeoVisible`, `TextoFiltroMapeos`; la ventana filtra con
+  CollectionViewSource y solo refresca al cambiar el filtro (la fila no desaparece mientras se escribe).
+- Ayuda de una línea en paso 3; Resumen por grupos con perfil, parámetros, IFC y reimportación. Catálogo:
+  OST_FloorOpening ExportaHoy=true. Ventana 960×760.
+- Archicad: `informe.pista()` rellena `hint` de todo skipped/error sin pista (tabla PISTAS + genéricas); la paleta
+  la muestra («Qué hacer: …»). `importacion.guardar_proyecto` al final de cada importación (también cancelada):
+  SaveProject salvo sin título (skipped con pista) o Teamwork; `informe.guardado` sale en la pantalla final.
+- Ojo: Python 3.11 no admite «\\» dentro de una expresión de f-string (rompió la paleta en su PC): compilar con
+  python3.11 -m py_compile antes de desplegar.
+- Prueba: perfil guardado/borrado, filtro, exportar «Todo», importar → 191 sin cambios, 22 omitidos con pista,
+  0 errores, .pln 15:01. Pruebas: Python 319, C# 128.
+- Pendiente del plan: prueba con 3 usuarios reales; modelos grandes; entrega final (instalador único).

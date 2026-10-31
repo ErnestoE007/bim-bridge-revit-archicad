@@ -23,6 +23,8 @@ public sealed record DatosAsistente
     public IReadOnlyDictionary<string, IReadOnlyList<string>> CamposTablas { get; init; } = new Dictionary<string, IReadOnlyList<string>>();
     public ListaBlanca ListaBlanca { get; init; } = ListaBlanca.PorDefecto;
     public required Preferencias Preferencias { get; init; }
+    /// <summary>Perfiles de exportación guardados por la oficina, además de los de fábrica.</summary>
+    public PerfilesOficina PerfilesOficina { get; init; } = new();
     public required string CarpetaPorDefecto { get; init; }
     /// <summary>Null si se puede abrir la importación en Archicad; si no, el motivo.</summary>
     public string? MotivoSinArchicad { get; init; }
@@ -173,7 +175,9 @@ public sealed class AsistenteModelo : Observable
     {
         _datos = datos;
         var prefs = datos.Preferencias;
-        _perfil = Catalogo.Perfiles.ContainsKey(prefs.Perfil) ? prefs.Perfil : Catalogo.PerfilPorDefecto;
+        _perfil = Catalogo.Perfiles.ContainsKey(prefs.Perfil) || datos.PerfilesOficina.Buscar(prefs.Perfil) is not null
+            ? prefs.Perfil : Catalogo.PerfilPorDefecto;
+        RefrescarNombresPerfiles();
         _origen = prefs.Origen;
         _carpeta = string.IsNullOrWhiteSpace(prefs.Carpeta) ? datos.CarpetaPorDefecto : prefs.Carpeta!;
         _abrirEnArchicad = prefs.AbrirEnArchicad && datos.MotivoSinArchicad is null;
@@ -188,7 +192,7 @@ public sealed class AsistenteModelo : Observable
                 .ToList(),
         }).Where(g => g.Filas.Count > 0).ToList();
 
-        AplicarPerfil(_perfil);
+        AplicarPerfil(_perfil, conOpciones: false);
         foreach (var fila in Filas.Where(f => prefs.Desmarcadas.Contains(f.Categoria.Clave)))
         {
             fila.Marcada = false;
@@ -248,26 +252,97 @@ public sealed class AsistenteModelo : Observable
 
     public IReadOnlyList<GrupoCategorias> Grupos { get; }
     public IEnumerable<FilaCategoria> Filas => Grupos.SelectMany(g => g.Filas);
-    public IEnumerable<string> NombresPerfiles => Catalogo.Perfiles.Keys;
+    /// <summary>Los de fábrica y, detrás, los guardados por la oficina.</summary>
+    public ObservableCollection<string> NombresPerfiles { get; } = [];
 
     public string Perfil
     {
         get => _perfil;
         set
         {
-            if (value is null || !Catalogo.Perfiles.ContainsKey(value)) return;
-            if (Poner(ref _perfil, value)) AplicarPerfil(value);
+            if (value is null || (!Catalogo.Perfiles.ContainsKey(value) && _datos.PerfilesOficina.Buscar(value) is null)) return;
+            if (!Poner(ref _perfil, value)) return;
+            AplicarPerfil(value, conOpciones: true);
+            Avisar(nameof(EsPerfilPropio));
+            Avisar(nameof(AyudaPerfil));
         }
     }
 
-    private void AplicarPerfil(string perfil)
+    /// <summary>Los perfiles guardados se pueden borrar; los de fábrica, no.</summary>
+    public bool EsPerfilPropio => !Catalogo.Perfiles.ContainsKey(Perfil);
+
+    public string AyudaPerfil => EsPerfilPropio
+        ? "Perfil de la oficina: marca sus casillas, su origen y si usa IFC. Puedes cambiar casillas sueltas."
+        : "El perfil marca grupos enteros; luego puedes quitar o poner casillas sueltas.";
+
+    /// <summary>Claves del catálogo que marca un perfil.</summary>
+    private IReadOnlySet<string> ClavesDelPerfil(string perfil)
     {
-        var grupos = Catalogo.Perfiles[perfil];
+        if (Catalogo.Perfiles.TryGetValue(perfil, out var grupos))
+            return Filas.Where(f => grupos.Contains(f.Categoria.Grupo)).Select(f => f.Categoria.Clave).ToHashSet();
+        return (_datos.PerfilesOficina.Buscar(perfil)?.Marcadas ?? []).ToHashSet();
+    }
+
+    private void AplicarPerfil(string perfil, bool conOpciones)
+    {
+        var claves = ClavesDelPerfil(perfil);
         foreach (var fila in Filas)
         {
-            fila.Marcada = grupos.Contains(fila.Categoria.Grupo);
+            fila.Marcada = claves.Contains(fila.Categoria.Clave);
+        }
+        if (conOpciones && _datos.PerfilesOficina.Buscar(perfil) is { } propio)
+        {
+            Origen = propio.Origen;
+            PorIfc = propio.PorIfc;
         }
     }
+
+    private void RefrescarNombresPerfiles()
+    {
+        NombresPerfiles.Clear();
+        foreach (var n in Catalogo.Perfiles.Keys.Concat(_datos.PerfilesOficina.Perfiles.Select(p => p.Nombre)))
+            NombresPerfiles.Add(n);
+    }
+
+    /// <summary>Guarda lo marcado ahora (y el origen y la vía IFC) como perfil de la oficina. Lanza ArgumentException
+    /// si el nombre está vacío o es de fábrica.</summary>
+    public PerfilesOficina GuardarPerfil(string nombre)
+    {
+        var perfil = new PerfilGuardado
+        {
+            Nombre = nombre ?? "", Marcadas = Marcadas.Order(StringComparer.Ordinal).ToList(), Origen = Origen, PorIfc = PorIfc,
+        };
+        _datos.PerfilesOficina.Poner(perfil);
+        RefrescarNombresPerfiles();
+        _perfil = _datos.PerfilesOficina.Buscar(perfil.Nombre.Trim())!.Nombre;
+        Avisar(nameof(Perfil));
+        Avisar(nameof(EsPerfilPropio));
+        Avisar(nameof(AyudaPerfil));
+        return _datos.PerfilesOficina;
+    }
+
+    /// <summary>Borra el perfil elegido (si es de la oficina) y vuelve al de fábrica por defecto.</summary>
+    public PerfilesOficina BorrarPerfil()
+    {
+        if (!EsPerfilPropio) return _datos.PerfilesOficina;
+        _datos.PerfilesOficina.Quitar(Perfil);
+        RefrescarNombresPerfiles();
+        Perfil = Catalogo.PerfilPorDefecto;
+        Avisar(nameof(Perfil));
+        return _datos.PerfilesOficina;
+    }
+
+    public int ImportarPerfiles(string json)
+    {
+        var n = _datos.PerfilesOficina.Importar(json);
+        var actual = Perfil;
+        RefrescarNombresPerfiles();
+        _perfil = actual;
+        Avisar(nameof(Perfil));
+        return n;
+    }
+
+    public PerfilesOficina PerfilesDeLaOficina => _datos.PerfilesOficina;
 
     public IReadOnlySet<string> Marcadas => Filas.Where(f => f.Marcada).Select(f => f.Categoria.Clave).ToHashSet();
 
@@ -331,6 +406,45 @@ public sealed class AsistenteModelo : Observable
         AvisarMapeos();
     }
 
+    // Buscar en las tablas de mapeo y ver solo lo que falta. La ventana vuelve a filtrar al cambiar estos dos
+    // (no al escribir un destino: la fila no debe desaparecer mientras se escribe).
+    private string _filtroMapeos = "";
+    private bool _soloSinMapear;
+
+    public string FiltroMapeos
+    {
+        get => _filtroMapeos;
+        set { if (Poner(ref _filtroMapeos, value ?? "")) Avisar(nameof(TextoFiltroMapeos)); }
+    }
+
+    public bool SoloSinMapear
+    {
+        get => _soloSinMapear;
+        set { if (Poner(ref _soloSinMapear, value)) Avisar(nameof(TextoFiltroMapeos)); }
+    }
+
+    /// <summary>Si la fila sale con el filtro puesto: busca en categoría, familia, tipo y destino.</summary>
+    public bool MapeoVisible(FilaMapeo fila)
+    {
+        if (SoloSinMapear && !fila.Falta) return false;
+        var f = FiltroMapeos.Trim();
+        return f.Length == 0
+               || fila.CategoriaTexto.Contains(f, StringComparison.CurrentCultureIgnoreCase)
+               || fila.Origen.Contains(f, StringComparison.CurrentCultureIgnoreCase)
+               || fila.Destino.Contains(f, StringComparison.CurrentCultureIgnoreCase)
+               || (fila.Sugerencia?.Contains(f, StringComparison.CurrentCultureIgnoreCase) ?? false);
+    }
+
+    public string TextoFiltroMapeos
+    {
+        get
+        {
+            var todas = FilasFavoritos.Concat(FilasGdl).ToList();
+            var vistas = todas.Count(MapeoVisible);
+            return vistas == todas.Count ? $"{todas.Count} filas" : $"Mostrando {vistas} de {todas.Count} filas";
+        }
+    }
+
     private void Vigilar(FilaMapeo fila) => fila.PropertyChanged += (_, e) =>
     {
         if (e.PropertyName == nameof(FilaMapeo.Estado)) AvisarMapeos();
@@ -340,6 +454,7 @@ public sealed class AsistenteModelo : Observable
     {
         Avisar(nameof(Faltan));
         Avisar(nameof(ResumenMapeos));
+        Avisar(nameof(TextoFiltroMapeos));
     }
 
     public void UsarTodasLasSugerencias()
@@ -497,17 +612,23 @@ public sealed class AsistenteModelo : Observable
     {
         get
         {
-            var lineas = new List<string>();
+            var lineas = new List<string> { $"Perfil: {Perfil}." };
             var marcadas = Filas.Where(f => f.Marcada && f.Editable).ToList();
-            var hoy = marcadas.Where(f => f.Categoria.ExportaHoy).Select(f => f.Texto).ToList();
-            var luego = marcadas.Where(f => !f.Categoria.ExportaHoy).Select(f => f.Texto).ToList();
-            lineas.Add("Siempre: información del proyecto, ubicación, niveles y materiales.");
-            if (hoy.Count > 0) lineas.Add("Tipos con capas de: " + string.Join(", ", hoy) + ".");
-            if (luego.Count > 0) lineas.Add("Se cuentan (sus elementos llegan en próximas fases): " + string.Join(", ", luego) + ".");
+            lineas.Add("Siempre: información del proyecto, ubicación, niveles, materiales y capas.");
+            foreach (var grupo in Catalogo.Grupos.Where(g => g != Catalogo.Datos))
+            {
+                var textos = marcadas.Where(f => f.Categoria.Grupo == grupo && f.Categoria.ExportaHoy).Select(f => f.Texto).ToList();
+                if (textos.Count > 0) lineas.Add($"{grupo}: {string.Join(", ", textos)}.");
+            }
+            var noSalen = marcadas.Where(f => !f.Categoria.ExportaHoy).Select(f => f.Texto).ToList();
+            if (noSalen.Count > 0) lineas.Add("Se cuentan pero no se exportan: " + string.Join(", ", noSalen) + ".");
+            lineas.Add($"Parámetros como propiedades: {ResumenParametros}.");
             lineas.Add($"Origen: {TextoOrigen(Origen)}.");
             lineas.Add($"Paquete: {RutaPaquete(_datos.TituloModelo)}");
+            lineas.Add(PorIfc ? "Muros cortina y barandillas van por IFC (objetos IFC)." : "Muros cortina y barandillas van como Forma.");
             if (AbrirEnArchicad) lineas.Add("Al terminar se abre la importación en Archicad.");
-            if (PorIfc) lineas.Add("Muros cortina y barandillas van por IFC.");
+            lineas.Add("Si ya importaste este modelo, Archicad solo cambia lo que cambió en Revit; lo borrado en Revit "
+                       + "se borra solo si lo marcas en la vista previa de Archicad.");
             return lineas;
         }
     }
@@ -575,8 +696,8 @@ public sealed class AsistenteModelo : Observable
     /// <summary>Preferencias a guardar al exportar.</summary>
     public Preferencias PreferenciasActuales()
     {
-        var porPerfil = Catalogo.Perfiles[Perfil];
-        var desmarcadas = Filas.Where(f => !f.Marcada && porPerfil.Contains(f.Categoria.Grupo)).Select(f => f.Categoria.Clave).ToList();
+        var porPerfil = ClavesDelPerfil(Perfil);
+        var desmarcadas = Filas.Where(f => !f.Marcada && porPerfil.Contains(f.Categoria.Clave)).Select(f => f.Categoria.Clave).ToList();
         return new Preferencias
         {
             Perfil = Perfil,

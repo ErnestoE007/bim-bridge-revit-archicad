@@ -27,11 +27,13 @@ public partial class AsistenteExportar : Window, IProgresoExportacion
     private readonly IReadOnlyList<string> _etapas;
     private readonly Func<EleccionExportacion, IProgresoExportacion, ResultadoExportacion> _exportar;
     private readonly Action<Mapeos> _guardarMapeos;
+    private readonly Action<PerfilesOficina> _guardarPerfiles;
     private string? _carpetaPaquete;
 
     public AsistenteExportar(
         AsistenteModelo modelo, string titulo, IReadOnlyList<string> etapas,
-        Func<EleccionExportacion, IProgresoExportacion, ResultadoExportacion> exportar, Action<Mapeos> guardarMapeos)
+        Func<EleccionExportacion, IProgresoExportacion, ResultadoExportacion> exportar, Action<Mapeos> guardarMapeos,
+        Action<PerfilesOficina> guardarPerfiles)
     {
         InitializeComponent();
         _modelo = modelo;
@@ -39,10 +41,13 @@ public partial class AsistenteExportar : Window, IProgresoExportacion
         _etapas = etapas;
         _exportar = exportar;
         _guardarMapeos = guardarMapeos;
+        _guardarPerfiles = guardarPerfiles;
         DataContext = modelo;
         TextoModelo.Text = $"Modelo: {titulo}";
         CrearIndicadorPasos();
         modelo.PropertyChanged += Modelo_PropertyChanged;
+        CollectionViewSource.GetDefaultView(modelo.FilasFavoritos).Filter = o => o is FilaMapeo f && modelo.MapeoVisible(f);
+        CollectionViewSource.GetDefaultView(modelo.FilasGdl).Filter = o => o is FilaMapeo f && modelo.MapeoVisible(f);
         MostrarPaso();
         Loaded += (_, _) => Perfil.Focus();
     }
@@ -68,6 +73,8 @@ public partial class AsistenteExportar : Window, IProgresoExportacion
     {
         if (e.PropertyName is nameof(AsistenteModelo.Paso) or nameof(AsistenteModelo.Exportando) or nameof(AsistenteModelo.Terminado))
             MostrarPaso();
+        if (e.PropertyName is nameof(AsistenteModelo.FiltroMapeos) or nameof(AsistenteModelo.SoloSinMapear))
+            RefiltrarMapeos();
         if (e.PropertyName is nameof(AsistenteModelo.Carpeta))
             TextoPaquete.Text = "El paquete será: " + _modelo.RutaPaquete(_titulo);
     }
@@ -187,14 +194,104 @@ public partial class AsistenteExportar : Window, IProgresoExportacion
         }
     }
 
+    // --- Paso 1 · perfiles de la oficina --------------------------------------------------------
+
+    private void GuardarPerfiles(PerfilesOficina perfiles, string titulo)
+    {
+        try
+        {
+            _guardarPerfiles(perfiles);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, $"No se pudieron guardar los perfiles:\n{ex.Message}", titulo, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void GuardarPerfil_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            GuardarPerfiles(_modelo.GuardarPerfil(NombrePerfil.Text), "Guardar perfil");
+            NombrePerfil.Text = "";
+            Perfil.Focus();
+        }
+        catch (ArgumentException ex)
+        {
+            MessageBox.Show(this, ex.Message, "Guardar perfil", MessageBoxButton.OK, MessageBoxImage.Warning);
+            NombrePerfil.Focus();
+        }
+    }
+
+    private void BorrarPerfil_Click(object sender, RoutedEventArgs e)
+    {
+        var nombre = _modelo.Perfil;
+        if (MessageBox.Show(this, $"¿Borrar el perfil «{nombre}» de este equipo?", "Borrar perfil", MessageBoxButton.YesNo,
+                MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        GuardarPerfiles(_modelo.BorrarPerfil(), "Borrar perfil");
+    }
+
+    private void ImportarPerfiles_Click(object sender, RoutedEventArgs e)
+    {
+        var dialogo = new Microsoft.Win32.OpenFileDialog { Filter = "Perfiles de BIM Bridge (*.json)|*.json", Title = "Importar perfiles" };
+        if (dialogo.ShowDialog(this) != true) return;
+        try
+        {
+            var n = _modelo.ImportarPerfiles(File.ReadAllText(dialogo.FileName));
+            GuardarPerfiles(_modelo.PerfilesDeLaOficina, "Importar perfiles");
+            MessageBox.Show(this, $"Importados {n} perfiles. Elígelos en la lista «Perfil».", "Importar perfiles",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) when (ex is IOException or FormatException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, ex.Message, "Importar perfiles", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void ExportarPerfiles_Click(object sender, RoutedEventArgs e)
+    {
+        var dialogo = new Microsoft.Win32.SaveFileDialog
+        {
+            Filter = "Perfiles de BIM Bridge (*.json)|*.json", FileName = "perfiles_bimbridge.json", Title = "Exportar perfiles",
+        };
+        if (dialogo.ShowDialog(this) != true) return;
+        try
+        {
+            File.WriteAllText(dialogo.FileName, _modelo.PerfilesDeLaOficina.Exportar());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, ex.Message, "Exportar perfiles", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     // --- Paso 2 -------------------------------------------------------------------------------
+
+    private void RefiltrarMapeos()
+    {
+        TablaFavoritos.CommitEdit(DataGridEditingUnit.Row, true);
+        TablaGdl.CommitEdit(DataGridEditingUnit.Row, true);
+        CollectionViewSource.GetDefaultView(_modelo.FilasFavoritos).Refresh();
+        CollectionViewSource.GetDefaultView(_modelo.FilasGdl).Refresh();
+    }
+
+    private void QuitarFiltro_Click(object sender, RoutedEventArgs e)
+    {
+        _modelo.FiltroMapeos = "";
+        _modelo.SoloSinMapear = false;
+        FiltroMapeos.Focus();
+    }
 
     private void UsarSugerencia_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is FilaMapeo fila) fila.UsarSugerencia();
     }
 
-    private void UsarSugerencias_Click(object sender, RoutedEventArgs e) => _modelo.UsarTodasLasSugerencias();
+    private void UsarSugerencias_Click(object sender, RoutedEventArgs e)
+    {
+        _modelo.UsarTodasLasSugerencias();
+        RefiltrarMapeos();
+    }
 
     private void ImportarMapeos_Click(object sender, RoutedEventArgs e)
     {

@@ -190,10 +190,14 @@ def pantalla_vista_previa(prep: importacion.Preparacion, error: str | None = Non
     destructivo = prep.destructivo
     if destructivo:
         cuerpo += ('<div class="aviso" role="alert"><b>Esto cambia lo que ya hay en Archicad:</b>' + _lista(destructivo)
-                   + '<label><input type="checkbox" id="confirmo"> Entiendo y quiero aplicarlo</label></div>')
+                   + '<label><input type="checkbox" id="confirmo" aria-describedby="ayuda-confirmo"> Entiendo y quiero aplicarlo</label>'
+                   '<br><span class="suave" id="ayuda-confirmo">Lo cambiado a mano en esos elementos se sustituye por lo '
+                   'de Revit. Si dudas, guarda antes una copia del proyecto.</span></div>')
     if prep.plan_eliminados.elementos:
         cuerpo += ('<div class="aviso"><b>Ya no están en Revit:</b> ' + _e(prep.plan_eliminados.resumen())
-                   + '<label><input type="checkbox" id="borrar"> Borrar también en Archicad</label></div>')
+                   + '<label><input type="checkbox" id="borrar" aria-describedby="ayuda-borrar"> Borrar también en Archicad</label>'
+                   '<br><span class="suave" id="ayuda-borrar">Sin marcar, se quedan en Archicad y el informe los lista en '
+                   '«Omitido» para que decidas tú.</span></div>')
     if not prep.hay_cambios:
         cuerpo += '<div class="ok">Archicad ya coincide con el paquete: no hay nada que cambiar.</div>'
     js = ("var c=document.getElementById('confirmo');"
@@ -246,6 +250,8 @@ def pantalla_informe(informe: Informe, ruta_html: Path | None, terminado: bool) 
                    f'Pulsa uno para ir a su fila.<ul>{enlaces}</ul></div>')
     else:
         cuerpo += '<div class="ok" role="status">✓ Importación terminada sin errores.</div>'
+    if informe.guardado:
+        cuerpo += f'<p class="suave" role="status">{_e(informe.guardado)}</p>'
 
     botones, paneles = [], []
     for n, (clave, titulo, estados) in enumerate(_PESTANAS):
@@ -254,7 +260,7 @@ def pantalla_informe(informe: Informe, ruta_html: Path | None, terminado: bool) 
                        f'aria-selected="{"true" if n == 0 else "false"}" tabindex="{0 if n == 0 else -1}">'
                        f'{titulo} ({len(filas)})</button>')
         paneles.append(f'<div role="tabpanel" id="panel-{clave}" aria-labelledby="tab-{clave}"{"" if n == 0 else " hidden"}>'
-                       f'{_tabla(filas, clave)}</div>')
+                       f'{_tabla(filas, clave, sum(1 for it in items if it["status"] == "unchanged"))}</div>')
     cuerpo += f'<nav role="tablist" aria-label="Resultado">{"".join(botones)}</nav>{"".join(paneles)}'
     if ruta_html:
         cuerpo += f'<p class="suave">Informe completo: <span class="cifra">{_e(ruta_html)}</span></p>'
@@ -266,16 +272,19 @@ def pantalla_informe(informe: Informe, ruta_html: Path | None, terminado: bool) 
     return _pagina(4, cuerpo, barra)
 
 
-def _tabla(filas: list[dict], clave: str) -> str:
+def _tabla(filas: list[dict], clave: str, sin_cambios: int = 0) -> str:
     if not filas:
+        if clave == "created" and sin_cambios:
+            return f'<p class="vacio">Nada que cambiar: {sin_cambios} elementos ya coincidían con Revit.</p>'
         return '<p class="vacio">Nada en esta pestaña.</p>'
     cuerpo = []
     for i, it in enumerate(filas):
         ident = f' id="fila-error-{i}"' if clave == "error" else ""
         mostrar = (f'<button onclick="{_accion({"accion": "mostrar", "guid": it["archicadGuid"]})}">Mostrar</button>'
                    if it.get("archicadGuid") else "")
+        pista = f'<br><span class="suave">Qué hacer: {_e(it["hint"])}</span>' if it.get("hint") and clave != "created" else ""
         cuerpo.append(f'<tr{ident}><td>{_e(it["category"])}</td><td>{_e(it.get("name", ""))}</td>'
-                      f'<td>{_e(it["message"])}</td><td>{mostrar}</td></tr>')
+                      f'<td>{_e(it["message"])}{pista}</td><td>{mostrar}</td></tr>')
     return ('<table><thead><tr><th>Etapa</th><th>Nombre</th><th>Detalle</th><th><span hidden>Acción</span></th></tr></thead>'
             f'<tbody>{"".join(cuerpo)}</tbody></table>')
 
