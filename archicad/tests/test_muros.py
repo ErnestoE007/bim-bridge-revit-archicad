@@ -259,3 +259,15 @@ def test_curvo_con_exterior_concavo_usa_el_compuesto_invertido(paquete):
     # La segunda vez no cambia nada.
     _prep, items, _ = _importar(falso, paquete)
     assert {it["status"] for it in items} == {"unchanged"}
+
+
+def test_los_lotes_grandes_se_parten_en_trozos():
+    """Casa Larrea: 84 Formas en una sola llamada CreateMorphs tardaron 150 s (la paleta espera 120 s)."""
+    from bimbridge_ac.muros import trozos
+    mallas = [{"vertices": [0] * 15_000, "polygons": [0] * 15_000} for _ in range(5)]
+    assert [len(t) for t in trozos(mallas)] == [1, 1, 1, 1, 1]
+    pequenas = [{"vertices": [0] * 10, "polygons": [0] * 10} for _ in range(450)]
+    assert [len(t) for t in trozos(pequenas)] == [200, 200, 50]
+    assert list(trozos([])) == []
+    morphs = [{"floorIndex": 0, "body": {"vertices": [0] * 15_000, "polygons": [0] * 15_000}} for _ in range(3)]
+    assert [len(t) for t in trozos(morphs)] == [1, 1, 1]

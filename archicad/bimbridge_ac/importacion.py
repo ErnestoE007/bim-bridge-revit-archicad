@@ -216,6 +216,8 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
     if carpeta_estado is not None:
         destino = ruta_estado(carpeta_estado, documento, c.tapir("GetProjectInfo"))
         estado = EstadoMapeo.cargar(destino, documento)
+    if estado is not None:
+        info_proyecto.quitar_ya_creados(plan_info, estado)
     if estado and estado.entradas:
         # GetElementsByType solo ve la ventana de delante: con un Plano o un Alzado delante, lo ya importado parecería
         # borrado y se intentaría crear otra vez (y fallaría). Se pone una planta delante antes de mirar qué sigue vivo.
@@ -459,6 +461,8 @@ def _ubicacion(c, prep: Preparacion, informe: Informe) -> str:
 def _info(c, prep: Preparacion, informe: Informe) -> str:
     # Un campo que Archicad rechace no detiene el resto; la comprobación final lo cuenta.
     plan = prep.plan_info
+    errores_crear: list[str] = []
+    ya_existian: list[tuple[str, str]] = []
     for comando, parametros in info_proyecto.payloads(plan):
         try:
             respuesta = c.tapir(comando, parametros)
@@ -466,18 +470,40 @@ def _info(c, prep: Preparacion, informe: Informe) -> str:
             informe.agregar("error", "Información del proyecto", str(exc), command=comando)
             continue
         if comando == "CreateProjectInfoFields":
+            if plan.importado_antes:
+                # Un campo creado por una importación de antes de que el estado de mapeo los recordara (Casa Larrea):
+                # Archicad no lo lista y rechaza crearlo otra vez. Se avisa y se recuerda; no es un error.
+                ya_existian = info_proyecto.rechazados(respuesta, plan)
+                for nombre, valor in ya_existian:
+                    informe.agregar("skipped", "Información del proyecto",
+                                    info_proyecto.TEXTO_YA_EXISTIA.format(valor=valor), name=nombre, command=comando)
+                    if prep.estado is not None:
+                        info_proyecto.registrar_creado(prep.estado, nombre, valor)
+                continue
+            errores_crear += info_proyecto.errores_creacion(respuesta)
             for error in info_proyecto.errores_creacion(respuesta):
                 informe.agregar("error", "Información del proyecto", f"Respuesta de Archicad: {error}", command=comando)
-    fallos = info_proyecto.comprobar(c.tapir("GetProjectInfoFields")["fields"], plan)
+    sin_ya_existian = info_proyecto.PlanInfo(actualizar=plan.actualizar,
+                                             crear=[cv for cv in plan.crear if cv not in ya_existian])
+    fallos = info_proyecto.comprobar(c.tapir("GetProjectInfoFields")["fields"], sin_ya_existian)
     for _id, nombre, antes, nuevo in plan.actualizar:
         if nombre not in fallos:
             informe.agregar("updated", "Información del proyecto", f"\"{antes}\" → \"{nuevo}\"", name=nombre)
-    for nombre, valor in plan.crear:
+    for nombre, valor in sin_ya_existian.crear:
         if nombre not in fallos:
             informe.agregar("created", "Información del proyecto", f"\"{valor}\"", name=nombre)
+        if prep.estado is not None and not any(nombre in e for e in errores_crear):
+            # Archicad no lista los campos propios creados por la API y rechaza crearlos otra vez: se recuerda
+            # aquí para no dar un error en cada reimportación (Casa Larrea, «Fecha de emisión»).
+            info_proyecto.registrar_creado(prep.estado, nombre, valor)
+    for nombre, valor in plan.ya_creados:
+        informe.agregar("unchanged", "Información del proyecto", info_proyecto.TEXTO_YA_CREADO.format(valor=valor),
+                        name=nombre)
     for nombre, fallo in fallos.items():
         informe.agregar("skipped", "Información del proyecto", fallo, name=nombre)
-    cuantos = len(plan.actualizar) + len(plan.crear) - len(fallos)
+    cuantos = len(plan.actualizar) + len(sin_ya_existian.crear) - len(fallos)
+    if errores_crear:
+        return f"{cuantos} campos"
     return "Sin cambios" if not plan.actualizar and not plan.crear else f"{cuantos} campos"
 
 

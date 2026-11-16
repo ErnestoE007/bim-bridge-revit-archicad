@@ -132,6 +132,7 @@ public class EscritorPaqueteTests
 
             var texto = File.ReadAllText(Path.Combine(carpeta, "model.json"));
             Assert.Contains("Vivienda Ñandú", texto);
+            Assert.DoesNotContain("\n", texto);
             var bytes = File.ReadAllBytes(Path.Combine(carpeta, "model.json"));
             var huella = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
             var leido = JsonNode.Parse(File.ReadAllText(manifiesto))!;

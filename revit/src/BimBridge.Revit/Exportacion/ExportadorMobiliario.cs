@@ -12,7 +12,7 @@ namespace BimBridge.Revit.Exportacion;
 /// </summary>
 public static class ExportadorMobiliario
 {
-    public static readonly string[] CategoriasExportables = ["OST_Furniture", "OST_PlumbingFixtures", "OST_GenericModel"];
+    public static readonly string[] CategoriasExportables = BimBridge.Core.Interfaz.Catalogo.CategoriasGdl;
 
     public sealed record Resultado(IReadOnlyList<EjemplarFamiliaExportado> Familias, IReadOnlyList<FormaGenericaExportada> Formas,
         IReadOnlyList<TipoExportado> Tipos, IReadOnlyDictionary<string, MallaExportada> Geometrias,

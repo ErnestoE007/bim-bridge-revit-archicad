@@ -18,6 +18,16 @@ public sealed class EscritorPaquete
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
+    /// <summary>
+    /// model.json va sin sangría: en un proyecto real las mallas de las familias son la mayor parte y la sangría
+    /// triplicaba el archivo (42 MB en vez de 15 MB en la Casa Larrea), que luego Python tarda en leer.
+    /// </summary>
+    public static readonly JsonSerializerOptions Compacto = new()
+    {
+        WriteIndented = false,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
     private readonly string _carpeta;
     private readonly JsonArray _contenido = new();
 
@@ -32,7 +42,7 @@ public sealed class EscritorPaquete
     /// <summary>Escribe <paramref name="documento"/> en <paramref name="rutaRelativa"/> y lo anota en el manifiesto.</summary>
     public void Escribir(string rutaRelativa, string tipo, JsonNode documento)
     {
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(documento, Opciones);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(documento, tipo == "model" ? Compacto : Opciones);
         var destino = Path.Combine(_carpeta, rutaRelativa.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(destino)!);
         File.WriteAllBytes(destino, bytes);

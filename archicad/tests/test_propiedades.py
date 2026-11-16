@@ -169,3 +169,15 @@ def test_las_fases_de_revit_van_como_propiedad_y_el_informe_explica_el_estado_de
 def test_si_todo_es_existente_no_hay_pasos_de_reforma():
     plan = propiedades.PlanPropiedades(reforma={"Existente": 4})
     assert propiedades.pasos_reforma(plan) == []
+
+
+def test_nombres_que_solo_cambian_en_mayusculas_no_chocan():
+    """Casa Larrea: «Area» de Revit y «area» de una familia de puerta. Archicad no distingue mayúsculas."""
+    modelo = {"parameterDefinitions": [], "elements": {"doors": [
+        {"uniqueId": "p1", "category": "OST_Doors", "parameters": {"Area": 1.5, "area": 2.0}},
+        {"uniqueId": "p2", "category": "OST_Doors", "parameters": {"area": 3.0}}]}}
+    plan = propiedades.planificar(modelo)
+    assert sorted(p.nombre for p in plan.propiedades) == ["Area", "area (2)"]
+    assert plan.elementos[0].valores == {"Area": 1.5, "area (2)": 2.0}
+    assert plan.elementos[1].valores == {"area (2)": 3.0}
+    assert any("area (2)" in a for a in plan.avisos)

@@ -6,6 +6,7 @@ reconocen por su identificador; lo que no tiene campo estándar se crea como cam
 """
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 
 # Campo del contrato → (identificadores de autotexto posibles, nombre del campo propio si no existe).
@@ -32,6 +33,11 @@ class PlanInfo:
     # (nombre del campo nuevo, valor)
     crear: list[tuple[str, str]] = field(default_factory=list)
     sin_cambios: list[str] = field(default_factory=list)
+    # (nombre, valor) de campos propios creados en una importación anterior: Archicad no los lista ni deja crearlos
+    # otra vez, así que no se tocan.
+    ya_creados: list[tuple[str, str]] = field(default_factory=list)
+    # El proyecto ya recibió una importación antes: si Archicad rechaza crear un campo, es casi seguro que ya existe.
+    importado_antes: bool = False
 
     def describir(self) -> list[str]:
         lineas = [f"{nombre}: \"{antes}\" → \"{nuevo}\"" for _id, nombre, antes, nuevo in self.actualizar]
@@ -70,6 +76,45 @@ def planificar(campos_archicad: list[dict], proyecto: dict) -> PlanInfo:
         else:
             plan.actualizar.append((campo["projectInfoId"], campo["projectInfoName"], campo["projectInfoValue"], valor))
     return plan
+
+
+# Clave en el estado de mapeo (tiene forma de UniqueId de Revit, como pide mapping_state.schema.json).
+PREFIJO_ESTADO = "00000000-0000-0000-0000-000000000000-00000000#info-"
+
+
+def _clave(nombre: str) -> str:
+    return PREFIJO_ESTADO + hashlib.sha1(nombre.casefold().encode("utf-8")).hexdigest()[:12]
+
+TEXTO_YA_CREADO = ("Campo propio creado en una importación anterior. Archicad no deja leerlo ni cambiarlo desde fuera: "
+                   "si en Revit cambió, pon «{valor}» en Archivo → Info → Info Proyecto.")
+
+
+def quitar_ya_creados(plan: PlanInfo, estado) -> None:
+    """Los campos propios que esta misma importación ya creó antes (según el estado de mapeo) no se crean otra vez."""
+    plan.importado_antes = any(e.get("kind") == "element" for e in estado.entradas.values())
+    quedan = []
+    for nombre, valor in plan.crear:
+        if _clave(nombre) in estado.entradas:
+            plan.ya_creados.append((nombre, valor))
+        else:
+            quedan.append((nombre, valor))
+    plan.crear = quedan
+
+
+def registrar_creado(estado, nombre: str, valor: str) -> None:
+    estado.registrar({"uniqueId": _clave(nombre), "name": nombre, "value": valor},
+                     "00000000-0000-0000-0000-000000000000",
+                     "CreateProjectInfoFields", tipo="info")
+
+
+TEXTO_YA_EXISTIA = ("Archicad no deja crearlo: casi seguro que ya existe de una importación anterior (Archicad no lo "
+                    "deja leer desde fuera). Comprueba que pone «{valor}» en Archivo → Info → Info Proyecto.")
+
+
+def rechazados(respuesta: dict, plan: PlanInfo) -> list[tuple[str, str]]:
+    """(nombre, valor) de los campos que CreateProjectInfoFields no creó; la respuesta va en el orden de `plan.crear`."""
+    campos = respuesta.get("fields", []) if isinstance(respuesta, dict) else []
+    return [cv for cv, f in zip(plan.crear, campos) if isinstance(f, dict) and "error" in f]
 
 
 def errores_creacion(respuesta: dict) -> list[str]:

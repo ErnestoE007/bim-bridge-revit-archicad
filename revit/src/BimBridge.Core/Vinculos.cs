@@ -21,7 +21,10 @@ public static class Vinculos
     /// <summary>Ruta del paquete del vínculo dentro del anfitrión, sin caracteres que Windows no admite y sin repetir.</summary>
     public static string Ruta(string archivo, ISet<string> usadas)
     {
-        var nombre = Path.GetFileNameWithoutExtension(archivo);
+        // Sin Path.GetFileNameWithoutExtension: en Windows «a:b.rvt» se lee como unidad «a:» y se perdía «a».
+        var nombre = archivo[(archivo.LastIndexOfAny(['/', '\\']) + 1)..];
+        var punto = nombre.LastIndexOf('.');
+        if (punto > 0) nombre = nombre[..punto];
         var limpio = new string(nombre.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) || ch is '/' or '\\' or ':' ? '_' : ch).ToArray()).Trim();
         if (limpio.Length == 0) limpio = "vinculo";
         var ruta = $"{Carpeta}/{limpio}.bimbridge";

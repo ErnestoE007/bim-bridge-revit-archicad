@@ -18,6 +18,11 @@ public static class ExportadorAtributos
         BuiltInCategory.OST_StructuralFoundation, BuiltInCategory.OST_Stairs, BuiltInCategory.OST_StairsRailing,
         BuiltInCategory.OST_Rooms, BuiltInCategory.OST_Toposolid, BuiltInCategory.OST_Furniture,
         BuiltInCategory.OST_PlumbingFixtures, BuiltInCategory.OST_GenericModel,
+        BuiltInCategory.OST_LightingFixtures, BuiltInCategory.OST_LightingDevices, BuiltInCategory.OST_ElectricalFixtures,
+        BuiltInCategory.OST_ElectricalEquipment, BuiltInCategory.OST_CommunicationDevices, BuiltInCategory.OST_DataDevices,
+        BuiltInCategory.OST_FireAlarmDevices, BuiltInCategory.OST_SecurityDevices, BuiltInCategory.OST_TelephoneDevices,
+        BuiltInCategory.OST_NurseCallDevices, BuiltInCategory.OST_Sprinklers, BuiltInCategory.OST_PlumbingEquipment,
+        BuiltInCategory.OST_SpecialityEquipment, BuiltInCategory.OST_Casework, BuiltInCategory.OST_Entourage, BuiltInCategory.OST_Planting,
         BuiltInCategory.OST_SWallRectOpening, BuiltInCategory.OST_ShaftOpening, BuiltInCategory.OST_FloorOpening,
     ];
 

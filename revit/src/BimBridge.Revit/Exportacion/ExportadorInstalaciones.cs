@@ -17,7 +17,7 @@ public static class ExportadorInstalaciones
     [
         "OST_PipeCurves", "OST_FlexPipeCurves", "OST_PipeFitting", "OST_PipeAccessory",
         "OST_DuctCurves", "OST_FlexDuctCurves", "OST_DuctFitting", "OST_DuctAccessory", "OST_DuctTerminal",
-        "OST_MechanicalEquipment", "OST_CableTray", "OST_Conduit",
+        "OST_MechanicalEquipment", "OST_CableTray", "OST_Conduit", "OST_CableTrayFitting", "OST_ConduitFitting",
     ];
 
     public sealed record Resultado(IReadOnlyList<InstalacionExportada> Instalaciones,

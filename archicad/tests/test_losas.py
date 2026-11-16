@@ -182,3 +182,17 @@ def test_la_preparacion_lo_describe(paquete):
     seccion = next(s for s in prep.secciones if s.titulo == ETIQUETA)
     assert seccion.lineas[:3] == ["Crear 1 losa", "Crear 1 cielo raso", "Crear 2 cubiertas"]
     assert "2 losas" in prep.resumen_manifiesto["Contenido"] and "3 cubiertas" in prep.resumen_manifiesto["Contenido"]
+
+
+def test_una_losa_con_partes_sueltas_son_varias_losas():
+    """Casa Larrea: un acabado de piso de dos rectángulos separados y un cielo raso de cuatro partes llegaban como
+    una losa con «huecos» fuera de ella, y Archicad no la creaba."""
+    from bimbridge_ac.losas import Bucle, separar_islas
+
+    def caja(x0, y0, x1, y1):
+        return Bucle([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], [])
+
+    grande, hueco, suelta = caja(0, 0, 10, 10), caja(2, 2, 4, 4), caja(20, 0, 23, 3)
+    islas = separar_islas([suelta, grande, hueco])
+    assert islas == [[grande, hueco], [suelta]]
+    assert separar_islas([grande, hueco]) == [[grande, hueco]]

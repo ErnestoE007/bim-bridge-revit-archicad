@@ -18,6 +18,31 @@ public static class Catalogo
 
     private const string Mep = "Sí: como Forma con su cuerpo exacto en la capa de instalaciones, con su sistema y su sección en la descripción.";
 
+    private const string Familia = "Sí: como objeto de la biblioteca de Archicad si tiene mapeo; si no, como Forma con su cuerpo exacto.";
+
+    /// <summary>Familias cargables que viajan como objeto GDL (con mapeo) o como Forma: muebles, sanitarios y los
+    /// aparatos de electricidad, iluminación y otros oficios (un modelo MEP real es sobre todo esto).</summary>
+    public static readonly string[] CategoriasGdl =
+    [
+        "OST_Furniture", "OST_PlumbingFixtures", "OST_GenericModel",
+        "OST_LightingFixtures",
+        "OST_LightingDevices",
+        "OST_ElectricalFixtures",
+        "OST_ElectricalEquipment",
+        "OST_CommunicationDevices",
+        "OST_DataDevices",
+        "OST_FireAlarmDevices",
+        "OST_SecurityDevices",
+        "OST_TelephoneDevices",
+        "OST_NurseCallDevices",
+        "OST_Sprinklers",
+        "OST_PlumbingEquipment",
+        "OST_SpecialityEquipment",
+        "OST_Casework",
+        "OST_Entourage",
+        "OST_Planting",
+    ];
+
     public static readonly IReadOnlyList<CategoriaCatalogo> Categorias =
     [
         new("OST_Walls", "muros", Modelo, true, "Sí: muros nativos con su compuesto. Los apilados, un muro por miembro; los cortina, como Forma (o por IFC si lo marcas en el paso 3)."),
@@ -38,6 +63,22 @@ public static class Catalogo
         new("OST_Furniture", "mobiliario", Modelo, true, "Sí: como objeto de la biblioteca de Archicad si tiene mapeo; si no, como Forma con su cuerpo exacto."),
         new("OST_PlumbingFixtures", "aparatos sanitarios", Modelo, true, "Sí: como objeto de la biblioteca de Archicad si tiene mapeo; si no, como Forma con su cuerpo exacto."),
         new("OST_GenericModel", "modelos genéricos", Modelo, true, "Sí: como Forma con su cuerpo exacto (los in situ también); como objeto si tiene mapeo."),
+        new("OST_LightingFixtures", "luminarias", Modelo, true, Familia),
+        new("OST_LightingDevices", "interruptores", Modelo, true, Familia),
+        new("OST_ElectricalFixtures", "tomacorrientes y aparatos eléctricos", Modelo, true, Familia),
+        new("OST_ElectricalEquipment", "tableros y equipos eléctricos", Modelo, true, Familia),
+        new("OST_CommunicationDevices", "dispositivos de comunicación", Modelo, true, Familia),
+        new("OST_DataDevices", "puntos de datos", Modelo, true, Familia),
+        new("OST_FireAlarmDevices", "dispositivos de alarma de incendio", Modelo, true, Familia),
+        new("OST_SecurityDevices", "dispositivos de seguridad", Modelo, true, Familia),
+        new("OST_TelephoneDevices", "teléfonos", Modelo, true, Familia),
+        new("OST_NurseCallDevices", "llamadores de enfermería", Modelo, true, Familia),
+        new("OST_Sprinklers", "rociadores", Modelo, true, Familia),
+        new("OST_PlumbingEquipment", "equipos de fontanería", Modelo, true, Familia),
+        new("OST_SpecialityEquipment", "equipos especializados", Modelo, true, Familia),
+        new("OST_Casework", "mobiliario fijo", Modelo, true, Familia),
+        new("OST_Entourage", "entorno", Modelo, true, Familia),
+        new("OST_Planting", "vegetación", Modelo, true, Familia),
         new("OST_PipeCurves", "tuberías", Modelo, true, Mep),
         new("OST_FlexPipeCurves", "tuberías flexibles", Modelo, true, Mep),
         new("OST_PipeFitting", "uniones de tubería", Modelo, true, Mep),
@@ -50,6 +91,8 @@ public static class Catalogo
         new("OST_MechanicalEquipment", "equipos mecánicos", Modelo, true, Mep),
         new("OST_CableTray", "bandejas de cables", Modelo, true, Mep),
         new("OST_Conduit", "tubos eléctricos", Modelo, true, Mep),
+        new("OST_ConduitFitting", "uniones de tubo eléctrico", Modelo, true, Mep),
+        new("OST_CableTrayFitting", "uniones de bandeja", Modelo, true, Mep),
         new("OST_SWallRectOpening", "huecos en muro", Modelo, true, "Sí: huecos en su muro."),
         new("OST_ShaftOpening", "huecos de patinillo", Modelo, true, "Sí: recortados en las losas que atraviesan."),
         new("OST_FloorOpening", "huecos en suelo", Modelo, true, "Sí: recortados en su losa."),
@@ -87,9 +130,6 @@ public static class Catalogo
         "OST_Rooms" => "Zone",
         _ => null,
     };
-
-    /// <summary>Categorías cuyas familias cargables van a objetos GDL (tabla "familia → objeto").</summary>
-    public static readonly string[] CategoriasGdl = ["OST_Furniture", "OST_PlumbingFixtures", "OST_GenericModel"];
 
     /// <summary>"312 muros", "1 muro" no: el catálogo está en plural, así que "1 muros" se evita escribiendo "muros: 1".</summary>
     public static string Conteo(int n, string nombre) => n == 1 ? $"{nombre}: 1" : $"{n} {nombre}";

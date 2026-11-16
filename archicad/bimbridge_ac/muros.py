@@ -550,16 +550,46 @@ def _error(item: dict) -> str | None:
     return None
 
 
+# Tope de cada llamada por lotes. Con la Casa Larrea (84 sanitarios y muebles, 14 MB de mallas) una sola llamada
+# CreateMorphs tardó 150 s: más que el tiempo de espera de la paleta (120 s), y si se corta se pierde el lote
+# entero. Partido en trozos, cada llamada dura segundos y un fallo solo afecta a su trozo.
+MAX_ELEMENTOS_LOTE = 200
+MAX_PESO_LOTE = 40_000          # vértices + polígonos de las Formas de un trozo
+
+
+def _peso(item: dict) -> int:
+    cuerpo = item.get("body") if isinstance(item.get("body"), dict) else item     # CreateMorphs: {"body": {…}}
+    return 1 + len(cuerpo.get("vertices", ())) + len(cuerpo.get("polygons", ()))
+
+
+def trozos(items: list[dict], max_elementos: int = MAX_ELEMENTOS_LOTE, max_peso: int = MAX_PESO_LOTE):
+    """Parte una lista de elementos en trozos de como mucho `max_elementos` y `max_peso` (uno solo puede pasarse)."""
+    trozo: list[dict] = []
+    peso = 0
+    for item in items:
+        p = _peso(item)
+        if trozo and (len(trozo) >= max_elementos or peso + p > max_peso):
+            yield trozo
+            trozo, peso = [], 0
+        trozo.append(item)
+        peso += p
+    if trozo:
+        yield trozo
+
+
 def _lote(c, comando: str, clave_entrada: str, items: list[dict], clave_salida: str) -> list[dict]:
-    """Un comando por lotes. Si Archicad rechaza el lote entero, el error vale para cada elemento."""
-    if not items:
-        return []
-    try:
-        respuesta = c.tapir(comando, {clave_entrada: items})
-    except ErrorBimBridge as exc:
-        return [{"error": {"code": 0, "message": str(exc)}} for _ in items]
-    salida = respuesta.get(clave_salida, [])
-    return salida + [{"error": {"code": 0, "message": "Archicad no devolvió resultado"}}] * (len(items) - len(salida))
+    """Un comando por lotes, en trozos (ver MAX_PESO_LOTE). Si Archicad rechaza un trozo entero, el error vale para
+    cada elemento de ese trozo; los demás siguen."""
+    salida_total: list[dict] = []
+    for trozo in trozos(items):
+        try:
+            respuesta = c.tapir(comando, {clave_entrada: trozo})
+        except ErrorBimBridge as exc:
+            salida_total += [{"error": {"code": 0, "message": str(exc)}} for _ in trozo]
+            continue
+        salida = respuesta.get(clave_salida, [])[:len(trozo)]
+        salida_total += salida + [{"error": {"code": 0, "message": "Archicad no devolvió resultado"}}] * (len(trozo) - len(salida))
+    return salida_total
 
 
 def leer_favoritos(c) -> list[str]:

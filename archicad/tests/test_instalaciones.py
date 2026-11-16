@@ -43,7 +43,7 @@ def test_tuberias_y_conductos_van_como_forma_exacta_en_su_capa(paquete):
     capas = _capas(falso)
     mep = [f for f in falso.muros.formas.values() if capas[f["capa"]].startswith("MEP - ")]
     creadas = sorted(caja_malla({"vertices": [{"x": x, "y": y, "z": z} for x, y, z in f["vertices"]]}) for f in mep)
-    assert creadas == pytest.approx(esperadas)
+    assert len(creadas) == len(esperadas) and all(a == pytest.approx(b) for a, b in zip(creadas, esperadas))
     assert sorted(capas[f["capa"]] for f in mep) == ["MEP - Fontanería"] * 3 + ["MEP - HVAC"] * 2
     tubo = next(it for it in items if "Ø 28 mm" in it["message"])
     assert "3.40 m de largo" in tubo["message"] and "sistema «Agua fría doméstica 1»" in tubo["message"]

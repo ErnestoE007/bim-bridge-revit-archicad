@@ -20,14 +20,14 @@
         "type": "object",
         "properties": {
           "archicadGuid": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" },
-          "kind": { "description": "element, attribute (capa, material, compuesto…), navigator (vista), annotation (texto, etiqueta, línea o región de una vista), layout (Plano) o drawing (dibujo colocado en un Plano).", "enum": ["element", "attribute", "navigator", "story", "annotation", "layout", "drawing"] },
+          "kind": { "description": "element, attribute (capa, material, compuesto…), navigator (vista), annotation (texto, etiqueta, línea o región de una vista), layout (Plano), drawing (dibujo colocado en un Plano) o info (campo propio de Información del proyecto ya creado; GUID nulo).", "enum": ["element", "attribute", "navigator", "story", "annotation", "layout", "drawing", "info"] },
           "category": { "type": "string" },
           "route": { "$ref": "comun.schema.json#/$defs/ruta" },
           "command": { "type": "string" },
           "contentHash": { "description": "sha256 del elemento en model.json (forma canónica).", "type": "string", "pattern": "^[0-9a-f]{64}$" },
           "importedAt": { "type": "string", "format": "date-time" },
           "place": { "description": "Anotaciones: dónde se dibujó en Archicad, «piso:<índice>» o «db:<GUID de la sección u hoja>». Dibujos: «db:<GUID del Plano>».", "type": "string", "pattern": "^(piso:-?[0-9]+|db:[0-9a-fA-F-]{36})$" },
-          "archicadHash": { "description": "Fase 18: huella de lo que Archicad tenía del elemento al acabar la última importación (caja 3D, tipo, piso y capa), para avisar si se editó a mano.", "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "archicadHash": { "description": "Fase 18: huella de lo que Archicad tenía del elemento al acabar la última importación (caja 3D, tipo, piso y capa), para avisar si se editó a mano. De una Forma solo la caja 3D, con el prefijo «caja:».", "type": "string", "pattern": "^(caja:[0-9a-f]{59}|[0-9a-f]{64})$" },
           "sourceGuid": { "description": "Vistas: GUID de la sección o navigatorItemId de la hoja de trabajo de la que sale el clon del Mapa de Vistas.", "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" }
         },
         "required": ["archicadGuid", "kind", "category", "contentHash", "importedAt"],

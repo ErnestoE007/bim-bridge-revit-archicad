@@ -280,6 +280,31 @@ def _franja_losa(e: dict, nivel: dict) -> tuple[float, float]:
     return (z - e["thickness"], z) if e["referenceFace"] == "top" else (z, z + e["thickness"])
 
 
+SEPARADOR_PARTE = "#parte"
+
+
+def separar_islas(bucles: list[Bucle]) -> list[list[Bucle]]:
+    """Bucles de un boceto de Revit → [exterior, huecos…] por cada parte suelta. Un bucle es hueco si está dentro de
+    un número impar de bucles (dentro de una parte); si no, es el exterior de otra parte. Va primero la parte mayor."""
+    def dentro(b: Bucle, otro: Bucle) -> bool:
+        (x0, y0, x1, y1), (a0, b0, a1, b1) = b.caja(), otro.caja()
+        en_caja = x0 >= a0 - TOLERANCIA and y0 >= b0 - TOLERANCIA and x1 <= a1 + TOLERANCIA and y1 <= b1 + TOLERANCIA
+        return otro is not b and en_caja and otro.contiene(b.centro())
+
+    exteriores = [b for b in bucles if sum(dentro(b, o) for o in bucles) % 2 == 0]
+    if len(exteriores) <= 1:
+        return [bucles]
+    exteriores.sort(key=lambda b: -abs(b.area_firmada()))
+    islas = [[x] for x in exteriores]
+    for b in bucles:
+        if b in exteriores:
+            continue
+        madre = min((x for x in exteriores if dentro(b, x)), key=lambda x: abs(x.area_firmada()), default=None)
+        if madre is not None:
+            islas[exteriores.index(madre)].append(b)
+    return islas
+
+
 def _huecos_para(e: dict, exterior: Bucle, existentes: list[Bucle], aberturas: list[dict],
                  franja: tuple[float, float] | None) -> tuple[list[Bucle], list[dict]]:
     """Huecos que hay que añadir a este elemento: los alojados en él y los patinillos que lo atraviesan."""
@@ -344,14 +369,27 @@ def planificar(modelo: dict, config: Configuracion, compuesto_de: dict[str, str]
                 plan.cubiertas.append(cubierta)
             continue
 
-        contorno = [Bucle.del_contrato(b) for b in e["outline"]]
-        nuevos, origen = _huecos_para(e, contorno[0], contorno[1:], aberturas, _franja_losa(e, nivel))
-        losa = LosaPlan(e, nombre, nivel, capa, estructura, contorno + nuevos, origen, "crear")
-        losa.accion, losa.guid = _accion(estado, losa.firma, vivos)
-        plan.losas.append(losa)
+        islas = separar_islas([Bucle.del_contrato(b) for b in e["outline"]])
+        for i, contorno in enumerate(islas):
+            parte, nombre_parte = e, nombre
+            if len(islas) > 1:
+                # Una losa de Revit con varias partes sueltas: Archicad solo admite un contorno por losa, y los demás
+                # bucles iban como huecos fuera de ella («Failed to create new Slab»). Cada parte es una losa.
+                parte = {k: v for k, v in e.items() if k != "area"}
+                if i > 0:
+                    parte["uniqueId"] = f"{uid}{SEPARADOR_PARTE}{i + 1}"
+                nombre_parte = f"{nombre} (parte {i + 1} de {len(islas)})"
+            nuevos, origen = _huecos_para(e, contorno[0], contorno[1:], aberturas, _franja_losa(e, nivel))
+            losa = LosaPlan(parte, nombre_parte, nivel, capa, estructura, contorno + nuevos, origen, "crear")
+            losa.accion, losa.guid = _accion(estado, losa.firma, vivos)
+            plan.losas.append(losa)
+        if len(islas) > 1:
+            plan.avisos.append(f"{nombre}: en Revit es una sola losa con {len(islas)} partes separadas; en Archicad "
+                               f"son {len(islas)} losas (los parámetros van en la primera).")
 
     if estado is not None:
         actuales = {e["uniqueId"] for k in ("floors", "ceilings", "roofs") for e in elementos.get(k, [])}
+        actuales |= {p.elemento["uniqueId"] for p in plan.losas}
         for uid, entrada in estado.entradas.items():
             if entrada["category"] in CATEGORIAS and uid not in actuales and entrada["archicadGuid"].upper() in vivos:
                 plan.eliminados.append((uid, entrada["archicadGuid"]))

@@ -165,8 +165,9 @@ def test_segunda_importacion_solo_reintenta_lo_que_archicad_no_guardo(paquete):
     pisos = texto[texto.index(" Pisos "):texto.index(" Ubicación ")]
     assert "Sin cambios" in pisos
     assert "Crear capa" not in texto and "\"Ladrillo 25\" ya existe igual" in texto.replace("&quot;", '"')
-    # El simulador, como Archicad 29, no crea campos propios: se vuelven a proponer.
-    assert "Campo nuevo" in texto
+    # Archicad 29 crea el campo propio la primera vez pero luego no lo lista y rechaza crearlo otra vez: el estado de
+    # mapeo recuerda que ya se creó y no se vuelve a proponer.
+    assert "Campo nuevo" not in texto
 
 
 def test_html_escapa_lo_que_viene_del_paquete():

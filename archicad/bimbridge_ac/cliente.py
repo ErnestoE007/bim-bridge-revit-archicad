@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import urllib.error
+from collections import deque
 import urllib.request
 from dataclasses import dataclass, field
 
@@ -30,7 +31,8 @@ class ClienteArchicad:
     timeout: float = 120.0
     validador: ValidadorTapir = field(default_factory=validador_por_defecto)
     validar_respuestas: bool = True
-    historial: list[LlamadaRegistrada] = field(default_factory=list)
+    # Solo las últimas llamadas: guardarlas todas retenía en memoria cada malla enviada (cientos de MB en un modelo real).
+    historial: deque[LlamadaRegistrada] = field(default_factory=lambda: deque(maxlen=50))
 
     # --- transporte -------------------------------------------------------------
     def _post(self, cuerpo: dict) -> dict:

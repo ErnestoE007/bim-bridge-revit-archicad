@@ -200,3 +200,69 @@ def test_vacio_en_revit_no_borra_lo_de_archicad():
     campos = [{"projectInfoId": "PROJECTNAME", "projectInfoName": "Nombre Proyecto", "projectInfoValue": "Casa López"}]
     plan = info_proyecto.planificar(campos, {"name": "", "clientName": "  "})
     assert not plan.actualizar and not plan.crear
+
+
+def test_info_no_vuelve_a_crear_un_campo_propio_de_una_importacion_anterior(tmp_path):
+    """Casa Larrea: Archicad no lista «Fecha de emisión» tras crearlo y rechaza crearlo otra vez: era un error en
+    cada reimportación."""
+    from bimbridge_ac.estado_mapeo import EstadoMapeo
+    plan = info_proyecto.planificar([], {"custom": {"Fecha de emisión": "15/08/2025"}})
+    assert plan.crear == [("Fecha de emisión", "15/08/2025")]
+    estado = EstadoMapeo("doc")
+    info_proyecto.registrar_creado(estado, "Fecha de emisión", "15/08/2025")
+    estado.guardar(tmp_path / "estado.json")             # cumple mapping_state.schema.json
+    estado = EstadoMapeo.cargar(tmp_path / "estado.json", "doc")
+    plan = info_proyecto.planificar([], {"custom": {"Fecha de emisión": "15/08/2025"}})
+    info_proyecto.quitar_ya_creados(plan, estado)
+    assert plan.crear == [] and plan.ya_creados == [("Fecha de emisión", "15/08/2025")]
+
+
+def test_info_campo_de_una_importacion_sin_recordar_no_es_error():
+    """Casa Larrea: «Fecha de emisión» se creó antes de que el estado recordara estos campos. Al reimportar, Archicad
+    rechaza crearlo: se avisa como omitido, se recuerda y la siguiente vez ya no se intenta."""
+    from types import SimpleNamespace
+
+    from bimbridge_ac import importacion
+    from bimbridge_ac.estado_mapeo import EstadoMapeo
+    from bimbridge_ac.informe import Informe
+    estado = EstadoMapeo("doc")
+    estado.registrar({"uniqueId": "0f6a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b-0004c1a2", "category": "OST_Walls"},
+                     "AAAAAAAA-0000-0000-0000-000000000001", "CreateWalls")
+
+    class Cliente:
+        def tapir(self, comando, parametros=None):
+            if comando == "CreateProjectInfoFields":
+                return {"fields": [{"error": {"code": -1, "message": "Failed to create project information field."}}]}
+            return {"fields": []}
+
+    plan = info_proyecto.planificar([], {"custom": {"Fecha de emisión": "15/08/2025"}})
+    info_proyecto.quitar_ya_creados(plan, estado)
+    assert plan.importado_antes and plan.crear
+    informe = Informe("x")
+    importacion._info(Cliente(), SimpleNamespace(plan_info=plan, estado=estado), informe)
+    assert [(it["status"], it["name"]) for it in informe.items] == [("skipped", "Fecha de emisión")]
+    assert "Info Proyecto" in informe.items[0]["message"]
+    otra = info_proyecto.planificar([], {"custom": {"Fecha de emisión": "15/08/2025"}})
+    info_proyecto.quitar_ya_creados(otra, estado)
+    assert otra.crear == [] and otra.ya_creados
+
+
+def test_info_en_la_primera_importacion_un_rechazo_si_es_error():
+    from types import SimpleNamespace
+
+    from bimbridge_ac import importacion
+    from bimbridge_ac.estado_mapeo import EstadoMapeo
+    from bimbridge_ac.informe import Informe
+
+    class Cliente:
+        def tapir(self, comando, parametros=None):
+            if comando == "CreateProjectInfoFields":
+                return {"fields": [{"error": {"code": -1, "message": "Failed to create project information field."}}]}
+            return {"fields": []}
+
+    estado = EstadoMapeo("doc")
+    plan = info_proyecto.planificar([], {"custom": {"Fecha de emisión": "15/08/2025"}})
+    info_proyecto.quitar_ya_creados(plan, estado)
+    informe = Informe("x")
+    importacion._info(Cliente(), SimpleNamespace(plan_info=plan, estado=estado), informe)
+    assert "error" in [it["status"] for it in informe.items]

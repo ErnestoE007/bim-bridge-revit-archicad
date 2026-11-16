@@ -79,6 +79,37 @@ public sealed class ExportarCommand : IExternalCommand
 
         ResultadoExportacion Exportar(EleccionExportacion eleccion, IProgresoExportacion progreso)
         {
+            // Las lecturas que se deshacen (tablas, IFC, PDF) regeneran familias del usuario, y un aviso de una
+            // familia mal hecha («Base sketch for extrusion is invalid») abría un diálogo de Revit que paraba la
+            // exportación hasta que alguien pulsara Cancelar. Mientras se exporta, los avisos se descartan y se cuentan.
+            var avisosRevit = new SortedSet<string>();
+            void DescartarAvisos(object? _, Autodesk.Revit.DB.Events.FailuresProcessingEventArgs e)
+            {
+                var acceso = e.GetFailuresAccessor();
+                var avisos = acceso.GetFailureMessages().Where(f => f.GetSeverity() == FailureSeverity.Warning).ToList();
+                if (avisos.Count == 0) return;
+                foreach (var f in avisos) avisosRevit.Add(f.GetDescriptionText());
+                acceso.DeleteAllWarnings();
+                e.SetProcessingResult(FailureProcessingResult.Continue);
+            }
+            app.FailuresProcessing += DescartarAvisos;
+            try
+            {
+                var r = ExportarSinAvisos(eleccion, progreso);
+                return avisosRevit.Count == 0 ? r : r with
+                {
+                    Mensaje = r.Mensaje + $"\n(Revit dio {avisosRevit.Count} avisos al leer el modelo; no afectan al paquete: "
+                        + string.Join(" · ", avisosRevit.Take(3)) + (avisosRevit.Count > 3 ? " …)" : ")"),
+                };
+            }
+            finally
+            {
+                app.FailuresProcessing -= DescartarAvisos;
+            }
+        }
+
+        ResultadoExportacion ExportarSinAvisos(EleccionExportacion eleccion, IProgresoExportacion progreso)
+        {
             // La lista que quedó marcada en el paso 3 manda, y se guarda para la próxima vez.
             var lista = eleccion.Parametros ?? ListaBlanca.Cargar(instalacion.CarpetaConfig);
             string? avisoLista = null;
@@ -512,7 +543,9 @@ public sealed class ExportarCommand : IExternalCommand
         "OST_Conduit" => "Tubo eléctrico",
         "OST_Toposolid" => "Sólido topográfico",
         "OST_Topography" => "Superficie topográfica",
-        _ => "Hueco",
+        "OST_SWallRectOpening" or "OST_ShaftOpening" or "OST_FloorOpening" => "Hueco",
+        // El resto (luminarias, tomacorrientes, equipos…): el nombre del catálogo, en singular a ojo no; vale el plural.
+        _ => Catalogo.Buscar(categoria)?.Nombre is { } n ? char.ToUpper(n[0]) + n[1..] : categoria,
     };
 
     private static void BorrarTemporal(string temporal)

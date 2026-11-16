@@ -34,6 +34,8 @@ NOMBRES = {
     "OST_Furniture": "muebles", "OST_PlumbingFixtures": "aparatos sanitarios", "OST_GenericModel": "modelos genéricos",
     "OST_PipeCurves": "tuberías", "OST_DuctCurves": "conductos", "OST_SWallRectOpening": "huecos en muro",
     "OST_ShaftOpening": "huecos de patinillo", "OST_FloorOpening": "huecos en suelo", "OST_RvtLinks": "modelos vinculados",
+    "OST_LightingFixtures": "luminarias", "OST_LightingDevices": "interruptores", "OST_ElectricalFixtures": "tomacorrientes",
+    "OST_ElectricalEquipment": "equipos eléctricos", "OST_Sprinklers": "rociadores", "OST_Casework": "mobiliario fijo",
 }
 
 
@@ -161,14 +163,29 @@ def _lotes(lista: list, n: int = 500):
         yield lista[i:i + n]
 
 
-def huellas(c, guids: list[str]) -> dict[str, str]:
-    """GUID → huella de lo que Archicad tiene ahora: caja 3D al milímetro, tipo, piso y capa."""
+SOLO_CAJA = "caja:"
+
+
+def huellas(c, guids: list[str], solo_caja: set[str] | frozenset = frozenset()) -> dict[str, str]:
+    """GUID → huella de lo que Archicad tiene ahora: caja 3D al milímetro, tipo, piso y capa.
+
+    `solo_caja`: GUID (mayúsculas) de Formas. GetDetailsOfElements devuelve de una Forma su malla entera: con la Casa
+    Larrea leer 452 elementos tardó 41 s y 12 Formas grandes 30 s. De ellas basta la caja; su huella lleva el
+    prefijo «caja:» para no confundirla con una completa de antes."""
     salida: dict[str, str] = {}
     for lote in _lotes(guids):
         elementos = [{"elementId": {"guid": g}} for g in lote]
         cajas = c.tapir("Get3DBoundingBoxes", {"elements": elementos}).get("boundingBoxes3D", [])
-        detalles = c.tapir("GetDetailsOfElements", {"elements": elementos}).get("detailsOfElements", [])
+        con_detalle = [e for g, e in zip(lote, elementos) if g.upper() not in solo_caja]
+        leidos = iter(c.tapir("GetDetailsOfElements", {"elements": con_detalle}).get("detailsOfElements", [])
+                      if con_detalle else [])
+        detalles = [None if g.upper() in solo_caja else next(leidos, None) for g in lote]
         for g, caja, det in zip(lote, cajas, detalles):
+            if g.upper() in solo_caja:
+                b = caja.get("boundingBox3D") if isinstance(caja, dict) else None
+                datos = {"caja": {k: round(v, 3) for k, v in sorted(b.items())} if b else None}
+                salida[g.upper()] = SOLO_CAJA + hashlib.sha256(json.dumps(datos, sort_keys=True).encode()).hexdigest()[:59]
+                continue
             b = caja.get("boundingBox3D") if isinstance(caja, dict) else None
             datos = {
                 "caja": {k: round(v, 3) for k, v in sorted(b.items())} if b else None,
@@ -185,7 +202,7 @@ def guardar_huellas(c, estado: EstadoMapeo, vivos: set[str]) -> None:
     vivos = {g.upper() for g in vivos}
     entradas = [(u, e) for u, e in estado.entradas.items()
                 if e["kind"] == "element" and e["archicadGuid"].upper() in vivos and e["command"] != "CreateHotlinkInstances"]
-    calculadas = huellas(c, [e["archicadGuid"] for _u, e in entradas])
+    calculadas = huellas(c, [e["archicadGuid"] for _u, e in entradas], _formas(e for _u, e in entradas))
     for _u, e in entradas:
         if (h := calculadas.get(e["archicadGuid"].upper())) is not None:
             e[CAMPO_HUELLA] = h
@@ -194,9 +211,15 @@ def guardar_huellas(c, estado: EstadoMapeo, vivos: set[str]) -> None:
 def editados(c, estado: EstadoMapeo, uids: dict[str, str]) -> list[str]:
     """De `uids` (UniqueId → nombre para el usuario), los que se editaron a mano desde la última importación."""
     con_huella = {u: estado.entradas[u] for u in uids if u in estado.entradas and estado.entradas[u].get(CAMPO_HUELLA)}
-    ahora = huellas(c, [e["archicadGuid"] for e in con_huella.values()])
+    ahora = huellas(c, [e["archicadGuid"] for e in con_huella.values()], _formas(con_huella.values()))
+    # Una huella completa de antes y una «solo caja» de ahora no se comparan: no es que se editara.
     return [uids[u] for u, e in con_huella.items()
-            if ahora.get(e["archicadGuid"].upper()) not in (None, e[CAMPO_HUELLA])]
+            if ahora.get(e["archicadGuid"].upper()) not in (None, e[CAMPO_HUELLA])
+            and ahora[e["archicadGuid"].upper()].startswith(SOLO_CAJA) == e[CAMPO_HUELLA].startswith(SOLO_CAJA)]
+
+
+def _formas(entradas) -> set[str]:
+    return {e["archicadGuid"].upper() for e in entradas if e.get("command") == "CreateMorphs"}
 
 
 # --- Teamwork --------------------------------------------------------------------------------------------------

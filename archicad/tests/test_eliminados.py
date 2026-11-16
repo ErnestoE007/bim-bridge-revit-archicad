@@ -157,3 +157,28 @@ def test_al_acabar_se_guarda_el_proyecto(paquete):
     c = Guardable({})
     importacion.guardar_proyecto(c, prep, Informe("x"))
     assert c.llamadas == []
+
+
+def test_de_las_formas_solo_se_lee_la_caja():
+    """GetDetailsOfElements de una Forma trae su malla entera (lentísimo): de las Formas basta la caja."""
+    forma, muro = "AAAAAAAA-0000-0000-0000-000000000001", "AAAAAAAA-0000-0000-0000-000000000002"
+    pedidos = []
+
+    class Cliente:
+        def tapir(self, comando, parametros=None):
+            pedidos.append((comando, [e["elementId"]["guid"] for e in parametros["elements"]]))
+            if comando == "Get3DBoundingBoxes":
+                return {"boundingBoxes3D": [{"boundingBox3D": {"xMin": 0, "xMax": 1}} for _ in parametros["elements"]]}
+            return {"detailsOfElements": [{"type": "Wall", "floorIndex": 0, "layerIndex": 1}]}
+
+    salida = eliminados.huellas(Cliente(), [forma, muro], {forma})
+    assert pedidos[1] == ("GetDetailsOfElements", [muro])
+    assert salida[forma].startswith(eliminados.SOLO_CAJA) and len(salida[forma]) == 64
+    assert len(salida[muro]) == 64 and not salida[muro].startswith(eliminados.SOLO_CAJA)
+
+    # Una huella completa de antes no se compara con una «solo caja» de ahora: no cuenta como editada a mano.
+    estado = EstadoMapeo("doc")
+    uid = "0f6a1b2c-3d4e-4f50-8a6b-7c8d9e0f1a2b-0004c1a2"
+    estado.registrar({"uniqueId": uid, "category": "OST_GenericModel"}, forma, "CreateMorphs")
+    estado.entradas[uid][eliminados.CAMPO_HUELLA] = "0" * 64
+    assert eliminados.editados(Cliente(), estado, {uid: "forma"}) == []

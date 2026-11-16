@@ -27,6 +27,7 @@ NOMBRES = {
     "OST_DuctFitting": "Unión de conducto", "OST_DuctAccessory": "Accesorio de conducto",
     "OST_DuctTerminal": "Rejilla o difusor", "OST_MechanicalEquipment": "Equipo mecánico",
     "OST_CableTray": "Bandeja de cables", "OST_Conduit": "Tubo eléctrico",
+    "OST_CableTrayFitting": "Unión de bandeja", "OST_ConduitFitting": "Unión de tubo eléctrico",
 }
 POR_SISTEMA = {"pipe": "Tubería", "duct": "Conducto", "cableTray": "Bandeja de cables", "fitting": "Unión o accesorio",
                "terminal": "Terminal", "equipment": "Equipo"}

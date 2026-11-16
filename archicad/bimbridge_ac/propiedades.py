@@ -112,10 +112,31 @@ def planificar(modelo: dict, config: Configuracion | None = None) -> PlanPropied
                 por_nombre.setdefault(k, []).append(v)
             if valores.get(REFORMA) in ESTADOS_REFORMA:
                 plan.reforma[valores[REFORMA]] = plan.reforma.get(valores[REFORMA], 0) + 1
-    plan.propiedades = [PropiedadPlan(n, _tipo(definiciones.get(n), vs)) for n, vs in sorted(por_nombre.items())]
+    # Archicad no distingue mayúsculas en los nombres de propiedad de un grupo: «Area» (de Revit) y «area» (de una
+    # familia) chocaban y la segunda no se creaba (Casa Larrea: 25 puertas sin datos). La segunda pasa a «area (2)».
+    alias = _sin_choques(sorted(por_nombre))
+    if any(a != n for n, a in alias.items()):
+        for e in plan.elementos:
+            e.valores = {alias[k]: v for k, v in e.valores.items()}
+        plan.avisos += [f"«{n}» se llama «{a}» en Archicad: ya hay otra propiedad «{n}» con otras mayúsculas."
+                        for n, a in alias.items() if a != n]
+    plan.propiedades = [PropiedadPlan(alias[n], _tipo(definiciones.get(n), vs)) for n, vs in sorted(por_nombre.items())]
     if pasos_reforma(plan):
         plan.avisos.append(pasos_reforma(plan)[0])
     return plan
+
+
+def _sin_choques(nombres: list[str]) -> dict[str, str]:
+    """Nombre de Revit → nombre de la propiedad en Archicad, sin dos iguales salvo por mayúsculas."""
+    usados: set[str] = set()
+    alias: dict[str, str] = {}
+    for n in nombres:
+        a, i = n, 2
+        while a.casefold() in usados:
+            a, i = f"{n} ({i})", i + 1
+        usados.add(a.casefold())
+        alias[n] = a
+    return alias
 
 
 def pasos_reforma(plan: PlanPropiedades) -> list[str]:

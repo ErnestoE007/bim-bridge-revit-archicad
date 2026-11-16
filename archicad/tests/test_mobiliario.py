@@ -48,7 +48,7 @@ def test_sin_mapeo_todo_va_como_forma_exacta(paquete):
     creadas = sorted(caja_malla({"vertices": [{"x": x, "y": y, "z": z} for x, y, z in f["vertices"]]})
                      for f in falso.muros.formas.values() if f["capa"] in _indices(falso, "Mobiliario", "Sanitarios",
                                                                                   "Modelos genéricos"))
-    assert creadas == pytest.approx(cajas)
+    assert len(creadas) == len(cajas) and all(a == pytest.approx(b) for a, b in zip(creadas, cajas))
     assert all(it["command"] == "CreateMorphs" for it in items)
 
 
