@@ -453,6 +453,12 @@ Dos cosas aprendidas:
 
 Las armaduras (aceros) aún no viajan: Archicad 29 no tiene herramienta de armaduras.
 
+Estructura desfasada (16-nov-2026): la estructura salía un piso más arriba. Archicad coloca el módulo vinculado
+emparejando los pisos por número de orden, no por altura, y el archivo del vínculo tenía pisos propios (CIMIENTOS,
+2.1) que el proyecto no tiene. Ahora el archivo del vínculo usa exactamente los pisos del proyecto, y lo que estaba
+en CIMIENTOS o en 2.1 cae en el piso de debajo a su altura real. Reimportado: 0 errores, pilares de -3,65 a 6,00 m,
+vigas del Nivel 3 a 6,00 m. Los archivos viejos quedaron en «_anterior desfasado 15-nov».
+
 ---
 
 ## 4. Limitaciones encontradas (no dependen del plugin)
