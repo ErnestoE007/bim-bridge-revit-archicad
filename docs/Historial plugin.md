@@ -372,6 +372,49 @@ tuberías y 2 conductos de prueba).
   «Todo» y se importó: 191 elementos sin cambios, 22 omitidos (todos con su «qué hacer»), 0 errores. Tu proyecto
   quedó guardado a las 15:01 del 31-oct-2026. No quedó nada de prueba.
 
+### Prueba con un proyecto real: Casa Larrea · 15-nov-2026
+
+Se exportó tu proyecto `Modelo grande\Casa_Larrea_GDA_2025.rvt` (con su estructura vinculada) y su modelo de
+instalaciones `Modelo grande\MEP\MEP_Casa_Larrea_GDA_2025.rvt`, y se importaron en dos archivos nuevos de esa
+misma carpeta: **Casa Larrea - BIM Bridge.pln** y **Casa Larrea MEP - BIM Bridge.pln** (cada uno con sus vínculos
+en la carpeta «… - vínculos»). Caso Patron.pln no se tocó. El proyecto tiene unos 370 elementos, no 20 000: la
+prueba con un modelo de ese tamaño sigue pendiente.
+
+| Medida | Antes | Después |
+|---|---|---|
+| Exportar desde Revit | 2 min, se paraba con un aviso de Revit | 1 min, sin avisos |
+| Tamaño del paquete (model.json) | 42 MB | 13 MB |
+| Primera importación de la arquitectura | 292 s, 27 errores | 0 errores (406 elementos, como vínculo en un archivo nuevo) |
+| Reimportar sin cambios | 245 s, 1 error | 17 s, 0 errores |
+| Instalaciones + arquitectura vinculada | se paraba (pisos) | 236 s, 0 errores |
+| Memoria de Archicad | de 3 a 7 GB | igual: Archicad no la devuelve hasta cerrar |
+
+Lo que falló y se arregló:
+
+- Un aviso de una familia de Revit («Base sketch for extrusion is invalid») abría un diálogo que paraba la
+  exportación. Ahora los avisos se cuentan y se descartan mientras se exporta.
+- Losas con varias partes sueltas: Archicad solo admite un contorno por losa; ahora es una losa por parte.
+- Parámetros que solo se diferencian en mayúsculas («Area» y «area») chocaban en Archicad; ahora el segundo se
+  llama «area (2)».
+- El campo «Fecha de emisión» de Info Proyecto daba error en cada reimportación (Archicad no deja leerlo); ahora se
+  recuerda.
+- Al reimportar se leía la malla entera de cada Forma para ver si la habías editado a mano (70 s); ahora basta su
+  caja.
+- Las Formas pesadas se envían a Archicad en tandas, para que una sola llamada no tarde minutos.
+- Nuevas categorías: luminarias, interruptores, tomacorrientes, equipos eléctricos, rociadores, mobiliario fijo,
+  equipos especializados, vegetación y entorno, y accesorios de bandejas y tubos.
+- El modelo de instalaciones tiene «NPT 0.00» y «Nivel 1» a la misma cota y eso paraba toda la importación. Ahora van
+  en un solo piso y la vista previa lo explica.
+- Ese modelo no tiene elementos propios (solo vistas, planos y tablas sobre la arquitectura vinculada), y la
+  arquitectura vinculada llegaba vacía. Ahora cada vínculo lleva todas las categorías de modelo, salvo las que tú
+  desmarques.
+
+Lo más lento que queda: las 12 Formas del mueble «Cabinet-Mobile» (unos 30 000 vértices cada una) tardan unos 9 s cada
+una en crearse. Si en el paso 2 de Revit las mapeas a un objeto de Archicad, eso desaparece.
+
+Herramienta nueva para medir: `archicad\medir_importacion.py` importa un paquete sin la paleta y apunta cuánto tarda
+cada etapa (resultado en «<paquete> - medicion.txt»).
+
 ---
 
 ## 4. Limitaciones encontradas (no dependen del plugin)
@@ -412,9 +455,9 @@ hueco en muro y el patinillo están duplicados (ID 168507/168788 y 168514/168795
 
 Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío:
 
-- **Lado Archicad (Python):** 319 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
+- **Lado Archicad (Python):** 326 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
   viabilidad (P4 a P24).
-- **Lado Revit (C#):** 128 pruebas.
+- **Lado Revit (C#):** 130 pruebas.
 
 Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\spikes\`.
 
@@ -424,7 +467,7 @@ Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\s
 
 | Etapa | Qué hará |
 |---|---|
-| Modelos grandes | Probar con un proyecto real de más de 20 000 elementos (hace falta uno tuyo). |
+| Modelos grandes | Casa Larrea probada (≈370 elementos). Falta uno de más de 20 000 elementos. |
 | Entrega final | Un solo instalador para cualquier computadora, manual y venta por suscripción. |
 | Prueba con usuarios | Que 3 personas de tu oficina exporten, importen y lean el informe sin ayuda. |
 
