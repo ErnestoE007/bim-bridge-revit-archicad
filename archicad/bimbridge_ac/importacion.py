@@ -1035,6 +1035,7 @@ def _vinculos(c, prep: Preparacion, informe: Informe) -> str:
             raise ErrorBimBridge("los pisos del vínculo no se pueden aplicar así: " + "; ".join(sub.bloqueos))
         inf = nuevo_informe(sub)
         importar(c, sub, inf)
+        v.capas = list(sub.capas_necesarias)
         ruta = inf.guardar(v.destino.parent / f"{v.destino.stem} - informe")[1]
         cuenta = {e: sum(1 for it in inf.items if it["status"] == e) for e in ("created", "updated", "error")}
         texto = f"{cuenta['created'] + cuenta['updated']} elementos importados en {v.destino.name}"

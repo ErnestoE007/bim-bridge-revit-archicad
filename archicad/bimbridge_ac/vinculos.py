@@ -42,6 +42,7 @@ class VinculoPlan:
     accion: str                     # crear | actualizar | sin_cambios | omitir
     motivo: str | None = None
     firma: dict = field(default_factory=dict)
+    capas: list[str] = field(default_factory=list)   # capas donde el vínculo deja sus elementos (tras importarlo)
 
     @property
     def nombre(self) -> str:
@@ -194,6 +195,25 @@ def aplicar(c, plan: PlanVinculos, estado: EstadoMapeo | None,
     return resultados
 
 
+def mostrar_capas(c, nombres: list[str]) -> list[str]:
+    """Las capas del vínculo que la combinación de capas del anfitrión tiene ocultas se muestran: si no, el módulo
+    llega sin vigas ni cimentaciones (Casa Larrea, 15-nov-2026: «Estructura - Vigas» y «- Cimentación» ocultas en
+    «03 Arquitectura 100»). Devuelve las que se mostraron."""
+    if not nombres:
+        return []
+    buscadas = {_clave(n) for n in nombres}
+    cabeceras = [h for h in c.tapir("GetAttributesByType", {"attributeType": "Layer"})["attributes"]
+                 if _clave(h["name"]) in buscadas]
+    if not cabeceras:
+        return []
+    leidas = c.tapir("GetLayers", {"attributeIds": [{"attributeId": h["attributeId"]} for h in cabeceras]})["layers"]
+    ocultas = [x for x in leidas if "error" not in x and x.get("isHidden")]
+    if ocultas:
+        c.tapir("CreateLayers", {"overwriteExisting": True, "layerDataArray": [
+            capas._datos(x, False, bool(x.get("isLocked"))) for x in ocultas]})
+    return [x["name"] for x in ocultas]
+
+
 def _colocar(c, resultados: list[Resultado], estado: EstadoMapeo | None) -> None:
     vistas.abrir_planta(c)
     vivos = leer_vivos(c)
@@ -225,6 +245,7 @@ def _colocar(c, resultados: list[Resultado], estado: EstadoMapeo | None) -> None
                     r.errores.append(f"{COMANDO}: {e.get('error', {}).get('message', e)}")
                     continue
                 r.guid, r.accion = e["elementId"]["guid"], "colocado"
+    mostrar_capas(c, sorted({n for r in resultados if r.guid and not r.errores for n in r.plan.capas}))
     if estado is not None:
         for r in resultados:
             if r.guid and not r.errores:

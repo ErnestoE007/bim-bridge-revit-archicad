@@ -438,6 +438,21 @@ despieces 60x120, 29x120 y 60x60), 6 imágenes (bloque de hormigón, enlucido y 
 
 Ajuste en la comprobación de Tapir: Archicad devuelve tramas de tipo «Image» que la definición de Tapir no recogía.
 
+### Estructura vinculada de Casa Larrea · 15-nov-2026 (noche)
+
+La estructura (EST_Casa_Larrea_GDA_2025.rvt, vinculada en Revit) había llegado solo con 30 losas, porque se importó
+antes del arreglo de categorías de los vínculos. Se volvió a exportar e importar: 74 pilares, 907 vigas y 26
+cimentaciones nuevas, 0 errores, 4,3 min en total. Quedan en «Casa Larrea - BIM Bridge - vínculos\
+EST_Casa_Larrea_GDA_2025.pln», colocado como módulo vinculado.
+
+Dos cosas aprendidas:
+- Si el archivo vinculado está abierto en el mismo Revit, Revit descarga el vínculo y la exportación no lo ve. Hay
+  que cerrarlo y, en Insertar → Gestionar vínculos, pulsar «Volver a cargar».
+- La combinación de capas «03 Arquitectura 100» ocultaba «Estructura - Vigas» y «Estructura - Cimentación», y el
+  módulo se veía sin vigas. Ahora la importación muestra las capas que usa cada vínculo.
+
+Las armaduras (aceros) aún no viajan: Archicad 29 no tiene herramienta de armaduras.
+
 ---
 
 ## 4. Limitaciones encontradas (no dependen del plugin)

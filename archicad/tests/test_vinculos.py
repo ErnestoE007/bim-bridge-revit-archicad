@@ -53,11 +53,16 @@ class ArchicadVinculos:
             return {"attributes": [{"name": c["name"], "index": c["index"], "attributeId": {"guid": f"L{c['index']}"}}
                                    for c in self.capas]}
         if comando == "GetLayers":
-            return {"layers": [{"name": c["name"], "isHidden": False, "isLocked": False} for c in self.capas]}
+            pedidas = {x["attributeId"]["guid"] for x in p["attributeIds"]}
+            return {"layers": [{"name": c["name"], "isHidden": c.get("isHidden", False), "isLocked": False}
+                               for c in self.capas if f"L{c['index']}" in pedidas]}
         if comando == "CreateLayers":
             for d in p["layerDataArray"]:
-                if all(c["name"] != d["name"] for c in self.capas):
+                existente = next((c for c in self.capas if c["name"] == d["name"]), None)
+                if existente is None:
                     self.capas.append({"name": d["name"], "index": len(self.capas) + 1})
+                elif p.get("overwriteExisting"):
+                    existente["isHidden"] = d.get("isHidden", False)
             return {}
         if comando == "GetNavigatorItemTree":
             return {"navigatorItemTree": {"rootItem": {"type": "StoryItem", "prefix": "0", "navigatorItemId": {"guid": "N0"}}}}
@@ -161,3 +166,21 @@ def test_si_el_paquete_del_vinculo_no_cambio_no_se_vuelve_a_abrir(entorno):
     assert vinculos.planificar(_modelo(), paquete, proyecto, estado, set()).pendientes[0].accion == "actualizar"
     (paquete / "links" / "Estructura vecina.bimbridge" / "model.json").write_text('{"a": 2}', encoding="utf-8")
     assert vinculos.planificar(_modelo(), paquete, proyecto, estado, set(falso.ejemplares)).pendientes[0].accion == "actualizar"
+
+
+def test_las_capas_del_vinculo_ocultas_en_el_anfitrion_se_muestran(entorno):
+    """Casa Larrea: «Estructura - Vigas» estaba oculta en la combinación del anfitrión y el módulo llegaba sin vigas."""
+    paquete, pln, proyecto = entorno
+    plan = vinculos.planificar(_modelo(), paquete, proyecto)
+    falso = ArchicadVinculos(pln)
+    falso.capas += [{"name": "Estructura - Vigas", "index": 2, "isHidden": True},
+                    {"name": "- Oculto", "index": 3, "isHidden": True}]
+
+    def importar(c, v):
+        v.capas = ["Estructura - Vigas"]
+        return "907 vigas"
+
+    vinculos.aplicar(falso, plan, EstadoMapeo("doc"), importar)
+    oculta = {c["name"]: c.get("isHidden", False) for c in falso.capas}
+    assert oculta["Estructura - Vigas"] is False
+    assert oculta["- Oculto"] is True          # las capas que el vínculo no usa se quedan como el usuario las tenía
