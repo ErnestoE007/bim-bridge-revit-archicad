@@ -65,12 +65,22 @@ def version_tupla(v: str) -> tuple[int, ...]:
     return tuple(int(p) for p in v.split("."))
 
 
+# Lo que Tapir devuelve de verdad y sus definiciones no recogen (comprobado en Archicad 29 + Tapir 1.7.1).
+# Cada corrección: definición → función que la ajusta.
+CORRECCIONES = {
+    # GetFills devuelve "Image" en las tramas de imagen (CreateFills sí lo documenta): 16-nov-2026, Casa Larrea.
+    "FillSubType": lambda d: d["enum"].append("Image") if "Image" not in d["enum"] else None,
+}
+
+
 def generar(origen: Path) -> dict:
     ruta_cmd = origen / "command_definitions.js"
     ruta_defs = origen / "common_schema_definitions.js"
     grupos = leer_js_como_json(ruta_cmd)
     definiciones = reescribir_refs(leer_js_como_json(ruta_defs))
     assert isinstance(grupos, list) and isinstance(definiciones, dict)
+    for nombre, corregir in CORRECCIONES.items():
+        corregir(definiciones[nombre])
 
     comandos: dict[str, dict] = {}
     for grupo in grupos:

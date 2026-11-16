@@ -84,9 +84,49 @@
         "shininess": { "type": "number", "minimum": 0, "maximum": 1 },
         "surfaceForegroundPattern": { "type": ["string", "null"] },
         "cutForegroundPattern": { "type": ["string", "null"] },
-        "textureName": { "description": "Solo el nombre: las texturas no viajan.", "type": ["string", "null"] }
+        "textureName": { "description": "Archivo de la imagen de la apariencia, aunque no se encontrara en el equipo.", "type": ["string", "null"] },
+        "surfacePattern": { "description": "Geometría del patrón de superficie (surfaceForegroundPattern).", "$ref": "#/$defs/trama" },
+        "cutPattern": { "description": "Geometría del patrón de corte (cutForegroundPattern).", "$ref": "#/$defs/trama" },
+        "texture": {
+          "description": "Imagen de la apariencia, copiada en el paquete, con su tamaño real.",
+          "type": "object",
+          "properties": {
+            "file": { "type": "string", "pattern": "^textures/" },
+            "width": { "type": "number", "exclusiveMinimum": 0 },
+            "height": { "type": "number", "exclusiveMinimum": 0 },
+            "rotation": { "description": "Radianes.", "type": "number" }
+          },
+          "required": ["file", "width", "height"],
+          "additionalProperties": false
+        }
       },
       "required": ["uniqueId", "name", "color"],
+      "additionalProperties": false
+    },
+    "trama": {
+      "description": "Patrón de relleno de Revit. model: medidas reales (m); drafting: medidas en el papel (m).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "target": { "enum": ["model", "drafting"] },
+        "solid": { "type": "boolean" },
+        "grids": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "angle": { "description": "Radianes, antihorario desde X.", "type": "number" },
+              "origin": { "$ref": "comun.schema.json#/$defs/punto2" },
+              "offset": { "description": "Separación perpendicular entre líneas.", "type": "number" },
+              "shift": { "description": "Corrimiento a lo largo de la línea entre una y la siguiente.", "type": "number" },
+              "segments": { "description": "Trazo, hueco, trazo, hueco… Vacío: continua.", "type": "array", "items": { "type": "number", "minimum": 0 } }
+            },
+            "required": ["angle", "origin", "offset", "shift", "segments"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["name", "target", "solid", "grids"],
       "additionalProperties": false
     },
     "capaCompuesta": {

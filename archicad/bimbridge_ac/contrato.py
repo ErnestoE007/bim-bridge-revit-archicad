@@ -119,6 +119,20 @@ def leer_paquete(ruta: Path) -> Paquete:
     return paquete
 
 
+def carpeta_de_archivos(ruta: Path) -> Path:
+    """Carpeta con los archivos que no son JSON del paquete (las imágenes de textures/). De un zip se sacan a una
+    carpeta temporal."""
+    if ruta.is_dir():
+        return ruta
+    import tempfile
+    destino = Path(tempfile.mkdtemp(prefix="bimbridge_"))
+    with zipfile.ZipFile(ruta) as z:
+        for nombre in z.namelist():
+            if nombre.startswith("textures/") and not nombre.endswith("/"):
+                z.extract(nombre, destino)
+    return destino
+
+
 def esquema_para(ruta_en_paquete: str) -> str | None:
     if ruta_en_paquete in ESQUEMA_DE:
         return ESQUEMA_DE[ruta_en_paquete]

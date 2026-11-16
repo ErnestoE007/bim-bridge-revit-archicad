@@ -415,6 +415,29 @@ una en crearse. Si en el paso 2 de Revit las mapeas a un objeto de Archicad, eso
 Herramienta nueva para medir: `archicad\medir_importacion.py` importa un paquete sin la paleta y apunta cuánto tarda
 cada etapa (resultado en «<paquete> - medicion.txt»).
 
+### Tramas y texturas de los materiales · 16-nov-2026
+
+Cada material de Revit llega ahora a Archicad con lo que se ve de él:
+
+- **Trama de corte** (la de los muros cortados en planta y sección): se copia línea por línea el patrón de Revit
+  (ángulos, separaciones, corrimientos y trazos) y se crea en Archicad como «RVT - <nombre del patrón>». Los patrones
+  de dibujo miden lo mismo en el papel; los de modelo, lo mismo en la obra. El relleno sólido de Revit usa el sólido
+  de Archicad.
+- **Trama de superficie** (la que se ve en 3D y alzados, como el despiece de un porcelanato): igual, asignada a la
+  superficie.
+- **Imagen (textura)**: la imagen de la apariencia de Revit se copia en el paquete (carpeta `textures`), entra en la
+  biblioteca del proyecto de Archicad (BIM Bridge/Texturas, con «RVT_» delante del nombre) y se pone en la superficie
+  con el tamaño real que tiene en Revit. Si Revit no encuentra la imagen en el equipo, el material llega solo con
+  su color y el informe lo dice.
+- Los materiales que ya estaban en un .pln de importaciones anteriores se completan: se les pone la trama y la imagen
+  sin tocar lo demás. Repetir la importación no vuelve a cambiar nada.
+
+Prueba con Casa Larrea (reimportando en «Casa Larrea - BIM Bridge.pln»): 4 tramas creadas (diagonal de los bloques,
+despieces 60x120, 29x120 y 60x60), 6 imágenes (bloque de hormigón, enlucido y los cuatro porcelanatos Graiman),
+9 materiales completados, 0 errores, 33 s. La segunda vez: nada que cambiar, 21 s.
+
+Ajuste en la comprobación de Tapir: Archicad devuelve tramas de tipo «Image» que la definición de Tapir no recogía.
+
 ---
 
 ## 4. Limitaciones encontradas (no dependen del plugin)
@@ -455,9 +478,9 @@ hueco en muro y el patinillo están duplicados (ID 168507/168788 y 168514/168795
 
 Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío:
 
-- **Lado Archicad (Python):** 326 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
-  viabilidad (P4 a P24).
-- **Lado Revit (C#):** 130 pruebas.
+- **Lado Archicad (Python):** 334 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
+  viabilidad (P4 a P25).
+- **Lado Revit (C#):** 132 pruebas.
 
 Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\spikes\`.
 

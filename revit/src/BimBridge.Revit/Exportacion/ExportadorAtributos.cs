@@ -48,10 +48,12 @@ public static class ExportadorAtributos
         materialesUsados.UnionWith(Estructurales(doc)
             .Where(e => categorias is null || categorias.Contains(e.Category?.BuiltInCategory.ToString() ?? ""))
             .Select(e => MaterialEstructural(doc, e)).OfType<string>());
+        var rutasTexturas = new Dictionary<string, string>();
         var materiales = materialesUsados
             .Select(uid => doc.GetElement(uid) as Material)
             .OfType<Material>()
-            .Select(m => Material(doc, m))
+            .OrderBy(m => m.Name, StringComparer.Ordinal)
+            .Select(m => Material(doc, m, rutasTexturas))
             .OrderBy(m => m.Nombre, StringComparer.Ordinal)
             .ToList();
 
@@ -157,13 +159,16 @@ public static class ExportadorAtributos
         _ => "Substrate",
     };
 
-    private static MaterialExportado Material(Document doc, Material m)
+    private static MaterialExportado Material(Document doc, Material m, IDictionary<string, string> rutasTexturas)
     {
         var color = m.Color;
         var (r, g, b) = color.IsValid ? (color.Red / 255.0, color.Green / 255.0, color.Blue / 255.0) : (0.8, 0.8, 0.8);
+        var (textura, nombreTextura) = ExportadorApariencia.Textura(doc, m, rutasTexturas);
         return new MaterialExportado(m.UniqueId, m.Name, m.MaterialClass, r, g, b,
             m.Transparency / 100.0, Math.Min(m.Shininess / 128.0, 1.0),
-            Patron(doc, m.SurfaceForegroundPatternId), Patron(doc, m.CutForegroundPatternId));
+            Patron(doc, m.SurfaceForegroundPatternId), Patron(doc, m.CutForegroundPatternId),
+            ExportadorApariencia.Trama(doc, m.SurfaceForegroundPatternId), ExportadorApariencia.Trama(doc, m.CutForegroundPatternId),
+            textura, nombreTextura);
     }
 
     private static string? Patron(Document doc, ElementId id) =>

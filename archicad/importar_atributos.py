@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bimbridge_ac import atributos  # noqa: E402
 from bimbridge_ac.cliente import ClienteArchicad  # noqa: E402
 from bimbridge_ac.configuracion import cargar_configuracion  # noqa: E402
-from bimbridge_ac.contrato import leer_paquete, validar_paquete  # noqa: E402
+from bimbridge_ac.contrato import carpeta_de_archivos, leer_paquete, validar_paquete  # noqa: E402
 from bimbridge_ac.errores import ErrorBimBridge  # noqa: E402
 from bimbridge_ac.informe import Informe  # noqa: E402
 
@@ -59,6 +59,7 @@ def main(argv: list[str]) -> int:
     candidatos += [prefijo + n for n in candidatos]
     existentes.capas_compuesto = atributos.leer_capas_compuestos(c, cabeceras, candidatos)
     plan = atributos.planificar(paquete.model, paquete.manifest, config, existentes)
+    atributos.filtrar_completar(c, plan)
     capas_necesarias, _ = atributos.capas_del_modelo(paquete.model, paquete.manifest, config)
 
     for titulo, lineas in plan.describir().items():
@@ -83,7 +84,10 @@ def main(argv: list[str]) -> int:
 
     # --- Aplicar ------------------------------------------------------------------------
     try:
-        errores = atributos.aplicar(c, plan) if plan.hay_cambios else []
+        carpeta = carpeta_de_archivos(opciones.paquete)
+        errores = atributos.aplicar(c, plan, carpeta) if plan.hay_cambios else []
+        actualizados, fallos = atributos.completar_apariencia(c, plan, carpeta)
+        errores += fallos
     except ErrorBimBridge as exc:
         informe.agregar("error", "Atributos", str(exc))
         informe.terminar()

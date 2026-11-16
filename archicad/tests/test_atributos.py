@@ -1,5 +1,7 @@
 """Fase 3 · atributos: plan sin duplicados y aplicación contra un Archicad simulado."""
+import math
 import uuid
+from pathlib import Path
 
 import pytest
 
@@ -18,12 +20,17 @@ class ArchicadFalso:
         self.attrs = {t: [] for t in atributos.TIPOS_ATRIBUTO}
         self.compuestos = {}  # guid → skins
         self.superficies = {}  # guid → datos de CreateSurfaces
+        self.rellenos = {}     # guid → datos de CreateFills
+        self.materiales = {}   # guid → datos de CreateBuildingMaterials
+        self.biblioteca = {}   # outputPath → inputPath
         for tipo, nombres in {"Layer": ["Capa de Arquitectura"], "Line": ["Línea continua", "Discontinua"],
                               "Fill": ["Vacío", "Ladrillo", "Hormigón"], "Surface": ["Pintura - Blanca"],
                               "BuildingMaterial": ["Hormigón - Estructural", "Ladrillo"],
                               "Composite": [], "ZoneCategory": ["Zonas generales"]}.items():
             for n in nombres:
                 self._nuevo(tipo, n)
+        solida = self._nuevo("Fill", "Relleno Sólido")
+        self.rellenos[solida["attributeId"]["guid"]] = {"subType": "Solid"}
 
     def _nuevo(self, tipo, nombre):
         h = {"attributeId": {"guid": str(uuid.uuid4()).upper()}, "index": len(self.attrs[tipo]) + 1,
@@ -39,7 +46,7 @@ class ArchicadFalso:
         self.enviados.append(comando)
         crear = {"CreateLayers": ("Layer", "layerDataArray"), "CreateSurfaces": ("Surface", "surfaceDataArray"),
                  "CreateBuildingMaterials": ("BuildingMaterial", "buildingMaterialDataArray"),
-                 "CreateComposites": ("Composite", "compositeDataArray"),
+                 "CreateComposites": ("Composite", "compositeDataArray"), "CreateFills": ("Fill", "fillDataArray"),
                  "CreateZoneCategories": ("ZoneCategory", "zoneCategoryDataArray")}
         if comando == "GetAttributesByType":
             return {"attributes": [dict(h) for h in self.attrs[parametros["attributeType"]]]}
@@ -56,10 +63,13 @@ class ArchicadFalso:
             ids = []
             for datos in parametros[clave]:
                 existente = next((h for h in self.attrs[tipo] if h["name"] == datos["name"]), None)
-                if existente is not None and parametros.get("overwriteExisting") and tipo in ("Layer", "Surface"):
+                if existente is not None and parametros.get("overwriteExisting") and tipo in ("Layer", "Surface",
+                                                                                               "BuildingMaterial"):
                     existente.update({k: datos[k] for k in ("isHidden", "isLocked") if k in datos})
                     if tipo == "Surface":
                         self.superficies[existente["attributeId"]["guid"]] = dict(datos)
+                    if tipo == "BuildingMaterial":
+                        self.materiales[existente["attributeId"]["guid"]] = dict(datos)
                     ids.append({"attributeId": existente["attributeId"]})
                     continue
                 if any(h["name"] == datos["name"] for h in self.attrs[tipo]):
@@ -71,8 +81,33 @@ class ArchicadFalso:
                     self.compuestos[h["attributeId"]["guid"]] = datos["skins"]
                 if tipo == "Surface":
                     self.superficies[h["attributeId"]["guid"]] = dict(datos)
+                if tipo == "Fill":
+                    self.rellenos[h["attributeId"]["guid"]] = dict(datos)
+                if tipo == "BuildingMaterial":
+                    self.materiales[h["attributeId"]["guid"]] = dict(datos)
                 ids.append({"attributeId": h["attributeId"]})
             return {"attributeIds": ids}
+        if comando in ("GetFills", "GetBuildingMaterials"):
+            tipo, datos, clave = (("Fill", self.rellenos, "fills") if comando == "GetFills"
+                                  else ("BuildingMaterial", self.materiales, "buildingMaterials"))
+            salida = []
+            for item in parametros["attributeIds"]:
+                guid = item["attributeId"]["guid"]
+                h = next(h for h in self.attrs[tipo] if h["attributeId"]["guid"] == guid)
+                d = {k: v for k, v in datos.get(guid, {}).items() if k not in ("name", "attributeId")}
+                if tipo == "Fill":
+                    d.setdefault("subType", "Vector")
+                    if "fields" in parametros:
+                        d = {k: v for k, v in d.items() if k in parametros["fields"]}
+                salida.append({"attributeId": h["attributeId"], "index": h["index"], "name": h["name"], **d})
+            return {clave: salida}
+        if comando == "AddFilesToEmbeddedLibrary":
+            for f in parametros["files"]:
+                assert Path(f["inputPath"]).is_file(), f["inputPath"]
+                self.biblioteca[f["outputPath"]] = f["inputPath"]
+            return {"executionResults": [{"success": True} for _ in parametros["files"]]}
+        if comando == "ReloadLibraries":
+            return {"success": True}
         if comando == "GetSurfaces":
             salida = []
             for item in parametros["attributeIds"]:
@@ -99,7 +134,9 @@ def _plan(caso_patron, falso):
     existentes = atributos.Existentes.desde_cabeceras(cab)
     nombres = [t["name"] for t in caso_patron.model["types"]]
     existentes.capas_compuesto = atributos.leer_capas_compuestos(falso, cab, nombres)
-    return atributos.planificar(caso_patron.model, caso_patron.manifest, cargar_configuracion(), existentes)
+    plan = atributos.planificar(caso_patron.model, caso_patron.manifest, cargar_configuracion(), existentes)
+    atributos.filtrar_completar(falso, plan)
+    return plan
 
 
 def test_plan_del_caso_patron(caso_patron):
@@ -118,11 +155,124 @@ def test_plan_del_caso_patron(caso_patron):
     assert any("apilado" in a for a in plan.avisos)
 
 
-def test_relleno_inexistente_avisa_y_no_inventa(caso_patron):
+def _material(caso_patron, nombre):
+    return next(m for m in caso_patron.model["materials"] if m["name"] == nombre)
+
+
+def test_relleno_inexistente_sin_geometria_avisa_y_no_inventa(caso_patron):
+    del _material(caso_patron, "Lana mineral")["cutPattern"]
     plan = _plan(caso_patron, ArchicadFalso())
     lana = next(m for m in plan.materiales if m.nombre == "RVT - Lana mineral")
     assert lana.relleno is None
     assert any("\"Aislante\"" in a for a in plan.avisos)
+
+
+def test_patron_de_revit_se_crea_como_trama_igual(caso_patron):
+    falso = ArchicadFalso()
+    plan = _plan(caso_patron, falso)
+    lana = next(m for m in plan.materiales if m.nombre == "RVT - Lana mineral")
+    assert lana.relleno == "RVT - Aislante"
+    assert [r["name"] for r in plan.rellenos] == ["RVT - Aislante"]
+    aislante = plan.rellenos[0]
+    # Patrón de dibujo: medidas del papel (2 mm) → unidades de 1 mm con separación 0,001, no escala con el plano.
+    assert aislante["scaleWithPlan"] is False and aislante["horizontalSpacing"] == 0.001
+    assert aislante["lineItems"] == [{"direction": pytest.approx(0.785398163), "frequency": 2.0, "offsetLine": 0.0,
+                                      "offset": {"x": 0.0, "y": 0.0}}]
+    assert atributos.aplicar(falso, plan, caso_patron_carpeta()) == []
+    trama = next(h for h in falso.attrs["Fill"] if h["name"] == "RVT - Aislante")
+    material = next(h for h in falso.attrs["BuildingMaterial"] if h["name"] == "RVT - Lana mineral")
+    assert falso.materiales[material["attributeId"]["guid"]]["cutFillIndex"] == trama["index"]
+    assert not _plan(caso_patron, falso).rellenos
+
+
+def test_patron_de_modelo_lleva_medidas_reales_y_trazos(caso_patron):
+    ladrillo = _material(caso_patron, "Ladrillo macizo")["cutPattern"]
+    datos = atributos.datos_relleno("RVT - Ladrillo", ladrillo)
+    assert datos["scaleWithPlan"] is True and datos["horizontalSpacing"] == 1.0
+    tendel, llaga = datos["lineItems"]
+    assert tendel["frequency"] == 0.075 and "lineLengths" not in tendel
+    assert llaga["direction"] == pytest.approx(math.pi / 2)
+    assert (llaga["frequency"], llaga["offsetLine"], llaga["lineLengths"]) == (0.12, 0.075, [0.075, 0.075])
+    # Trazos impares (trazo, hueco, trazo): Archicad pide pares.
+    ladrillo["grids"][1]["segments"] = [0.1, 0.05, 0.1]
+    assert atributos.datos_relleno("x", ladrillo)["lineItems"][1]["lineLengths"] == [0.1, 0.05, 0.1, 0.0]
+
+
+def test_patron_solido_usa_la_trama_solida_de_archicad(caso_patron):
+    _material(caso_patron, "Lana mineral")["cutPattern"] = {"name": "<Relleno sólido>", "target": "drafting",
+                                                           "solid": True, "grids": []}
+    falso = ArchicadFalso()
+    plan = _plan(caso_patron, falso)
+    assert not plan.rellenos
+    assert atributos.aplicar(falso, plan, caso_patron_carpeta()) == []
+    solida = next(h for h in falso.attrs["Fill"] if h["name"] == "Relleno Sólido")
+    material = next(h for h in falso.attrs["BuildingMaterial"] if h["name"] == "RVT - Lana mineral")
+    assert falso.materiales[material["attributeId"]["guid"]]["cutFillIndex"] == solida["index"]
+
+
+def caso_patron_carpeta():
+    return Path(__file__).resolve().parents[2] / "caso_patron" / "paquete"
+
+
+def test_imagen_de_la_apariencia_va_a_la_biblioteca_y_a_la_superficie(caso_patron):
+    falso = ArchicadFalso()
+    plan = _plan(caso_patron, falso)
+    assert [t.archivo for t in plan.texturas] == ["textures/Yeso_fino.png"]
+    assert atributos.aplicar(falso, plan, caso_patron_carpeta()) == []
+    assert list(falso.biblioteca) == ["BIM Bridge/Texturas/RVT_Yeso_fino.png"]
+    yeso = next(h for h in falso.attrs["Surface"] if h["name"] == "RVT - Yeso")
+    assert falso.superficies[yeso["attributeId"]["guid"]]["texture"] == {
+        "name": "RVT_Yeso_fino", "xSize": 0.6, "ySize": 0.6, "rotationAngle": 0.0}
+    assert "ReloadLibraries" in falso.enviados
+
+
+def test_imagen_que_falta_en_el_paquete_deja_solo_el_color(caso_patron, tmp_path):
+    falso = ArchicadFalso()
+    plan = _plan(caso_patron, falso)
+    errores = atributos.aplicar(falso, plan, tmp_path)
+    assert len(errores) == 1 and "Yeso_fino.png" in errores[0]
+    yeso = next(h for h in falso.attrs["Surface"] if h["name"] == "RVT - Yeso")
+    assert "texture" not in falso.superficies[yeso["attributeId"]["guid"]]
+    assert "AddFilesToEmbeddedLibrary" not in falso.enviados
+
+
+def test_imagen_no_encontrada_en_revit_se_avisa(caso_patron):
+    yeso = _material(caso_patron, "Yeso")
+    del yeso["texture"]
+    plan = _plan(caso_patron, ArchicadFalso())
+    assert not plan.texturas
+    assert any("Yeso fino.png" in a and "solo el color" in a for a in plan.avisos)
+
+
+def test_materiales_de_antes_reciben_trama_e_imagen_sin_perder_lo_demas(caso_patron):
+    falso = ArchicadFalso()
+    # Importación anterior sin tramas ni imágenes.
+    antiguo = _material(caso_patron, "Lana mineral")["cutPattern"], _material(caso_patron, "Yeso")["texture"]
+    del _material(caso_patron, "Lana mineral")["cutPattern"], _material(caso_patron, "Yeso")["texture"]
+    plan = _plan(caso_patron, falso)
+    atributos.aplicar(falso, plan, caso_patron_carpeta())
+    yeso = next(h for h in falso.attrs["Surface"] if h["name"] == "RVT - Yeso")["attributeId"]["guid"]
+    color = falso.superficies[yeso]["surfaceColor"]
+
+    _material(caso_patron, "Lana mineral")["cutPattern"], _material(caso_patron, "Yeso")["texture"] = antiguo
+    plan = _plan(caso_patron, falso)
+    atributos.filtrar_completar(falso, plan)
+    assert {a.material for a in plan.completar} == {"RVT - Lana mineral", "RVT - Yeso"}
+    assert plan.hay_cambios
+    assert atributos.aplicar(falso, plan, caso_patron_carpeta()) == []
+    actualizados, errores = atributos.completar_apariencia(falso, plan, caso_patron_carpeta())
+    assert errores == [] and set(actualizados) == {"RVT - Lana mineral", "RVT - Yeso"}
+    assert falso.superficies[yeso]["texture"]["name"] == "RVT_Yeso_fino"
+    assert falso.superficies[yeso]["surfaceColor"] == color and falso.superficies[yeso]["diffuseReflection"] == 80
+    lana = next(h for h in falso.attrs["BuildingMaterial"] if h["name"] == "RVT - Lana mineral")["attributeId"]["guid"]
+    trama = next(h for h in falso.attrs["Fill"] if h["name"] == "RVT - Aislante")
+    assert falso.materiales[lana]["cutFillIndex"] == trama["index"]
+    assert "cutSurfaceIndex" in falso.materiales[lana]
+
+    # Tercera vez: ya está todo, no hay nada que completar.
+    plan = _plan(caso_patron, falso)
+    atributos.filtrar_completar(falso, plan)
+    assert not plan.completar and not plan.hay_cambios
 
 
 def test_mismo_nombre_en_muro_y_losa_se_distingue(caso_patron):
@@ -144,7 +294,7 @@ def test_membrana_de_espesor_cero_se_omite(caso_patron):
 def test_aplicar_y_comprobar_y_repetir_no_crea_nada(caso_patron):
     falso = ArchicadFalso()
     plan = _plan(caso_patron, falso)
-    assert atributos.aplicar(falso, plan) == []
+    assert atributos.aplicar(falso, plan, caso_patron_carpeta()) == []
     capas, _ = atributos.capas_del_modelo(caso_patron.model, caso_patron.manifest, cargar_configuracion())
     assert atributos.comprobar(falso, plan, capas) == []
     # Las capas de cada compuesto usan el material real de Archicad, por su identificador.

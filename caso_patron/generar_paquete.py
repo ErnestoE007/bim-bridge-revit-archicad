@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import struct
+import zlib
 import math
 import zipfile
 from pathlib import Path
@@ -128,13 +130,27 @@ def construir() -> dict[str, object]:
     def material(nombre, r, g, b, **extra):
         return {"uniqueId": uid(), "name": nombre, "color": {"red": r, "green": g, "blue": b}, **extra}
 
+    def rejilla(angulo, separacion, corrimiento=0.0, segmentos=(), x=0.0, y=0.0):
+        return {"angle": angulo, "origin": {"x": x, "y": y}, "offset": separacion, "shift": corrimiento,
+                "segments": list(segmentos)}
+
+    # Aparejo de ladrillo de modelo: tendeles cada 7,5 cm y llagas a soga (24 cm, corridas media pieza).
+    trama_ladrillo = {"name": "Ladrillo", "target": "model", "solid": False, "grids": [
+        rejilla(0.0, 0.075), rejilla(math.pi / 2, 0.12, 0.075, (0.075, 0.075))]}
+    # Aislante de dibujo: diagonales a 45° cada 2 mm en el papel. No existe en Archicad: se crea.
+    trama_aislante = {"name": "Aislante", "target": "drafting", "solid": False,
+                      "grids": [rejilla(math.pi / 4, 0.002)]}
     mats = {
-        "ladrillo": material("Ladrillo macizo", 0.70, 0.33, 0.22, cutForegroundPattern="Ladrillo"),
+        "ladrillo": material("Ladrillo macizo", 0.70, 0.33, 0.22, cutForegroundPattern="Ladrillo",
+                             cutPattern=trama_ladrillo),
         "hormigon": material("Hormigón armado", 0.66, 0.66, 0.64, cutForegroundPattern="Hormigón"),
-        "yeso": material("Yeso", 0.95, 0.95, 0.93),
-        "aislante": material("Lana mineral", 0.98, 0.85, 0.40, cutForegroundPattern="Aislante"),
+        # El yeso lleva la imagen de su apariencia, copiada en el paquete con su tamaño real.
+        "yeso": material("Yeso", 0.95, 0.95, 0.93, textureName="Yeso fino.png",
+                         texture={"file": "textures/Yeso_fino.png", "width": 0.6, "height": 0.6, "rotation": 0.0}),
+        "aislante": material("Lana mineral", 0.98, 0.85, 0.40, cutForegroundPattern="Aislante", cutPattern=trama_aislante),
         "vidrio": material("Vidrio", 0.70, 0.85, 0.90, transparency=0.8),
-        "madera": material("Madera roble", 0.60, 0.45, 0.28, textureName="Roble natural"),
+        # La imagen de la madera no se encontró en el equipo de Revit: solo viaja su nombre.
+        "madera": material("Madera roble", 0.60, 0.45, 0.28, textureName="Roble natural.png"),
         "teja": material("Teja cerámica", 0.65, 0.25, 0.15),
         "terreno": material("Tierra", 0.45, 0.36, 0.25),
     }
@@ -708,6 +724,19 @@ def construir() -> dict[str, object]:
     return {"archivos": archivos, "expected": expected}
 
 
+def _png(ancho: int, alto: int, color) -> bytes:
+    """PNG liso sin dependencias (la textura del yeso del Caso Patrón)."""
+    def trozo(tipo, datos):
+        return struct.pack(">I", len(datos)) + tipo + datos + struct.pack(">I", zlib.crc32(tipo + datos) & 0xFFFFFFFF)
+    filas = b"".join(b"\x00" + bytes(color) * ancho for _ in range(alto))
+    return (b"\x89PNG\r\n\x1a\n" + trozo(b"IHDR", struct.pack(">IIBBBBB", ancho, alto, 8, 2, 0, 0, 0))
+            + trozo(b"IDAT", zlib.compress(filas)) + trozo(b"IEND", b""))
+
+
+# Archivos que no son JSON: las imágenes de las texturas.
+BINARIOS = {"textures/Yeso_fino.png": _png(16, 16, (242, 242, 236))}
+
+
 def escribir() -> None:
     datos = construir()
     if SALIDA.exists():
@@ -718,9 +747,14 @@ def escribir() -> None:
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
     (AQUI / "expected.json").write_text(json.dumps(datos["expected"], ensure_ascii=False, indent=1), encoding="utf-8")
+    for ruta, contenido in BINARIOS.items():
+        (SALIDA / ruta).parent.mkdir(parents=True, exist_ok=True)
+        (SALIDA / ruta).write_bytes(contenido)
     with zipfile.ZipFile(AQUI / "caso_patron.bimbridge", "w", zipfile.ZIP_DEFLATED) as z:
         for ruta, doc in datos["archivos"].items():
             z.writestr(ruta, json.dumps(doc, ensure_ascii=False, indent=1))
+        for ruta, contenido in BINARIOS.items():
+            z.writestr(ruta, contenido)
     print(f"{len(datos['archivos'])} archivos en {SALIDA} y caso_patron.bimbridge")
 
 

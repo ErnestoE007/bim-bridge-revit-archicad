@@ -16755,7 +16755,8 @@
     "Empty",
     "Symbol",
     "LinearGradient",
-    "RadialGradient"
+    "RadialGradient",
+    "Image"
    ],
    "type": "string"
   },

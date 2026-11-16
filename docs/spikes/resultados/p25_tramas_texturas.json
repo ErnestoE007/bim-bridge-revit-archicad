@@ -1,0 +1,566 @@
+{
+ "conocidas": {
+  "fills": [
+   {
+    "attributeId": {
+     "guid": "A6BDC7F6-085D-4021-9E2A-123D5FD6EE16"
+    },
+    "index": 1,
+    "name": "Ladrillo Común",
+    "subType": "Vector",
+    "scaleWithPlan": false,
+    "useForWalls": true,
+    "useForDraft": true,
+    "useForCover": false,
+    "horizontalSpacing": 0.0013,
+    "verticalSpacing": 0.0013,
+    "angle": 0.785398163,
+    "bitPattern": "1122448811224488",
+    "percent": 0,
+    "texture": {
+     "name": "",
+     "rotationAngle": 0,
+     "xSize": 0,
+     "ySize": 0,
+     "mirrorX": false,
+     "mirrorY": false
+    },
+    "lineItems": [
+     {
+      "frequency": 1,
+      "direction": 0,
+      "offsetLine": 0,
+      "offset": {
+       "x": 0,
+       "y": 0
+      }
+     }
+    ]
+   },
+   {
+    "attributeId": {
+     "guid": "52ABAE41-E428-475A-906F-EEB8F940CB05"
+    },
+    "index": 2,
+    "name": "Ladrillo Cara Vista",
+    "subType": "Vector",
+    "scaleWithPlan": false,
+    "useForWalls": true,
+    "useForDraft": true,
+    "useForCover": false,
+    "horizontalSpacing": 0.0009,
+    "verticalSpacing": 0.0009,
+    "angle": 0.785398163,
+    "bitPattern": "993366CC993366CC",
+    "percent": 0,
+    "texture": {
+     "name": "",
+     "rotationAngle": 0,
+     "xSize": 0,
+     "ySize": 0,
+     "mirrorX": false,
+     "mirrorY": false
+    },
+    "lineItems": [
+     {
+      "frequency": 1,
+      "direction": 0,
+      "offsetLine": 0,
+      "offset": {
+       "x": 0,
+       "y": 0
+      }
+     }
+    ]
+   },
+   {
+    "attributeId": {
+     "guid": "B22A102E-45C4-49BA-8776-B529B10B5654"
+    },
+    "index": 3,
+    "name": "Ladrillo Rojo",
+    "subType": "Vector",
+    "scaleWithPlan": false,
+    "useForWalls": true,
+    "useForDraft": true,
+    "useForCover": false,
+    "horizontalSpacing": 0.0013,
+    "verticalSpacing": 0.0013,
+    "angle": 1.570796327,
+    "bitPattern": "99AACC8899AACC88",
+    "percent": 0,
+    "texture": {
+     "name": "",
+     "rotationAngle": 0,
+     "xSize": 0,
+     "ySize": 0,
+     "mirrorX": false,
+     "mirrorY": false
+    },
+    "lineItems": [
+     {
+      "frequency": 1,
+      "direction": 0,
+      "offsetLine": 0,
+      "offset": {
+       "x": 0,
+       "y": 0
+      }
+     },
+     {
+      "frequency": 1.414213562,
+      "direction": 5.497787144,
+      "offsetLine": 0,
+      "offset": {
+       "x": 0,
+       "y": 0
+      }
+     }
+    ]
+   },
+   {
+    "attributeId": {
+     "guid": "86D299A8-5C31-47C4-A8D5-9D660888EE27"
+    },
+    "index": 5,
+    "name": "Bloque de Hormigón",
+    "subType": "Vector",
+    "scaleWithPlan": false,
+    "useForWalls": true,
+    "useForDraft": true,
+    "useForCover": false,
+    "horizontalSpacing": 0.0013,
+    "verticalSpacing": 0.0013,
+    "angle": 0.785398163,
+    "bitPattern": "4122140814224180",
+    "percent": 0,
+    "texture": {
+     "name": "",
+     "rotationAngle": 0,
+     "xSize": 0,
+     "ySize": 0,
+     "mirrorX": false,
+     "mirrorY": false
+    },
+    "lineItems": [
+     {
+      "frequency": 1,
+      "direction": 0,
+      "offsetLine": 0,
+      "offset": {
+       "x": 0,
+       "y": 0
+      }
+     },
+     {
+      "frequency": 1,
+      "direction": 1.570796327,
+      "offsetLine": 0,
+      "offset": {
+       "x": 0,
+       "y": 0
+      }
+     }
+    ]
+   },
+   {
+    "attributeId": {
+     "guid": "F5F55FE6-E06C-475C-9485-1B27EC8FDD45"
+    },
+    "index": 6,
+    "name": "Hormigón Armado",
+    "subType": "Vector",
+    "scaleWithPlan": false,
+    "useForWalls": true,
+    "useForDraft": true,
+    "useForCover": false,
+    "horizontalSpacing": 0.0006,
+    "verticalSpacing": 0.0006,
+    "angle": 0,
+    "bitPattern": "02200E44001140E8",
+    "percent": 0,
+    "texture": {
+     "name": "",
+     "rotationAngle": 0,
+     "xSize": 0,
+     "ySize": 0,
+     "mirrorX": false,
+     "mirrorY": false
+    },
+    "lineItems": [
+     {
+      "frequency": 10.392304845,
+      "direction": 0,
+      "offsetLine": 0,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "lineLengths": [
+       1,
+       5
+      ]
+     },
+     {
+      "frequency": 10.392304845,
+      "direction": 0,
+      "offsetLine": 0,
+      "offset": {
+       "x": 3,
+       "y": 5.19615221
+      },
+      "lineLengths": [
+       1,
+       5
+      ]
+     },
+     {
+      "frequency": 10.392304845,
+      "direction": 1.047197551,
+      "offsetLine": 0,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "lineLengths": [
+       1,
+       5
+      ]
+     },
+     {
+      "frequency": 10.392304845,
+      "direction": 1.047197551,
+      "offsetLine": 0,
+      "offset": {
+       "x": 6,
+       "y": 0
+      },
+      "lineLengths": [
+       1,
+       5
+      ]
+     },
+     {
+      "frequency": 10.392304845,
+      "direction": 2.094395102,
+      "offsetLine": 0,
+      "offset": {
+       "x": 1,
+       "y": 0
+      },
+      "lineLengths": [
+       1,
+       5
+      ]
+     },
+     {
+      "frequency": 10.392304845,
+      "direction": 2.094395102,
+      "offsetLine": 0,
+      "offset": {
+       "x": 7,
+       "y": 0
+      },
+      "lineLengths": [
+       1,
+       5
+      ]
+     },
+     {
+      "frequency": 2,
+      "direction": 0,
+      "offsetLine": 0,
+      "offset": {
+       "x": 0,
+       "y": 1
+      },
+      "lineLengths": [
+       0,
+       2,
+       0,
+       3
+      ]
+     },
+     {
+      "frequency": 2,
+      "direction": 0.785398163,
+      "offsetLine": 0,
+      "offset": {
+       "x": 1,
+       "y": 1
+      },
+      "lineLengths": [
+       0,
+       1.5,
+       0,
+       2.5
+      ]
+     }
+    ]
+   },
+   {
+    "attributeId": {
+     "guid": "F99C9DC0-F15C-48DD-84D0-E24B2F1BBED2"
+    },
+    "index": 7,
+    "name": "Hormigón en Masa",
+    "subType": "Vector",
+    "scaleWithPlan": false,
+    "useForWalls": true,
+    "useForDraft": true,
+    "useForCover": false,
+    "horizontalSpacing": 0.00075,
+    "verticalSpacing": 0.00075,
+    "angle": 0,
+    "bitPattern": "00220000080042E0",
+    "percent": 0,
+    "texture": {
+     "name": "",
+     "rotationAngle": 0,
+     "xSize": 0,
+     "ySize": 0,
+     "mirrorX": false,
+     "mirrorY": false
+    },
+    "lineItems": [
+     {
+      "frequency": 10.392304845,
+      "direction": 0,
+      "offsetLine": 0,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "lineLengths": [
+       0.65,
+       5.35
+      ]
+     },
+     {
+      "frequency": 10.392304845,
+      "direction": 0,
+      "offsetLine": 0,
+      "offset": {
+       "x": 3,
+       "y": 5.19615221
+      },
+      "lineLengths": [
+       0.65,
+       5.35
+      ]
+     },
+     {
+      "frequency": 10.392304845,
+      "direction": 1.047197551,
+      "offsetLine": 0,
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "lineLengths": [
+       0.65,
+       5.35
+      ]
+     },
+     {
+      "frequency": 10.392304845,
+      "direction": 1.047197551,
+      "offsetLine": 0,
+      "offset": {
+       "x": 6,
+       "y": 0
+      },
+      "lineLengths": [
+       0.65,
+       5.35
+      ]
+     },
+     {
+      "frequency": 10.392304845,
+      "direction": 2.094395102,
+      "offsetLine": 0,
+      "offset": {
+       "x": 0.649999976,
+       "y": 0
+      },
+      "lineLengths": [
+       0.65,
+       5.35
+      ]
+     },
+     {
+      "frequency": 10.392304845,
+      "direction": 2.094395102,
+      "offsetLine": 0,
+      "offset": {
+       "x": 6.650000095,
+       "y": 0
+      },
+      "lineLengths": [
+       0.65,
+       5.35
+      ]
+     },
+     {
+      "frequency": 2,
+      "direction": 0,
+      "offsetLine": 0,
+      "offset": {
+       "x": 0,
+       "y": 1
+      },
+      "lineLengths": [
+       0,
+       2,
+       0,
+       3
+      ]
+     },
+     {
+      "frequency": 2,
+      "direction": 0.785398163,
+      "offsetLine": 0,
+      "offset": {
+       "x": 1,
+       "y": 1
+      },
+      "lineLengths": [
+       0,
+       1.5,
+       0,
+       2.5
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "crear_trama": {
+  "attributeIds": [
+   {
+    "attributeId": {
+     "guid": "913C0CD8-09D4-42A1-B99C-6EAF8AF9D053"
+    }
+   }
+  ]
+ },
+ "trama_releida": {
+  "fills": [
+   {
+    "attributeId": {
+     "guid": "913C0CD8-09D4-42A1-B99C-6EAF8AF9D053"
+    },
+    "index": 162,
+    "name": "BB P25 cruzada",
+    "subType": "Vector",
+    "scaleWithPlan": true,
+    "useForWalls": true,
+    "useForDraft": true,
+    "useForCover": true,
+    "horizontalSpacing": 1,
+    "verticalSpacing": 1,
+    "angle": 0,
+    "bitPattern": "8142241818244281",
+    "percent": 0,
+    "texture": {
+     "name": "",
+     "rotationAngle": 0,
+     "xSize": 1,
+     "ySize": 1,
+     "mirrorX": false,
+     "mirrorY": false
+    },
+    "lineItems": [
+     {
+      "frequency": 0.2,
+      "direction": 0.785398,
+      "offsetLine": 0,
+      "offset": {
+       "x": 0,
+       "y": 0
+      }
+     },
+     {
+      "frequency": 0.2,
+      "direction": -0.785398,
+      "offsetLine": 0.05,
+      "offset": {
+       "x": 0.1,
+       "y": 0
+      },
+      "lineLengths": [
+       0.1,
+       0.05
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "biblioteca": {
+  "executionResults": [
+   {
+    "success": true
+   }
+  ]
+ },
+ "crear_superficie": {
+  "attributeIds": [
+   {
+    "attributeId": {
+     "guid": "45464BF7-AB33-4275-9637-EED3997C47E3"
+    }
+   }
+  ]
+ },
+ "superficie_releida": {
+  "surfaces": [
+   {
+    "attributeId": {
+     "guid": "45464BF7-AB33-4275-9637-EED3997C47E3"
+    },
+    "index": 139,
+    "name": "BB P25 textura",
+    "materialType": "General",
+    "ambientReflection": 75,
+    "diffuseReflection": 80,
+    "specularReflection": 10,
+    "transparency": 0,
+    "shine": 0,
+    "transparencyAttenuation": 0,
+    "emissionAttenuation": 0,
+    "surfaceColor": {
+     "red": 0.8,
+     "green": 0.6,
+     "blue": 0.4
+    },
+    "specularColor": {
+     "red": 0,
+     "green": 0,
+     "blue": 0
+    },
+    "emissionColor": {
+     "red": 0,
+     "green": 0,
+     "blue": 0
+    },
+    "texture": {
+     "name": "bb_p25_textura",
+     "rotationAngle": 0,
+     "xSize": 0.5,
+     "ySize": 0.25,
+     "FillRectangle": false,
+     "FitPicture": false,
+     "mirrorX": false,
+     "mirrorY": false,
+     "useAlphaChannel": false,
+     "alphaChannelChangesTransparency": false,
+     "alphaChannelChangesSurfaceColor": false,
+     "alphaChannelChangesAmbientColor": false,
+     "alphaChannelChangesSpecularColor": false,
+     "alphaChannelChangesDiffuseColor": false
+    }
+   }
+  ]
+ }
+}

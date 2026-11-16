@@ -11,7 +11,9 @@ Quedan para su fase:
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath
 
 from .configuracion import Configuracion
 
@@ -103,6 +105,39 @@ class MaterialNuevo:
 
 
 @dataclass
+class Textura:
+    """Imagen de una apariencia de Revit: archivo del paquete → objeto de la biblioteca incrustada."""
+    archivo: str            # ruta en el paquete: textures/<nombre>.<ext>
+    ancho: float            # metros
+    alto: float
+    giro: float = 0.0       # radianes
+
+    @property
+    def nombre(self) -> str:
+        """Nombre del objeto de la biblioteca (sin extensión), que es como lo cita la superficie. Con «RVT_» delante
+        para no coincidir con una imagen de la biblioteca de Archicad (los nombres de la biblioteca son únicos)."""
+        return PREFIJO_TEXTURA + PurePosixPath(self.archivo).stem
+
+    @property
+    def destino(self) -> str:
+        return f"{CARPETA_TEXTURAS}/{self.nombre}{PurePosixPath(self.archivo).suffix}"
+
+    def datos(self) -> dict:
+        return {"name": self.nombre, "xSize": round(self.ancho, 6), "ySize": round(self.alto, 6),
+                "rotationAngle": round(self.giro, 9)}
+
+
+@dataclass
+class Apariencia:
+    """Trama de corte, trama 3D e imagen de un material de Revit que ya se importó antes sin ellas."""
+    material: str
+    superficie: str
+    relleno: str | None
+    relleno_superficie: str | None
+    textura: Textura | None
+
+
+@dataclass
 class PlanAtributos:
     capas: list[str] = field(default_factory=list)
     superficies: list[dict] = field(default_factory=list)      # datos de CreateSurfaces (sin índices)
@@ -116,16 +151,27 @@ class PlanAtributos:
     compuesto_de: dict[str, str] = field(default_factory=dict)
     # Todos los compuestos que el modelo necesita (nuevos y reutilizados), para comprobar.
     compuestos_esperados: list[Compuesto] = field(default_factory=list)
+    # Tramas de Revit que no existen en Archicad (datos de CreateFills) y la trama 3D de cada superficie nueva.
+    rellenos: list[dict] = field(default_factory=list)
+    relleno_superficie: dict[str, str] = field(default_factory=dict)   # nombre normalizado de superficie → trama
+    texturas: list[Textura] = field(default_factory=list)              # imágenes de las superficies nuevas
+    # Materiales del plugin ya creados: se les pone la trama y la imagen si aún no las tienen.
+    completar: list[Apariencia] = field(default_factory=list)
 
     @property
     def hay_cambios(self) -> bool:
-        return bool(self.capas or self.superficies or self.materiales or self.compuestos or self.categorias_zona)
+        return bool(self.capas or self.superficies or self.materiales or self.compuestos or self.categorias_zona
+                    or self.rellenos or self.completar)
 
     def describir(self) -> dict[str, list[str]]:
         return {
             "Capas": [f"Crear capa \"{n}\"" for n in self.capas],
-            "Materiales": [f"Crear material \"{m.nombre}\"" + (f" con relleno \"{m.relleno}\"" if m.relleno else "")
-                           for m in self.materiales],
+            "Tramas": [f"Crear trama \"{r['name']}\"" for r in self.rellenos],
+            "Texturas": [f"Añadir la imagen \"{PurePosixPath(t.archivo).name}\" a la biblioteca del proyecto"
+                         for t in self.texturas],
+            "Materiales": [f"Crear material \"{m.nombre}\"" + (f" con relleno \"{_nombre_relleno(m.relleno)}\""
+                                                               if m.relleno else "") for m in self.materiales]
+                          + [f"Poner a \"{a.material}\" la trama y la imagen de Revit" for a in self.completar],
             "Compuestos": [f"Crear \"{c.nombre}\" ({NOMBRE_USO[c.uso].lower()}, {len(c.capas)} capas, "
                            f"{c.espesor * 1000:.0f} mm)" for c in self.compuestos]
                           + [f"\"{n}\" ya existe igual" for n in self.reutilizados],
@@ -211,20 +257,118 @@ def planificar_materiales(modelo: dict, config: Configuracion, existentes: Exist
         nombre = regla["buildingMaterial"] if regla else prefijo + m["name"]
         if existentes.busca("BuildingMaterial", nombre):
             plan.material_de[m["uniqueId"]] = existentes.busca("BuildingMaterial", nombre)["name"]
+            if not regla and prefijo:
+                _completar(m, existentes.busca("BuildingMaterial", nombre)["name"], prefijo, existentes, plan)
             continue
         plan.material_de[m["uniqueId"]] = nombre
         if _clave(nombre) in nuevos:
             continue
         superficie = (regla or {}).get("surface") or nombre
-        if not existentes.busca("Surface", superficie) and not any(_clave(s["name"]) == _clave(superficie) for s in plan.superficies):
-            plan.superficies.append(_superficie(superficie, m))
-        relleno = (regla or {}).get("cutFill") or m.get("cutForegroundPattern")
-        if relleno and not existentes.busca("Fill", relleno):
+        relleno = (regla or {}).get("cutFill") or _relleno(m, "cutPattern", "cutForegroundPattern", prefijo, existentes, plan)
+        if relleno and relleno != RELLENO_SOLIDO and not existentes.busca("Fill", relleno) \
+                and not any(_clave(r["name"]) == _clave(relleno) for r in plan.rellenos):
             plan.avisos.append(f"El relleno \"{relleno}\" de \"{m['name']}\" no existe en Archicad: "
                                "el material usa el relleno por defecto.")
             relleno = None
+        if not existentes.busca("Surface", superficie) and not any(_clave(s["name"]) == _clave(superficie) for s in plan.superficies):
+            datos = _superficie(superficie, m)
+            textura = _textura(m, plan)
+            if textura:
+                datos["texture"] = textura.datos()
+                if all(t.archivo != textura.archivo for t in plan.texturas):
+                    plan.texturas.append(textura)
+            plan.superficies.append(datos)
+            relleno_3d = _relleno(m, "surfacePattern", "surfaceForegroundPattern", prefijo, existentes, plan)
+            if relleno_3d:
+                plan.relleno_superficie[_clave(superficie)] = relleno_3d
         nuevos[_clave(nombre)] = MaterialNuevo(nombre, superficie, relleno, m["uniqueId"])
     plan.materiales = list(nuevos.values())
+
+
+def _completar(m: dict, nombre: str, prefijo: str, existentes: Existentes, plan: PlanAtributos) -> None:
+    """Material creado por una importación anterior: anota la trama y la imagen que deberían tener."""
+    if any(_clave(a.material) == _clave(nombre) for a in plan.completar):
+        return
+    relleno = _relleno(m, "cutPattern", "cutForegroundPattern", prefijo, existentes, plan)
+    relleno_3d = _relleno(m, "surfacePattern", "surfaceForegroundPattern", prefijo, existentes, plan)
+    textura = _textura(m, plan)
+    if relleno or relleno_3d or textura:
+        plan.completar.append(Apariencia(nombre, nombre, relleno, relleno_3d, textura))
+
+
+def _nombre_relleno(nombre: str) -> str:
+    return "sólido" if nombre == RELLENO_SOLIDO else nombre
+
+
+# --- tramas e imágenes -------------------------------------------------------------------
+
+CARPETA_TEXTURAS = "BIM Bridge/Texturas"
+PREFIJO_TEXTURA = "RVT_"
+# La trama sólida de Archicad (solo puede haber una): se busca por su tipo, no por su nombre.
+RELLENO_SOLIDO = "\0sólido"
+# Mapa de bits para las vistas sin vectores: una diagonal suave, el que usan los rayados de Archicad.
+BITS_TRAMA = "8040201008040201"
+
+
+def datos_relleno(nombre: str, trama: dict) -> dict | None:
+    """CreateFills de un patrón de Revit. Las familias de líneas son las mismas: ángulo, separación, corrimiento,
+    origen y trazos. Modelo: escala con el plano, medidas reales en metros. Dibujo: medidas en el papel, que en
+    Archicad son unidades × separación (como «Ladrillo Común»: 1 × 0,0013 m); se dan en mm con separación 0,001."""
+    papel = trama["target"] == "drafting"
+    k = 1000.0 if papel else 1.0
+    lineas = []
+    for g in trama["grids"]:
+        if g["offset"] <= 0:
+            continue
+        item = {"direction": round(g["angle"] % (2 * math.pi), 9), "frequency": round(g["offset"] * k, 6),
+                "offsetLine": round(g["shift"] * k, 6),
+                "offset": {"x": round(g["origin"]["x"] * k, 6), "y": round(g["origin"]["y"] * k, 6)}}
+        trazos = [round(t * k, 6) for t in g["segments"]]
+        if any(trazos):
+            if len(trazos) % 2:
+                trazos.append(0.0)
+            item["lineLengths"] = trazos
+        lineas.append(item)
+    if not lineas:
+        return None
+    escala = 0.001 if papel else 1.0
+    return {"name": nombre, "subType": "Vector", "scaleWithPlan": not papel, "useForWalls": True, "useForDraft": True,
+            "useForCover": True, "horizontalSpacing": escala, "verticalSpacing": escala, "angle": 0,
+            "bitPattern": BITS_TRAMA, "lineItems": lineas}
+
+
+def _relleno(m: dict, clave: str, clave_nombre: str, prefijo: str, existentes: Existentes, plan: PlanAtributos) -> str | None:
+    """Trama de Archicad para el patrón de Revit `clave` del material. Con su geometría se crea igual que en Revit
+    («RVT - <nombre>»); sin ella, se usa la de Archicad con el mismo nombre si la hay."""
+    trama = m.get(clave)
+    if trama:
+        if trama["solid"]:
+            return RELLENO_SOLIDO
+        nombre = prefijo + trama["name"]
+        if existentes.busca("Fill", nombre) or any(_clave(r["name"]) == _clave(nombre) for r in plan.rellenos):
+            return nombre
+        datos = datos_relleno(nombre, trama)
+        if datos is None:
+            plan.avisos.append(f"El patrón \"{trama['name']}\" de \"{m['name']}\" no tiene líneas: no se crea.")
+            return None
+        plan.rellenos.append(datos)
+        return nombre
+    nombre = m.get(clave_nombre)
+    if clave == "cutPattern":
+        return nombre           # sin geometría: el aviso de que no existe lo da quien la usa
+    return nombre if existentes.busca("Fill", nombre) else None
+
+
+def _textura(m: dict, plan: PlanAtributos) -> Textura | None:
+    t = m.get("texture")
+    if t:
+        return Textura(t["file"], t["width"], t["height"], t.get("rotation", 0.0))
+    if m.get("textureName"):
+        aviso = (f"La imagen \"{m['textureName']}\" de \"{m['name']}\" no estaba en el equipo de Revit: "
+                 "la superficie lleva solo el color.")
+        if aviso not in plan.avisos:
+            plan.avisos.append(aviso)
+    return None
 
 
 # --- compuestos --------------------------------------------------------------------------
@@ -428,34 +572,101 @@ def reparar_superficies(c, prefijo: str) -> list[str]:
               and not s.get("ambientReflection") and not s.get("diffuseReflection") and (s.get("transparency") or 0) < 100]
     if not negras:
         return []
-    datos = [{"name": s["name"], "attributeId": s["attributeId"], "materialType": s.get("materialType", "General"),
-              "surfaceColor": s.get("surfaceColor") or {"red": 0.8, "green": 0.8, "blue": 0.8}, **REFLEXION}
-             | ({"transparency": s["transparency"]} if "transparency" in s else {}) for s in negras]
+    datos = [_reescribir(s) | {"surfaceColor": s.get("surfaceColor") or {"red": 0.8, "green": 0.8, "blue": 0.8},
+                                **REFLEXION} for s in negras]
     c.tapir("CreateSurfaces", {"surfaceDataArray": datos, "overwriteExisting": True})
     return [s["name"] for s in negras]
 
 
-def aplicar(c, plan: PlanAtributos) -> list[str]:
-    """Crea lo que falta, en orden de dependencias. Devuelve los errores por atributo."""
+def _reescribir(leido: dict) -> dict:
+    """Lo leído de un atributo, listo para sobrescribirlo sin perder nada: CreateX con overwriteExisting deja a
+    cero lo que no se da (las superficies salían negras)."""
+    return {k: v for k, v in leido.items() if k != "index"}
+
+
+def _guid_rellenos(c) -> dict[str, dict]:
+    """Tramas por nombre normalizado, y la sólida bajo RELLENO_SOLIDO."""
+    cab = c.tapir("GetAttributesByType", {"attributeType": "Fill"})["attributes"]
+    por_nombre = {_clave(h["name"]): h for h in cab}
+    if cab:
+        tipos = c.tapir("GetFills", {"attributeIds": [{"attributeId": h["attributeId"]} for h in cab],
+                                     "fields": ["subType"]})["fills"]
+        solida = next((f for f in tipos if isinstance(f, dict) and f.get("subType") == "Solid"), None)
+        if solida:
+            por_nombre[RELLENO_SOLIDO] = {"attributeId": solida["attributeId"], "index": solida["index"],
+                                          "name": solida["name"]}
+    return por_nombre
+
+
+def _clave_relleno(nombre: str) -> str:
+    return nombre if nombre == RELLENO_SOLIDO else _clave(nombre)
+
+
+def _anadir_texturas(c, texturas: list[Textura], carpeta: Path | None) -> tuple[list[Textura], list[str]]:
+    """Copia las imágenes del paquete en la biblioteca incrustada del proyecto. Devuelve las añadidas y los errores."""
+    if not texturas:
+        return [], []
+    errores, archivos, listas = [], [], []
+    for t in texturas:
+        origen = (carpeta / t.archivo) if carpeta else None
+        if origen is None or not origen.is_file():
+            errores.append(f"Falta la imagen \"{t.archivo}\" en el paquete: la superficie lleva solo el color.")
+            continue
+        archivos.append({"inputPath": str(origen.resolve()), "outputPath": t.destino, "type": "Pict"})
+        listas.append(t)
+    if not archivos:
+        return [], errores
+    r = c.tapir("AddFilesToEmbeddedLibrary", {"files": archivos, "overwriteExisting": True})
+    hechas = []
+    for t, resultado in zip(listas, r.get("executionResults", [])):
+        if resultado.get("success", True):
+            hechas.append(t)
+        else:
+            errores.append(f"La imagen \"{t.archivo}\" no entró en la biblioteca: "
+                           f"{(resultado.get('error') or {}).get('message', 'error')}")
+    if hechas:
+        c.tapir("ReloadLibraries")
+    return hechas, errores
+
+
+def aplicar(c, plan: PlanAtributos, carpeta: Path | None = None) -> list[str]:
+    """Crea lo que falta, en orden de dependencias. `carpeta`: donde están las imágenes del paquete.
+    Devuelve los errores por atributo."""
     errores: list[str] = []
     if plan.capas:
         r = c.tapir("CreateLayers", {"layerDataArray": [{"name": n} for n in plan.capas]})
         errores += _errores(r, plan.capas)
+    if plan.rellenos:
+        r = c.tapir("CreateFills", {"fillDataArray": plan.rellenos})
+        errores += _errores(r, [d["name"] for d in plan.rellenos])
+    relleno = _guid_rellenos(c) if (plan.rellenos or plan.relleno_superficie
+                                    or any(m.relleno for m in plan.materiales)) else {}
     if plan.superficies:
-        r = c.tapir("CreateSurfaces", {"surfaceDataArray": plan.superficies})
+        hechas, fallos = _anadir_texturas(c, plan.texturas, carpeta)
+        errores += fallos
+        con_imagen = {t.nombre for t in hechas}
+        datos = []
+        for sup in plan.superficies:
+            d = dict(sup)
+            if "texture" in d and d["texture"]["name"] not in con_imagen:
+                del d["texture"]
+            trama = plan.relleno_superficie.get(_clave(d["name"]))
+            if trama and _clave_relleno(trama) in relleno:
+                d["fillId"] = {"attributeId": relleno[_clave_relleno(trama)]["attributeId"]}
+            datos.append(d)
+        r = c.tapir("CreateSurfaces", {"surfaceDataArray": datos})
         errores += _errores(r, [s["name"] for s in plan.superficies])
 
     if plan.materiales:
-        cab = leer_cabeceras(c, ("Surface", "Fill"))
+        cab = leer_cabeceras(c, ("Surface",))
         superficie = {_clave(h["name"]): int(h["index"]) for h in cab["Surface"]}
-        relleno = {_clave(h["name"]): int(h["index"]) for h in cab["Fill"]}
         datos = []
         for m in plan.materiales:
             d = {"name": m.nombre}
             if _clave(m.superficie) in superficie:
                 d["cutSurfaceIndex"] = superficie[_clave(m.superficie)]
-            if m.relleno and _clave(m.relleno) in relleno:
-                d["cutFillIndex"] = relleno[_clave(m.relleno)]
+            if m.relleno and _clave_relleno(m.relleno) in relleno:
+                d["cutFillIndex"] = int(relleno[_clave_relleno(m.relleno)]["index"])
             datos.append(d)
         r = c.tapir("CreateBuildingMaterials", {"buildingMaterialDataArray": datos})
         errores += _errores(r, [m.nombre for m in plan.materiales])
@@ -486,6 +697,99 @@ def aplicar(c, plan: PlanAtributos) -> list[str]:
         r = c.tapir("CreateZoneCategories", {"zoneCategoryDataArray": plan.categorias_zona})
         errores += _errores(r, [z["name"] for z in plan.categorias_zona])
     return errores
+
+
+def _cambios_apariencia(c, plan: PlanAtributos):
+    """Qué superficies y materiales de plan.completar no tienen aún la trama o la imagen del paquete (solo lee)."""
+    relleno = _guid_rellenos(c)
+    cab = leer_cabeceras(c, ("Surface", "BuildingMaterial"))
+    sup_por_nombre = {_clave(h["name"]): h for h in cab["Surface"]}
+    mat_por_nombre = {_clave(h["name"]): h for h in cab["BuildingMaterial"]}
+
+    def trama(nombre):
+        return relleno.get(_clave_relleno(nombre)) if nombre else None
+
+    superficies = []   # (apariencia, leída, guid de la trama 3D o None, poner imagen)
+    buscadas = [a for a in plan.completar if (a.relleno_superficie or a.textura) and _clave(a.superficie) in sup_por_nombre]
+    if buscadas:
+        r = c.tapir("GetSurfaces", {"attributeIds": [{"attributeId": sup_por_nombre[_clave(a.superficie)]["attributeId"]}
+                                                     for a in buscadas]})["surfaces"]
+        leidas = {_clave(x["name"]): x for x in r if isinstance(x, dict) and "error" not in x}
+        for a in buscadas:
+            s = leidas.get(_clave(a.superficie))
+            if s is None:
+                continue
+            actual = ((s.get("fillId") or {}).get("attributeId") or {}).get("guid", "").upper() or None
+            h = trama(a.relleno_superficie)
+            quiere = h["attributeId"]["guid"].upper() if h else None
+            tex = s.get("texture") or {}
+            imagen = a.textura is not None and (tex.get("name") != a.textura.nombre
+                                                or abs((tex.get("xSize") or 0) - a.textura.ancho) > 1e-6
+                                                or abs((tex.get("ySize") or 0) - a.textura.alto) > 1e-6)
+            quiere = quiere if quiere and quiere != actual else None
+            if quiere or imagen:
+                superficies.append((a, s, quiere, imagen))
+    materiales = []    # (leído, índice de la trama de corte)
+    buscados = [a for a in plan.completar if trama(a.relleno) and _clave(a.material) in mat_por_nombre]
+    if buscados:
+        r = c.tapir("GetBuildingMaterials", {"attributeIds": [
+            {"attributeId": mat_por_nombre[_clave(a.material)]["attributeId"]} for a in buscados]})["buildingMaterials"]
+        leidos = {_clave(m["name"]): m for m in r if isinstance(m, dict) and "error" not in m}
+        for a in buscados:
+            m = leidos.get(_clave(a.material))
+            indice = int(trama(a.relleno)["index"])
+            if m is not None and m.get("cutFillIndex") != indice:
+                materiales.append((m, indice))
+    return superficies, materiales
+
+
+def filtrar_completar(c, plan: PlanAtributos) -> None:
+    """Deja en plan.completar solo los materiales a los que de verdad les falta algo (para la vista previa).
+    Las tramas que se van a crear aún no existen: esos materiales se quedan."""
+    if not plan.completar:
+        return
+    por_crear = {_clave(r["name"]) for r in plan.rellenos}
+    superficies, materiales = _cambios_apariencia(c, plan)
+    faltan = {_clave(a.material) for a, *_ in superficies} | {_clave(m["name"]) for m, _ in materiales}
+    plan.completar = [a for a in plan.completar
+                      if _clave(a.material) in faltan
+                      or any(n and _clave(n) in por_crear for n in (a.relleno, a.relleno_superficie))]
+
+
+def completar_apariencia(c, plan: PlanAtributos, carpeta: Path | None = None) -> tuple[list[str], list[str]]:
+    """Materiales del plugin de importaciones anteriores: les pone la trama de corte, la trama 3D y la imagen que
+    trae el paquete si aún no las tienen. Lo demás de cada atributo se relee y se conserva.
+    Devuelve (nombres actualizados, errores)."""
+    if not plan.completar:
+        return [], []
+    superficies, materiales = _cambios_apariencia(c, plan)
+    actualizados, errores = [], []
+    hechas, fallos = _anadir_texturas(c, list({a.textura.archivo: a.textura for a, _s, _q, img in superficies
+                                               if img}.values()), carpeta)
+    errores += fallos
+    con_imagen = {t.nombre for t in hechas}
+    datos = []
+    for a, s, quiere, imagen in superficies:
+        d = _reescribir(s)
+        hay = False
+        if quiere:
+            d["fillId"] = {"attributeId": {"guid": quiere}}
+            hay = True
+        if imagen and a.textura.nombre in con_imagen:
+            d["texture"] = {**(s.get("texture") or {}), **a.textura.datos()}
+            hay = True
+        if hay:
+            datos.append(d)
+    if datos:
+        r = c.tapir("CreateSurfaces", {"surfaceDataArray": datos, "overwriteExisting": True})
+        errores += _errores(r, [d["name"] for d in datos])
+        actualizados += [d["name"] for d in datos]
+    datos = [_reescribir(m) | {"cutFillIndex": indice} for m, indice in materiales]
+    if datos:
+        r = c.tapir("CreateBuildingMaterials", {"buildingMaterialDataArray": datos, "overwriteExisting": True})
+        errores += _errores(r, [d["name"] for d in datos])
+        actualizados += [d["name"] for d in datos if d["name"] not in actualizados]
+    return actualizados, errores
 
 
 def comprobar(c, plan: PlanAtributos, capas: list[str]) -> list[str]:

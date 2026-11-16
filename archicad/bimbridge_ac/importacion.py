@@ -16,7 +16,7 @@ from typing import Callable
 from . import (aberturas, anotaciones, atributos, capas, eliminados, escaleras, estructura, ifc, info_proyecto, instalaciones, losas, mobiliario, muros,
                opciones, pisos, planos, propiedades, tablas, terreno, ubicacion, vinculos, vistas, zonas)
 from .configuracion import Configuracion, cargar_configuracion
-from .contrato import Paquete, leer_paquete, validar_paquete
+from .contrato import Paquete, carpeta_de_archivos, leer_paquete, validar_paquete
 from .errores import ErrorArchicad, ErrorBimBridge
 from .estado_mapeo import EstadoMapeo
 from .informe import UMBRAL_CANTIDAD, Informe
@@ -209,6 +209,7 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
     candidatos += [n + atributos.SUFIJO_INVERTIDO for n in candidatos]
     existentes.capas_compuesto = atributos.leer_capas_compuestos(c, cabeceras, candidatos)
     plan_atributos = atributos.planificar(modelo, paquete.manifest, config, existentes)
+    atributos.filtrar_completar(c, plan_atributos)
     capas_necesarias, _ = atributos.capas_del_modelo(modelo, paquete.manifest, config)
 
     documento = paquete.manifest["source"]["documentUniqueId"]
@@ -513,13 +514,20 @@ def _info(c, prep: Preparacion, informe: Informe) -> str:
 
 def _atributos(c, prep: Preparacion, informe: Informe) -> str:
     plan = prep.plan_atributos
-    errores = atributos.aplicar(c, plan) if plan.hay_cambios else []
+    carpeta = carpeta_de_archivos(prep.ruta) if (plan.texturas or plan.completar) else None
+    errores = atributos.aplicar(c, plan, carpeta) if plan.hay_cambios else []
     for error in errores:
         informe.agregar("error", "Atributos", error)
     for n in plan.capas:
         informe.agregar("created", "Atributos", "Capa", name=n, command="CreateLayers")
+    for r in plan.rellenos:
+        informe.agregar("created", "Atributos", "Trama de Revit", name=r["name"], command="CreateFills")
+    for t in plan.texturas:
+        informe.agregar("created", "Atributos", f"Imagen en la biblioteca del proyecto ({t.destino})", name=t.nombre,
+                        command="AddFilesToEmbeddedLibrary")
     for m in plan.materiales:
-        informe.agregar("created", "Atributos", "Material" + (f" · relleno {m.relleno}" if m.relleno else ""),
+        relleno = "sólido" if m.relleno == atributos.RELLENO_SOLIDO else m.relleno
+        informe.agregar("created", "Atributos", "Material" + (f" · relleno {relleno}" if relleno else ""),
                         revit_unique_id=m.revit_unique_id or None, name=m.nombre, command="CreateBuildingMaterials")
     for comp in plan.compuestos:
         informe.agregar("created", "Atributos", f"Compuesto · {len(comp.capas)} capas, {comp.espesor * 1000:.0f} mm",
@@ -534,6 +542,12 @@ def _atributos(c, prep: Preparacion, informe: Informe) -> str:
     for nombre in atributos.reparar_superficies(c, prefijo):
         informe.agregar("updated", "Atributos", "Superficie que se veía negra en 3D: ahora con su color.", name=nombre,
                         command="CreateSurfaces")
+    actualizados, fallos = atributos.completar_apariencia(c, plan, carpeta)
+    for nombre in actualizados:
+        informe.agregar("updated", "Atributos", "Material de una importación anterior: ahora con la trama y la imagen "
+                        "de Revit.", name=nombre, command="CreateSurfaces")
+    for fallo in fallos:
+        informe.agregar("error", "Atributos", fallo)
     for fallo in atributos.comprobar(c, plan, prep.capas_necesarias):
         informe.agregar("error", "Atributos", fallo)
     return f"{len(prep.capas_necesarias)} capas, {len(plan.compuestos_esperados)} compuestos"

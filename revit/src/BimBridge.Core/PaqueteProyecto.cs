@@ -46,7 +46,9 @@ public sealed record DatosProyecto
 /// <summary>Material de Revit. Color de 0 a 1; transparencia y brillo de 0 a 1.</summary>
 public sealed record MaterialExportado(
     string UniqueId, string Nombre, string? Clase, double Rojo, double Verde, double Azul,
-    double? Transparencia, double? Brillo, string? PatronSuperficie, string? PatronCorte);
+    double? Transparencia, double? Brillo, string? PatronSuperficie, string? PatronCorte,
+    TramaExportada? TramaSuperficie = null, TramaExportada? TramaCorte = null, TexturaExportada? Textura = null,
+    string? NombreTextura = null);
 
 /// <summary>Capa de CompoundStructure, del exterior al interior (o de arriba a abajo).</summary>
 public sealed record CapaExportada(string Funcion, string? MaterialUniqueId, double Espesor, bool EsNucleo);
@@ -133,6 +135,10 @@ public static class PaqueteProyecto
             if (m.Brillo is { } b) material["shininess"] = Redondear(b, 4);
             material["surfaceForegroundPattern"] = m.PatronSuperficie;
             material["cutForegroundPattern"] = m.PatronCorte;
+            if (m.TramaSuperficie is { } ts) material["surfacePattern"] = Tramas.Json(ts);
+            if (m.TramaCorte is { } tc) material["cutPattern"] = Tramas.Json(tc);
+            if (m.Textura is { } tx) material["texture"] = Tramas.Json(tx);
+            if (m.NombreTextura is { } nt) material["textureName"] = nt;
             materiales.Add(material);
         }
 

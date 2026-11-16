@@ -460,6 +460,8 @@ public sealed class ExportarCommand : IExternalCommand
                     modelo.Remove("ifcFile");
                 }
             }
+            var avisosTexturas = ExportadorApariencia.CopiarTexturas(datos.Materiales, temporal);
+            if (avisosTexturas.Count > 0) avisosExternos = [.. avisosExternos, .. avisosTexturas];
             escritor.Escribir("model.json", "model", modelo);
             if (vistas.Count > 0) escritor.Escribir(PaqueteVistas.Archivo, "views", PaqueteVistas.Documento(vistas));
             if (hojas.Count > 0) escritor.Escribir(PaqueteHojas.Archivo, "sheets", PaqueteHojas.Documento(hojas));

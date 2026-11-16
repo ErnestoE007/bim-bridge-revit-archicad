@@ -67,7 +67,37 @@
     "green": 0.33,
     "blue": 0.22
    },
-   "cutForegroundPattern": "Ladrillo"
+   "cutForegroundPattern": "Ladrillo",
+   "cutPattern": {
+    "name": "Ladrillo",
+    "target": "model",
+    "solid": false,
+    "grids": [
+     {
+      "angle": 0.0,
+      "origin": {
+       "x": 0.0,
+       "y": 0.0
+      },
+      "offset": 0.075,
+      "shift": 0.0,
+      "segments": []
+     },
+     {
+      "angle": 1.5707963267948966,
+      "origin": {
+       "x": 0.0,
+       "y": 0.0
+      },
+      "offset": 0.12,
+      "shift": 0.075,
+      "segments": [
+       0.075,
+       0.075
+      ]
+     }
+    ]
+   }
   },
   {
    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001007",
@@ -86,6 +116,13 @@
     "red": 0.95,
     "green": 0.95,
     "blue": 0.93
+   },
+   "textureName": "Yeso fino.png",
+   "texture": {
+    "file": "textures/Yeso_fino.png",
+    "width": 0.6,
+    "height": 0.6,
+    "rotation": 0.0
    }
   },
   {
@@ -96,7 +133,24 @@
     "green": 0.85,
     "blue": 0.4
    },
-   "cutForegroundPattern": "Aislante"
+   "cutForegroundPattern": "Aislante",
+   "cutPattern": {
+    "name": "Aislante",
+    "target": "drafting",
+    "solid": false,
+    "grids": [
+     {
+      "angle": 0.7853981633974483,
+      "origin": {
+       "x": 0.0,
+       "y": 0.0
+      },
+      "offset": 0.002,
+      "shift": 0.0,
+      "segments": []
+     }
+    ]
+   }
   },
   {
    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100a",
@@ -116,7 +170,7 @@
     "green": 0.45,
     "blue": 0.28
    },
-   "textureName": "Roble natural"
+   "textureName": "Roble natural.png"
   },
   {
    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-0000100c",
