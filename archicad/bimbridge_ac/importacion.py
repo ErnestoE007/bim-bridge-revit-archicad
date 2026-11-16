@@ -186,7 +186,8 @@ def ruta_estado(carpeta: Path, documento: str, proyecto: dict) -> Path:
     return carpeta / f"{documento} · {nombre} {marca}.mapping_state.json"
 
 
-def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado: Path | None = None) -> Preparacion:
+def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado: Path | None = None,
+             pisos_del_anfitrion: bool = False) -> Preparacion:
     """Lee el paquete y el estado de Archicad. No cambia nada. Con `carpeta_estado`, recuerda qué se importó
     antes para actualizar en lugar de duplicar."""
     paquete = leer_paquete_valido(ruta)
@@ -194,7 +195,8 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
     modelo = paquete.model
     requisitos = c.comprobar_requisitos()
 
-    plan_pisos = pisos.planificar(c.tapir("GetStories")["stories"], modelo["levels"])
+    planificar_pisos = pisos.planificar_vinculo if pisos_del_anfitrion else pisos.planificar
+    plan_pisos = planificar_pisos(c.tapir("GetStories")["stories"], modelo["levels"])
     omitidos = [n["name"] for n in modelo["levels"] if not n.get("isBuildingStory")]
     geo_actual = c.tapir("GetGeoLocation")
     geo_payload = ubicacion.payload_geolocalizacion(modelo["location"])
@@ -441,6 +443,10 @@ def _pisos(c, prep: Preparacion, informe: Informe) -> str:
                         name=cambio.nombre, command="SetStories")
     for nombre in prep.omitidos:
         informe.agregar("skipped", "Pisos", "No es planta de edificio en Revit.", name=nombre)
+    if plan.del_anfitrion:
+        for nota in plan.notas:
+            informe.agregar("skipped", "Pisos", nota, hint="No hace falta hacer nada: el elemento queda a su altura.")
+        return "Los del proyecto (modelo vinculado)"
     for nivel, destino in pisos.fusionados(prep.paquete.model["levels"]):
         informe.agregar("skipped", "Pisos", f"A la misma cota que \"{destino['name']}\": Archicad no admite dos pisos a "
                         "la misma cota, así que lo de esta planta va en ese piso.", revit_unique_id=nivel["uniqueId"],
@@ -1030,7 +1036,12 @@ def _vinculos(c, prep: Preparacion, informe: Informe) -> str:
         return "No hay" if not plan.vinculos else "Ninguno"
 
     def importar_vinculo(c, v: vinculos.VinculoPlan) -> str:
-        sub = preparar(c, v.paquete, prep.config, carpeta_estado=v.destino.parent / "estado")
+        sub = preparar(c, v.paquete, prep.config, carpeta_estado=v.destino.parent / "estado", pisos_del_anfitrion=True)
+        propios = sorted((round(p["level"], 3), p["index"]) for p in c.tapir("GetStories")["stories"])
+        if propios != pisos_anfitrion:
+            raise ErrorBimBridge(f"{v.destino.name} no tiene los mismos pisos que este proyecto, y el módulo vinculado "
+                                 "caería desplazado en altura. Cierra Archicad, borra ese archivo (se vuelve a crear "
+                                 "en la próxima importación) y vuelve a importar.")
         if sub.bloqueos:
             raise ErrorBimBridge("los pisos del vínculo no se pueden aplicar así: " + "; ".join(sub.bloqueos))
         inf = nuevo_informe(sub)
@@ -1043,6 +1054,7 @@ def _vinculos(c, prep: Preparacion, informe: Informe) -> str:
             texto += f", {cuenta['error']} con errores (mira {ruta})"
         return texto
 
+    pisos_anfitrion = sorted((round(p["level"], 3), p["index"]) for p in c.tapir("GetStories")["stories"])
     resultados = vinculos.aplicar(c, plan, prep.estado, importar_vinculo)
     if prep.estado is not None and prep.ruta_estado is not None:
         prep.estado.guardar(prep.ruta_estado)

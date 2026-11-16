@@ -276,3 +276,18 @@ def test_info_en_la_primera_importacion_un_rechazo_si_es_error():
     informe = Informe("x")
     importacion._info(Cliente(), SimpleNamespace(plan_info=plan, estado=estado), informe)
     assert "error" in [it["status"] for it in informe.items]
+
+
+def test_el_archivo_de_un_vinculo_conserva_los_pisos_del_anfitrion():
+    """Casa Larrea: la estructura tiene CIMIENTOS (−1,50) y Nivel 2.1 (+5,10), que la arquitectura no tiene. Si se
+    añadían como pisos, el módulo vinculado (que casa los pisos por posición) subía un piso entero."""
+    anfitrion = [_piso(-1, "Cisterna", -2.5), _piso(0, "Nivel 1", 0.0), _piso(1, "Nivel 2", 3.0),
+                 _piso(2, "Nivel 3", 6.0), _piso(3, "Cumbrero", 9.0)]
+    niveles = [_nivel("EST_Desplante", -2.5), _nivel("EST_CIMIENTOS", -1.5), _nivel("EST_Nivel 1", 0.0),
+               _nivel("EST_Nivel 2", 3.0), _nivel("EST_Nivel 2.1", 5.1), _nivel("EST_Nivel 3", 6.0),
+               _nivel("EST_Nivel 4", 9.0)]
+    plan = pisos.planificar_vinculo(anfitrion, niveles)
+    assert plan.del_anfitrion and not plan.hay_cambios and plan.payload is None and not plan.bloqueos
+    assert len(plan.notas) == 2
+    assert "EST_CIMIENTOS" in plan.notas[0] and "\"Cisterna\"" in plan.notas[0]
+    assert "EST_Nivel 2.1" in plan.notas[1] and "\"Nivel 2\"" in plan.notas[1]

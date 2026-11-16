@@ -69,6 +69,8 @@ class PlanPisos:
     avisos: list[str] = field(default_factory=list)
     # Lo que conviene saber pero no pide confirmación (plantas de Revit a la misma cota, que van en un solo piso).
     notas: list[str] = field(default_factory=list)
+    # Archivo de un modelo vinculado: conserva los pisos del anfitrión tal cual (ver `planificar_vinculo`).
+    del_anfitrion: bool = False
 
     @property
     def hay_cambios(self) -> bool:
@@ -206,6 +208,26 @@ def planificar(existentes: list[dict], niveles: list[dict]) -> PlanPisos:
          "dispOnSections": disp.get(piso["index"], True) if piso else True}
         for i, (cota, nombre, piso, _nivel) in enumerate(filas)
     ]}
+    return plan
+
+
+def planificar_vinculo(existentes: list[dict], niveles: list[dict]) -> PlanPisos:
+    """Pisos del archivo de un modelo vinculado: los mismos del anfitrión, sin tocar. Archicad coloca un módulo
+    vinculado haciendo coincidir los pisos por su posición, no por su cota: si el vínculo tiene un piso más (Casa
+    Larrea: «EST_Nivel_CIMIENTOS» a −1,50 y «EST_Nivel 2.1» a +5,10), todo lo de encima sube un piso. Lo de un nivel
+    de Revit sin piso a su cota va en el piso de debajo, a su altura real (`muros.piso_para`)."""
+    plan = PlanPisos(del_anfitrion=True)
+    actuales = sorted(existentes, key=lambda s: s["index"])
+    for nivel in niveles_a_pisos(niveles):
+        piso = next((p for p in actuales if abs(p["level"] - nivel["elevation"]) <= TOLERANCIA_COTA), None)
+        if piso is not None:
+            continue
+        debajo = [p for p in actuales if p["level"] <= nivel["elevation"] + TOLERANCIA_COTA]
+        destino = max(debajo, key=lambda p: p["level"]) if debajo else (actuales[0] if actuales else None)
+        if destino is not None:
+            plan.notas.append(f"\"{nivel['name']}\" ({nivel['elevation']:+.3f} m) no es un piso del proyecto: lo suyo "
+                              f"va en \"{destino['name'].strip() or destino['level']}\" a su altura real, para que el "
+                              "módulo vinculado caiga en su sitio.")
     return plan
 
 
