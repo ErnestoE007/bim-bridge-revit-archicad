@@ -174,8 +174,13 @@ def _regla_material(config: Configuracion, nombre_revit: str) -> dict | None:
     return next((m for m in config.materials["mappings"] if _clave(m["revitMaterial"]) == _clave(nombre_revit)), None)
 
 
+# CreateSurfaces deja la reflexión ambiente, difusa y especular a 0 si no se dan: la superficie sale NEGRA en 3D
+# sea cual sea su color (Casa Larrea, 15-nov-2026). Valores de una superficie «General» corriente de Archicad.
+REFLEXION = {"ambientReflection": 75, "diffuseReflection": 80, "specularReflection": 10}
+
+
 def _superficie(nombre: str, material: dict) -> dict:
-    datos = {"name": nombre, "materialType": "General", "surfaceColor": dict(material["color"])}
+    datos = {"name": nombre, "materialType": "General", "surfaceColor": dict(material["color"]), **REFLEXION}
     if "transparency" in material:
         datos["transparency"] = round(material["transparency"] * 100, 2)
     if "shininess" in material:
@@ -250,7 +255,7 @@ def planificar_compuestos(modelo: dict, config: Configuracion, existentes: Exist
                         _clave(m.nombre) == _clave(sin_material) for m in plan.materiales):
                     plan.materiales.append(MaterialNuevo(sin_material, sin_material, None, ""))
                     plan.superficies.append({"name": sin_material, "materialType": "General",
-                                             "surfaceColor": {"red": 0.8, "green": 0.8, "blue": 0.8}})
+                                             "surfaceColor": {"red": 0.8, "green": 0.8, "blue": 0.8}, **REFLEXION})
             capas.append(CapaCompuesto(material, c["thickness"], _tipo_capa(c)))
         if capas:
             deseados.append((t, Compuesto(t["name"], uso, capas, [t["uniqueId"]])))
@@ -407,6 +412,27 @@ def leer_capas_compuestos(c, cabeceras: dict[str, list[dict]], nombres: list[str
 def _errores(respuesta: dict, nombres: list[str]) -> list[str]:
     return [f"\"{n}\": {r['error'].get('message', 'error')}" for n, r in zip(nombres, respuesta.get("attributeIds", []))
             if isinstance(r, dict) and "error" in r]
+
+
+def reparar_superficies(c, prefijo: str) -> list[str]:
+    """Superficies creadas por importaciones anteriores sin reflexión (salían negras): se rehacen con su color.
+    Devuelve sus nombres. Solo toca las del plugin (empiezan por el prefijo de config/materials.json)."""
+    if not prefijo:
+        return []
+    propias = [h for h in c.tapir("GetAttributesByType", {"attributeType": "Surface"})["attributes"]
+               if h["name"].startswith(prefijo)]
+    if not propias:
+        return []
+    leidas = c.tapir("GetSurfaces", {"attributeIds": [{"attributeId": h["attributeId"]} for h in propias]})["surfaces"]
+    negras = [s for s in leidas if isinstance(s, dict) and "error" not in s
+              and not s.get("ambientReflection") and not s.get("diffuseReflection") and (s.get("transparency") or 0) < 100]
+    if not negras:
+        return []
+    datos = [{"name": s["name"], "attributeId": s["attributeId"], "materialType": s.get("materialType", "General"),
+              "surfaceColor": s.get("surfaceColor") or {"red": 0.8, "green": 0.8, "blue": 0.8}, **REFLEXION}
+             | ({"transparency": s["transparency"]} if "transparency" in s else {}) for s in negras]
+    c.tapir("CreateSurfaces", {"surfaceDataArray": datos, "overwriteExisting": True})
+    return [s["name"] for s in negras]
 
 
 def aplicar(c, plan: PlanAtributos) -> list[str]:

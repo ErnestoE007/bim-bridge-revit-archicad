@@ -17,6 +17,7 @@ class ArchicadFalso:
         self.enviados = []
         self.attrs = {t: [] for t in atributos.TIPOS_ATRIBUTO}
         self.compuestos = {}  # guid → skins
+        self.superficies = {}  # guid → datos de CreateSurfaces
         for tipo, nombres in {"Layer": ["Capa de Arquitectura"], "Line": ["Línea continua", "Discontinua"],
                               "Fill": ["Vacío", "Ladrillo", "Hormigón"], "Surface": ["Pintura - Blanca"],
                               "BuildingMaterial": ["Hormigón - Estructural", "Ladrillo"],
@@ -55,8 +56,10 @@ class ArchicadFalso:
             ids = []
             for datos in parametros[clave]:
                 existente = next((h for h in self.attrs[tipo] if h["name"] == datos["name"]), None)
-                if existente is not None and parametros.get("overwriteExisting") and tipo == "Layer":
+                if existente is not None and parametros.get("overwriteExisting") and tipo in ("Layer", "Surface"):
                     existente.update({k: datos[k] for k in ("isHidden", "isLocked") if k in datos})
+                    if tipo == "Surface":
+                        self.superficies[existente["attributeId"]["guid"]] = dict(datos)
                     ids.append({"attributeId": existente["attributeId"]})
                     continue
                 if any(h["name"] == datos["name"] for h in self.attrs[tipo]):
@@ -66,8 +69,20 @@ class ArchicadFalso:
                 h.update({k: datos[k] for k in ("isHidden", "isLocked") if k in datos})
                 if tipo == "Composite":
                     self.compuestos[h["attributeId"]["guid"]] = datos["skins"]
+                if tipo == "Surface":
+                    self.superficies[h["attributeId"]["guid"]] = dict(datos)
                 ids.append({"attributeId": h["attributeId"]})
             return {"attributeIds": ids}
+        if comando == "GetSurfaces":
+            salida = []
+            for item in parametros["attributeIds"]:
+                guid = item["attributeId"]["guid"]
+                h = next(h for h in self.attrs["Surface"] if h["attributeId"]["guid"] == guid)
+                d = {"ambientReflection": 70, "diffuseReflection": 70, "specularReflection": 0,
+                     **{k: v for k, v in self.superficies.get(guid, {}).items() if k not in ("name", "attributeId")}}
+                salida.append({"attributeId": h["attributeId"], "index": h["index"], "name": h["name"],
+                               "materialType": "General", **d})
+            return {"surfaces": salida}
         if comando == "GetComposites":
             salida = []
             for item in parametros["attributeIds"]:
@@ -180,3 +195,18 @@ def test_guion_de_punta_a_punta(archicad, raiz, monkeypatch, tmp_path, capsys):
     enviados = len(archicad.enviados)
     assert importar_atributos.main([str(paquete)]) == 0
     assert not any(c.startswith("Create") for c in archicad.enviados[enviados:])
+
+
+def test_las_superficies_no_salen_negras_y_se_reparan_las_de_antes():
+    """Casa Larrea: CreateSurfaces sin reflexión deja la superficie negra en 3D aunque tenga color."""
+    falso = ArchicadFalso()
+    falso.tapir("CreateSurfaces", {"surfaceDataArray": [
+        {"name": "RVT - Viejo", "materialType": "General", "surfaceColor": {"red": 0.7, "green": 0.7, "blue": 0.7},
+         "ambientReflection": 0, "diffuseReflection": 0, "specularReflection": 0}]})
+    assert atributos.reparar_superficies(falso, "RVT - ") == ["RVT - Viejo"]
+    guid = next(h for h in falso.attrs["Surface"] if h["name"] == "RVT - Viejo")["attributeId"]["guid"]
+    assert falso.superficies[guid]["diffuseReflection"] > 0
+    assert falso.superficies[guid]["surfaceColor"] == {"red": 0.7, "green": 0.7, "blue": 0.7}
+    assert atributos.reparar_superficies(falso, "RVT - ") == []          # ya no hay que repetirlo
+    nueva = atributos._superficie("RVT - X", {"color": {"red": 1, "green": 0, "blue": 0}})
+    assert nueva["ambientReflection"] and nueva["diffuseReflection"]

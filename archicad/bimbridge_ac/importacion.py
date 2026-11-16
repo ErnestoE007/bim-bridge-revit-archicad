@@ -530,6 +530,10 @@ def _atributos(c, prep: Preparacion, informe: Informe) -> str:
         informe.agregar("created", "Atributos", "Categoría de zona", name=z["name"], command="CreateZoneCategories")
     for aviso in plan.avisos:
         informe.agregar("skipped", "Atributos", aviso)
+    prefijo = (prep.config.materials.get("namePrefix", "") if prep.config else "")
+    for nombre in atributos.reparar_superficies(c, prefijo):
+        informe.agregar("updated", "Atributos", "Superficie que se veía negra en 3D: ahora con su color.", name=nombre,
+                        command="CreateSurfaces")
     for fallo in atributos.comprobar(c, plan, prep.capas_necesarias):
         informe.agregar("error", "Atributos", fallo)
     return f"{len(prep.capas_necesarias)} capas, {len(plan.compuestos_esperados)} compuestos"
