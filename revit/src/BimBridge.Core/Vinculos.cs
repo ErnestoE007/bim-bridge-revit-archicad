@@ -18,6 +18,28 @@ public static class Vinculos
     /// <summary>Casilla del paso 1 del asistente.</summary>
     public const string Clave = "VINCULOS";
 
+    /// <summary>Lo que solo tiene sentido en el anfitrión: vistas, planos, tablas y los propios vínculos.</summary>
+    public static readonly string[] SoloAnfitrion = ["VISTAS", "OST_Sheets", "OST_Schedules", Clave];
+
+    /// <summary>
+    /// Categorías con que se exporta cada vínculo: las marcadas en el paso 1, más las de modelo que el anfitrión no
+    /// tiene (el asistente no las ofrece, así que nadie pudo desmarcarlas). Un modelo de instalaciones o de
+    /// coordinación sin elementos propios mandaba su arquitectura vinculada vacía (Casa Larrea MEP, 15-nov-2026).
+    /// </summary>
+    public static IReadOnlySet<string> CategoriasDelVinculo(IReadOnlySet<string> elegidas, IReadOnlyDictionary<string, int> conteosAnfitrion)
+    {
+        var salida = elegidas.Except(SoloAnfitrion).ToHashSet();
+        foreach (var c in Interfaz.Catalogo.Categorias)
+        {
+            if (c.Grupo == Interfaz.Catalogo.Modelo && c.ExportaHoy && conteosAnfitrion.GetValueOrDefault(c.Clave) == 0
+                && !SoloAnfitrion.Contains(c.Clave))
+            {
+                salida.Add(c.Clave);
+            }
+        }
+        return salida;
+    }
+
     /// <summary>Ruta del paquete del vínculo dentro del anfitrión, sin caracteres que Windows no admite y sin repetir.</summary>
     public static string Ruta(string archivo, ISet<string> usadas)
     {

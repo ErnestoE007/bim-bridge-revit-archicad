@@ -85,7 +85,7 @@ class Preparacion:
     @property
     def secciones(self) -> list[Seccion]:
         p = self.plan_pisos
-        cambios_pisos = [c.describir() for c in p.cambios if c.accion != "sin-cambios"]
+        cambios_pisos = [c.describir() for c in p.cambios if c.accion != "sin-cambios"] + list(p.notas)
         avisos_pisos = list(p.avisos)
         if self.omitidos:
             avisos_pisos.append("No se crean (no son planta de edificio en Revit): " + ", ".join(self.omitidos))
@@ -440,6 +440,10 @@ def _pisos(c, prep: Preparacion, informe: Informe) -> str:
                         name=cambio.nombre, command="SetStories")
     for nombre in prep.omitidos:
         informe.agregar("skipped", "Pisos", "No es planta de edificio en Revit.", name=nombre)
+    for nivel, destino in pisos.fusionados(prep.paquete.model["levels"]):
+        informe.agregar("skipped", "Pisos", f"A la misma cota que \"{destino['name']}\": Archicad no admite dos pisos a "
+                        "la misma cota, así que lo de esta planta va en ese piso.", revit_unique_id=nivel["uniqueId"],
+                        name=nivel["name"], hint="Si deben ser pisos distintos, cambia la cota de uno en Revit.")
     for fallo in pisos.comprobar(c.tapir("GetStories")["stories"], prep.paquete.model["levels"]):
         informe.agregar("error", "Pisos", fallo)
     return "Coinciden con Revit (±1 mm)"

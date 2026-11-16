@@ -67,6 +67,8 @@ class PlanPisos:
     bloqueos: list[str] = field(default_factory=list)
     # Motivos por los que hace falta que el usuario confirme antes de aplicar.
     avisos: list[str] = field(default_factory=list)
+    # Lo que conviene saber pero no pide confirmación (plantas de Revit a la misma cota, que van en un solo piso).
+    notas: list[str] = field(default_factory=list)
 
     @property
     def hay_cambios(self) -> bool:
@@ -79,9 +81,27 @@ class PlanPisos:
 
 
 def niveles_a_pisos(niveles: list[dict]) -> list[dict]:
-    """Solo los niveles marcados como planta de edificio, ordenados por cota."""
-    pisos = [n for n in niveles if n.get("isBuildingStory")]
-    return sorted(pisos, key=lambda n: n["elevation"])
+    """Solo los niveles marcados como planta de edificio, ordenados por cota, uno por cota (ver `fusionados`)."""
+    pisos = sorted((n for n in niveles if n.get("isBuildingStory")), key=lambda n: n["elevation"])
+    salida: list[dict] = []
+    for n in pisos:
+        if salida and n["elevation"] - salida[-1]["elevation"] < TOLERANCIA_COTA:
+            continue
+        salida.append(n)
+    return salida
+
+
+def fusionados(niveles: list[dict]) -> list[tuple[dict, dict]]:
+    """(nivel, el que se queda) de las plantas de Revit a la misma cota que otra anterior. Archicad no admite dos
+    pisos a la misma cota (Casa Larrea MEP: «NPT 0.00» y «Nivel 1» a ±0.000): van en un solo piso, y lo de esa
+    planta va en él (piso_para busca por cota si no encuentra el nombre)."""
+    queda = {n["elevation"]: n for n in niveles_a_pisos(niveles)}
+    salida = []
+    for n in sorted((n for n in niveles if n.get("isBuildingStory")), key=lambda n: n["elevation"]):
+        destino = next(q for z, q in queda.items() if abs(z - n["elevation"]) < TOLERANCIA_COTA)
+        if destino is not n:
+            salida.append((n, destino))
+    return salida
 
 
 def planificar(existentes: list[dict], niveles: list[dict]) -> PlanPisos:
@@ -93,9 +113,10 @@ def planificar(existentes: list[dict], niveles: list[dict]) -> PlanPisos:
     nombres_revit = [_clave_nombre(n["name"]) for n in deseados]
     if len(set(nombres_revit)) != len(nombres_revit):
         plan.bloqueos.append("Revit tiene dos plantas de edificio con el mismo nombre.")
-    for a, b in zip(deseados, deseados[1:]):
-        if b["elevation"] - a["elevation"] < TOLERANCIA_COTA:
-            plan.bloqueos.append(f"\"{a['name']}\" y \"{b['name']}\" están a la misma cota.")
+    for nivel, destino in fusionados(niveles):
+        plan.notas.append(f"\"{nivel['name']}\" está a la misma cota que \"{destino['name']}\" "
+                          f"({nivel['elevation']:+.3f} m): Archicad no admite dos pisos a la misma cota, así que lo "
+                          f"de \"{nivel['name']}\" va en el piso \"{destino['name']}\".")
 
     # 1. Emparejar: primero por nombre, luego por cota entre los que quedan libres.
     pareja: dict[int, dict] = {}  # índice del piso existente → nivel de Revit
@@ -198,6 +219,9 @@ def comprobar(pisos_finales: list[dict], niveles: list[dict]) -> list[str]:
             fallos.append(f"Falta el piso \"{nivel['name']}\".")
         elif abs(piso["level"] - nivel["elevation"]) > TOLERANCIA_COTA:
             fallos.append(f"\"{nivel['name']}\" está a {piso['level']:+.4f} m y en Revit a {nivel['elevation']:+.4f} m.")
+    for nivel, destino in fusionados(niveles):
+        if not any(abs(s["level"] - nivel["elevation"]) <= TOLERANCIA_COTA for s in pisos_finales):
+            fallos.append(f"No hay piso a la cota de \"{nivel['name']}\" ({nivel['elevation']:+.3f} m).")
     for nivel in niveles:
         if not nivel.get("isBuildingStory") and _clave_nombre(nivel["name"]) in por_nombre:
             fallos.append(f"\"{nivel['name']}\" no es planta de edificio y aparece como piso.")

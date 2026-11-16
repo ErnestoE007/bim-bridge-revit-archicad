@@ -69,9 +69,19 @@ def test_cotas_que_reordenan_los_existentes_bloquean():
     assert plan.bloqueos
 
 
-def test_dos_niveles_a_la_misma_cota_bloquean():
-    plan = pisos.planificar([], [_nivel("A", 0.0), _nivel("B", 0.0)])
-    assert plan.bloqueos
+def test_dos_niveles_a_la_misma_cota_van_en_un_solo_piso():
+    """Casa Larrea MEP: «NPT 0.00» y «Nivel 1» a ±0.000 bloqueaban toda la importación."""
+    from bimbridge_ac.muros import piso_para, pisos_de
+    niveles = [_nivel("Cisterna", -2.5), _nivel("NPT 0.00", 0.0), _nivel("Nivel 1", 0.0), _nivel("Nivel 2", 3.4)]
+    plan = pisos.planificar([_piso(0, "Planta Baja", 0.0)], niveles)
+    assert not plan.bloqueos and not plan.avisos
+    assert [s["name"] for s in plan.payload["stories"]] == ["Cisterna", "NPT 0.00", "Nivel 2"]
+    assert any("Nivel 1" in n and "NPT 0.00" in n for n in plan.notas)
+    assert [(n["name"], d["name"]) for n, d in pisos.fusionados(niveles)] == [("Nivel 1", "NPT 0.00")]
+    finales = plan.payload["stories"]
+    assert pisos.comprobar(finales, niveles) == []
+    # Lo de «Nivel 1» cae en el piso «NPT 0.00».
+    assert piso_para(niveles[2], 0.5, pisos_de(finales)) == (pisos_de(finales)[1], 0.5)
 
 
 def test_respeta_dispOnSections_de_los_existentes():

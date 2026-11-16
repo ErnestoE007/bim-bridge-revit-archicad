@@ -25,7 +25,6 @@ public sealed class ExportarCommand : IExternalCommand
         "Habitaciones", "Mobiliario y familias", "Tuberías y conductos", "Terreno", "Vistas y planos", "Parámetros", "Escribir el paquete", "Modelos vinculados"];
 
     /// <summary>Lo que no se exporta de un modelo vinculado: sus vistas, planos y tablas, y los vínculos de sus vínculos.</summary>
-    private static readonly string[] SoloAnfitrion = ["VISTAS", "OST_Sheets", "OST_Schedules", Vinculos.Clave];
 
     private const int EtapaVinculos = 14;
 
@@ -131,7 +130,7 @@ public sealed class ExportarCommand : IExternalCommand
             var resultado = ExportarPaquete(app, doc, eleccion, progreso, asistente.RutaPaquete(doc.Title), lista,
                 vinculos: vinculos.Select(v => v.Datos).ToList());
             if (resultado.Ok && resultado.Carpeta is not null)
-                resultado = resultado with { Mensaje = resultado.Mensaje + ExportarVinculos(app, eleccion, progreso, resultado.Carpeta, lista, vinculos, avisosVinculos) };
+                resultado = resultado with { Mensaje = resultado.Mensaje + ExportarVinculos(app, eleccion, progreso, resultado.Carpeta, lista, vinculos, avisosVinculos, datos.Conteos) };
             else progreso.Avanzar(EtapaVinculos, 100, "");
             if (avisoLista is not null) resultado = resultado with { Mensaje = resultado.Mensaje + avisoLista };
             try
@@ -168,7 +167,8 @@ public sealed class ExportarCommand : IExternalCommand
     /// <summary>Cada vínculo cargado, como paquete propio en links/ dentro del anfitrión ya escrito.</summary>
     private static string ExportarVinculos(
         Autodesk.Revit.ApplicationServices.Application app, EleccionExportacion eleccion, IProgresoExportacion progreso,
-        string carpeta, ListaBlanca lista, IReadOnlyList<ExportadorVinculos.Vinculo> vinculos, IReadOnlyList<string> avisos)
+        string carpeta, ListaBlanca lista, IReadOnlyList<ExportadorVinculos.Vinculo> vinculos, IReadOnlyList<string> avisos,
+        IReadOnlyDictionary<string, int> conteosAnfitrion)
     {
         var texto = string.Concat(avisos.Select(a => "\n⚠ " + a));
         if (vinculos.Count == 0)
@@ -176,7 +176,7 @@ public sealed class ExportarCommand : IExternalCommand
             progreso.Avanzar(EtapaVinculos, 100, avisos.Count > 0 ? "Ninguno cargado" : "No hay");
             return texto;
         }
-        var soloModelo = eleccion with { Categorias = eleccion.Categorias.Except(SoloAnfitrion).ToHashSet(), AbrirEnArchicad = false };
+        var soloModelo = eleccion with { Categorias = Vinculos.CategoriasDelVinculo(eleccion.Categorias, conteosAnfitrion), AbrirEnArchicad = false };
         for (var i = 0; i < vinculos.Count; i++)
         {
             var v = vinculos[i];

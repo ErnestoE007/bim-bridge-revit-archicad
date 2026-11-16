@@ -46,4 +46,26 @@ public class VinculosTests
         Assert.Equal(-1, v["transform"]!["basisY"]!["x"]!.GetValue<double>(), 9);
         Assert.Equal(20, v["transform"]!["origin"]!["x"]!.GetValue<double>(), 9);
     }
+
+    [Fact]
+    public void UnAnfitrionSinElementosPropiosExportaSusVinculosConTodo()
+    {
+        // Casa Larrea MEP: el anfitrión solo tiene vistas y planos; su arquitectura vinculada llegaba vacía.
+        var elegidas = new HashSet<string> { "VISTAS", "OST_Sheets", Vinculos.Clave };
+        var delVinculo = Vinculos.CategoriasDelVinculo(elegidas, new Dictionary<string, int> { ["VISTAS"] = 30 });
+        Assert.Contains("OST_Walls", delVinculo);
+        Assert.Contains("OST_LightingFixtures", delVinculo);
+        Assert.DoesNotContain("VISTAS", delVinculo);
+        Assert.DoesNotContain(Vinculos.Clave, delVinculo);
+    }
+
+    [Fact]
+    public void LoQueElUsuarioDesmarcoEnElAnfitrionTampocoViajaEnSusVinculos()
+    {
+        var conteos = new Dictionary<string, int> { ["OST_Walls"] = 10, ["OST_Furniture"] = 5 };
+        var delVinculo = Vinculos.CategoriasDelVinculo(new HashSet<string> { "OST_Walls" }, conteos);
+        Assert.Contains("OST_Walls", delVinculo);
+        Assert.DoesNotContain("OST_Furniture", delVinculo);
+        Assert.Contains("OST_Doors", delVinculo);   // el anfitrión no tiene puertas: no se pudo desmarcar
+    }
 }
