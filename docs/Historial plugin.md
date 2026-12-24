@@ -1,6 +1,6 @@
 # Historial del plugin BIM Bridge · Revit 2026 → Archicad 29
 
-Última actualización: 24 de diciembre de 2026 (armado automático de columnas en Revit).
+Última actualización: 24 de diciembre de 2026 (armado de toda la estructura en Revit).
 
 Este documento resume todo lo que se ha hecho en el puente que pasa un modelo de Revit 2026 a Archicad 29: para qué
 sirve, cómo se usa, qué se construyó en cada etapa, qué se probó en tu equipo, qué limitaciones se encontraron y qué
@@ -486,16 +486,23 @@ Pruebas, siempre en copias (carpeta «Pruebas texturas»):
 
 Límites: el relieve no viaja, y Archicad decide en qué punto de cada muro empieza el dibujo.
 
-### Armado automático de columnas en Revit · 24-dic-2026
+### Armado de acero de toda la estructura en Revit · 24-dic-2026
 
-- Botón nuevo: Revit 2026 → pestaña **BIM Bridge** → panel **Estructura** → botón **Armar columnas**.
-- Propone varillas, estribos, diámetros y separaciones mínimas. Tú puedes elegir desde el inicio el diámetro de varilla y
-  de estribo, la separación en los extremos y en el centro, y si los extremos son 1/3 del alto.
-- Las columnas ya armadas se abren con los valores que tienen y se pueden cambiar uno por uno.
-- Usa mínimos de la norma ACI 318 para zonas sísmicas. No comprueba cargas: el armado definitivo lo calcula y firma el
-  ingeniero estructural. La norma ecuatoriana (NEC) no se ha contrastado.
-- Probado en una copia de Caso Patron.rvt: 2 columnas de 30 × 45 cm armadas, y rearmadas sin duplicar varillas.
-- Todavía no arma columnas redondas o inclinadas, vigas ni zapatas, no pone traslapos y el acero no pasa a Archicad.
+- Botón: Revit 2026 → pestaña **BIM Bridge** → panel **Estructura** → botón **Armar acero** (antes «Armar columnas»).
+- Arma columnas rectangulares y redondas, vigas y riostras, nervios de losa, zapatas aisladas y corridas, losas macizas,
+  losas de cimentación, muros y cisternas, y escaleras. Cada clase tiene su pestaña.
+- En todas puedes elegir desde el inicio, o cambiar después, los diámetros, cantidades, separaciones, estribos por zonas
+  (por ejemplo tercios), refuerzos, ganchos, traslapos y recubrimiento. Lo ya armado se abre con los valores que tiene.
+- Botón **Planilla de hierros**: crea en Revit la tabla de varillas con largos y pesos, y el resumen por diámetro.
+- Se eligió qué armar mirando los planos y el acero de la estructura de Casa Larrea.
+- Probado en una copia de Casa Larrea, con losas, muros, columna redonda y escalera añadidos: se armó todo, dos veces y
+  con valores distintos, sin errores y sin duplicar varillas. Tu archivo original no se tocó.
+- En ese modelo hay nervios dibujados dos o tres veces en el mismo sitio, o metidos dentro de otros. El plugin arma solo
+  uno y te dice cuáles sobran, porque duplicarían el acero.
+- Si un elemento ya tiene acero puesto a mano, solo se cambia si marcas su fila, y antes pregunta.
+- Lo automático usa mínimos de ACI 318 para zonas sísmicas, escritos sin poder contrastarlos con el texto de la norma ni
+  con la ecuatoriana (NEC). No comprueba cargas: el armado definitivo lo calcula y firma el ingeniero estructural.
+- Todavía no arma columnas inclinadas, elementos curvos ni zapatas escalonadas, y el acero no pasa a Archicad.
 
 ---
 

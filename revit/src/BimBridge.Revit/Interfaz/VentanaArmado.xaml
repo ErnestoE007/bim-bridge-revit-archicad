@@ -1,14 +1,25 @@
 <Window x:Class="BimBridge.Revit.Interfaz.VentanaArmado"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Armar columnas" Width="1300" Height="680" MinWidth="900" MinHeight="420"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" AutomationProperties.Name="Armar columnas">
+        Title="Armar acero" Width="1360" Height="760" MinWidth="900" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" AutomationProperties.Name="Armar acero">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Tema.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="Visible" />
+            <ItemsPanelTemplate x:Key="EnFila">
+                <WrapPanel />
+            </ItemsPanelTemplate>
+            <DataTemplate x:Key="PlantillaCampo">
+                <StackPanel Orientation="Horizontal" Margin="0,0,14,4" ToolTip="{Binding Ayuda}">
+                    <TextBlock Text="{Binding Titulo}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox Width="104" IsEditable="True" VerticalContentAlignment="Center" ItemsSource="{Binding Opciones, Mode=OneTime}"
+                              Text="{Binding Texto, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" SelectionChanged="Elegido"
+                              AutomationProperties.Name="{Binding Titulo}" />
+                </StackPanel>
+            </DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
     <Window.Style>
@@ -16,118 +27,66 @@
     </Window.Style>
     <DockPanel>
         <Border DockPanel.Dock="Top" Background="{StaticResource Superficie}" BorderBrush="{StaticResource Borde}" BorderThickness="0,0,0,1" Padding="20,14">
-            <StackPanel>
-                <TextBlock Style="{StaticResource Titulo}" Text="Armar columnas" />
-                <TextBlock x:Name="TextoModelo" Style="{StaticResource Suave}" Margin="0,2,0,10" />
-                <TextBlock Text="Elige aquí para todas las filas marcadas, o cambia cada fila en la tabla:" Margin="0,0,0,4" />
-                <WrapPanel Margin="0,0,0,4">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,14,4">
-                        <Label Content="_Varilla Ø (mm):" Target="{Binding ElementName=EligeVarilla}" />
-                        <ComboBox x:Name="EligeVarilla" Width="104" IsEditable="True" VerticalContentAlignment="Center" ItemsSource="{Binding OpcionesDiametro, Mode=OneTime}"
-                                  Text="{Binding EligeDiametro, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" SelectionChanged="Elegido"
-                                  ToolTip="Con el diámetro elegido se calcula cuántas varillas hacen falta." />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,14,4">
-                        <Label Content="_Estribo Ø (mm):" Target="{Binding ElementName=EligeEstribo}" />
-                        <ComboBox x:Name="EligeEstribo" Width="104" IsEditable="True" VerticalContentAlignment="Center" ItemsSource="{Binding OpcionesDiametro, Mode=OneTime}"
-                                  Text="{Binding EligeEstribo, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" SelectionChanged="Elegido"
-                                  ToolTip="Diámetro de los estribos y ganchos." />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,14,4">
-                        <Label Content="E_xtremos, cada (cm):" Target="{Binding ElementName=EligeExtremos}" />
-                        <ComboBox x:Name="EligeExtremos" Width="104" IsEditable="True" VerticalContentAlignment="Center" ItemsSource="{Binding OpcionesSeparacion, Mode=OneTime}"
-                                  Text="{Binding EligeExtremos, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" SelectionChanged="Elegido"
-                                  ToolTip="Separación de los estribos abajo y arriba." />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,14,4">
-                        <Label Content="Ce_ntro, cada (cm):" Target="{Binding ElementName=EligeCentro}" />
-                        <ComboBox x:Name="EligeCentro" Width="104" IsEditable="True" VerticalContentAlignment="Center" ItemsSource="{Binding OpcionesSeparacion, Mode=OneTime}"
-                                  Text="{Binding EligeCentro, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" SelectionChanged="Elegido"
-                                  ToolTip="Separación de los estribos en el medio." />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,14,4">
-                        <Label Content="_Largo de cada extremo (cm):" Target="{Binding ElementName=EligeLargo}" />
-                        <ComboBox x:Name="EligeLargo" Width="104" IsEditable="True" VerticalContentAlignment="Center" ItemsSource="{Binding OpcionesLargo, Mode=OneTime}"
-                                  Text="{Binding EligeLargo, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" SelectionChanged="Elegido"
-                                  ToolTip="1/3 del alto reparte la columna en tres partes iguales." />
-                    </StackPanel>
-                </WrapPanel>
-                <WrapPanel>
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Bottom">
                     <Label Content="_Hormigón f'c (MPa):" Target="{Binding ElementName=Fc}" />
                     <TextBox x:Name="Fc" Width="60" VerticalContentAlignment="Center" Text="{Binding Fc, ValidatesOnExceptions=True}" />
                     <Label Content="_Acero fy (MPa):" Target="{Binding ElementName=Fy}" Margin="16,0,0,0" />
                     <TextBox x:Name="Fy" Width="60" VerticalContentAlignment="Center" Text="{Binding Fy, ValidatesOnExceptions=True}" />
-                    <Label Content="_Recubrimiento (cm):" Target="{Binding ElementName=Recubrimiento}" Margin="16,0,0,0" />
-                    <TextBox x:Name="Recubrimiento" Width="60" VerticalContentAlignment="Center" Text="{Binding Recubrimiento, ValidatesOnExceptions=True}" />
-                    <Label Content="Acero _mínimo (%):" Target="{Binding ElementName=Cuantia}" Margin="16,0,0,0" />
-                    <TextBox x:Name="Cuantia" Width="60" VerticalContentAlignment="Center" Text="{Binding CuantiaMinima, ValidatesOnExceptions=True}" />
-                    <Button Content="Re_calcular marcadas" Margin="16,0,0,0" Click="Proponer_Click"
-                            ToolTip="Vuelve a calcular las filas marcadas con lo elegido arriba y borra lo escrito a mano en ellas." />
-                    <Button Content="Marcar _todas / ninguna" Margin="8,0,0,0" Click="Marcar_Click" />
+                    <Label Content="_Largo de la varilla (m):" Target="{Binding ElementName=Comercial}" Margin="16,0,0,0"
+                           ToolTip="Las vigas más largas se arman con varios trozos traslapados." />
+                    <TextBox x:Name="Comercial" Width="60" VerticalContentAlignment="Center" Text="{Binding LargoVarilla, ValidatesOnExceptions=True}" />
                 </WrapPanel>
-            </StackPanel>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Titulo}" Text="Armar acero" />
+                    <TextBlock x:Name="TextoModelo" Style="{StaticResource Suave}" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
         </Border>
         <Border DockPanel.Dock="Bottom" Background="{StaticResource Superficie}" BorderBrush="{StaticResource Borde}" BorderThickness="0,1,0,0" Padding="20,10">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Content="Cancelar" IsCancel="True" Margin="0,0,8,0" />
-                    <Button Content="A_rmar columnas" Style="{StaticResource BotonPrincipal}" Click="Armar_Click" IsEnabled="{Binding PuedeArmar}" />
+                    <Button Content="A_rmar lo marcado" Style="{StaticResource BotonPrincipal}" Click="Armar_Click" IsEnabled="{Binding PuedeArmar}" />
                 </StackPanel>
-                <TextBlock VerticalAlignment="Center" Text="{Binding Total}" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0" Text="{Binding Total}" AutomationProperties.LiveSetting="Polite" />
             </DockPanel>
         </Border>
         <StackPanel DockPanel.Dock="Bottom" Margin="20,0,20,12">
-            <TextBlock Style="{StaticResource Suave}" Text="{Binding TextoOmitidas}" Visibility="{Binding HayOmitidas, Converter={StaticResource Visible}}" />
-            <TextBlock Style="{StaticResource Suave}" Margin="0,6,0,0"
+            <ScrollViewer MaxHeight="64" VerticalScrollBarVisibility="Auto" Visibility="{Binding HayOmitidos, Converter={StaticResource Visible}}">
+                <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" Text="{Binding TextoOmitidos}" />
+            </ScrollViewer>
+            <TextBlock Style="{StaticResource Suave}" Margin="0,6,0,0" TextWrapping="Wrap"
                        Text="Lo automático y la revisión usan los mínimos sismorresistentes de ACI 318, sin comprobar cargas. Puedes armar aunque haya avisos. El armado definitivo lo calcula y firma el ingeniero estructural." />
         </StackPanel>
-        <DataGrid x:Name="Tabla" Margin="20,14,20,8" ItemsSource="{Binding Filas}" RowStyle="{StaticResource FilaMapeo}" RowHeight="NaN" MinRowHeight="28"
-                  AutomationProperties.Name="Armado de cada grupo de columnas iguales">
-            <DataGrid.Columns>
-                <!-- Plantillas en vez de columnas de casilla y de lista: así basta un clic. -->
-                <DataGridTemplateColumn Header="Armar">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Armar"
-                                      IsChecked="{Binding Marcada, UpdateSourceTrigger=PropertyChanged}" />
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Tipo de columna" Width="1.2*" MinWidth="150" IsReadOnly="True" Binding="{Binding Tipo}" />
-                <DataGridTextColumn Header="Medidas" IsReadOnly="True" Binding="{Binding Medidas}" />
-                <DataGridTextColumn Header="Cantidad" IsReadOnly="True" Binding="{Binding Cantidad}" />
-                <DataGridTemplateColumn Header="Varilla&#10;Ø (mm)" MinWidth="66">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <ComboBox VerticalAlignment="Center" AutomationProperties.Name="Varilla Ø (mm)"
-                                      ItemsSource="{Binding DataContext.DiametrosParaElegir, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                      SelectedItem="{Binding Diametro, UpdateSourceTrigger=PropertyChanged}" />
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Varillas&#10;cara X" Binding="{Binding VarillasX, ValidatesOnExceptions=True}" />
-                <DataGridTextColumn Header="Varillas&#10;cara Y" Binding="{Binding VarillasY, ValidatesOnExceptions=True}" />
-                <DataGridTextColumn Header="Total" IsReadOnly="True" Binding="{Binding Resumen, Mode=OneWay}" />
-                <DataGridTemplateColumn Header="Estribo&#10;Ø (mm)" MinWidth="66">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <ComboBox VerticalAlignment="Center" AutomationProperties.Name="Estribo Ø (mm)"
-                                      ItemsSource="{Binding DataContext.DiametrosParaElegir, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                      SelectedItem="{Binding DiametroEstribo, UpdateSourceTrigger=PropertyChanged}" />
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Extremos:&#10;cada (cm)" Binding="{Binding SeparacionConfinada, ValidatesOnExceptions=True}" />
-                <DataGridTextColumn Header="Centro:&#10;cada (cm)" Binding="{Binding SeparacionCentral, ValidatesOnExceptions=True}" />
-                <DataGridTextColumn Header="Extremos:&#10;largo (cm)" Binding="{Binding LongitudConfinada, ValidatesOnExceptions=True}" />
-                <DataGridTextColumn Header="Revisión" Width="2*" MinWidth="220" IsReadOnly="True" Binding="{Binding Estado, Mode=OneWay}">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="TextWrapping" Value="Wrap" />
-                        </Style>
-                    </DataGridTextColumn.ElementStyle>
-                </DataGridTextColumn>
-            </DataGrid.Columns>
-        </DataGrid>
+        <TabControl x:Name="Pestanas" Margin="20,14,20,8" ItemsSource="{Binding Grupos}" SelectedIndex="0">
+            <TabControl.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Titulo}" Margin="6,3" />
+                </DataTemplate>
+            </TabControl.ItemTemplate>
+            <TabControl.ContentTemplate>
+                <DataTemplate>
+                    <DockPanel Margin="4,10,4,4">
+                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <TextBlock Text="Elige aquí para todas las filas marcadas, o cambia cada fila en la tabla:" Margin="0,0,0,4" />
+                            <ItemsControl ItemsSource="{Binding Principales, Mode=OneTime}" ItemTemplate="{StaticResource PlantillaCampo}" ItemsPanel="{StaticResource EnFila}" Focusable="False" />
+                            <Expander Header="Más opciones" Margin="0,0,0,4" Visibility="{Binding HaySecundarios, Mode=OneTime, Converter={StaticResource Visible}}">
+                                <ItemsControl ItemsSource="{Binding Secundarios, Mode=OneTime}" ItemTemplate="{StaticResource PlantillaCampo}" ItemsPanel="{StaticResource EnFila}" Margin="0,6,0,0" Focusable="False" />
+                            </Expander>
+                            <WrapPanel>
+                                <Label Content="Recubrimiento (cm):" />
+                                <TextBox Width="60" VerticalContentAlignment="Center" Text="{Binding Recubrimiento, ValidatesOnExceptions=True}" AutomationProperties.Name="Recubrimiento (cm)" />
+                                <Button Content="Re_calcular marcadas" Margin="16,0,0,0" Click="Proponer_Click"
+                                        ToolTip="Vuelve a calcular las filas marcadas con lo elegido arriba y borra lo escrito a mano en ellas." />
+                                <Button Content="Marcar _todas / ninguna" Margin="8,0,0,0" Click="Marcar_Click" />
+                            </WrapPanel>
+                        </StackPanel>
+                        <DataGrid ItemsSource="{Binding Filas}" RowStyle="{StaticResource FilaMapeo}" RowHeight="NaN" MinRowHeight="28"
+                                  FrozenColumnCount="2" DataContextChanged="Tabla_Cambia" Loaded="Tabla_Carga" AutomationProperties.Name="Armado de cada grupo de elementos iguales" />
+                    </DockPanel>
+                </DataTemplate>
+            </TabControl.ContentTemplate>
+        </TabControl>
     </DockPanel>
 </Window>

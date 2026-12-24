@@ -1,98 +1,137 @@
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Structure;
 using BimBridge.Core;
-using static BimBridge.Revit.Armado.LectorColumnas;
+using static BimBridge.Revit.Armado.LectorArmado;
 
 namespace BimBridge.Revit.Armado;
 
-/// <summary>Dibuja en Revit el armado de una columna: varillas, estribos cerrados y ganchos en las varillas intermedias.</summary>
+/// <summary>Una de las cuatro capas de la armadura por área de Revit; losas y muros usan parámetros con otro nombre.</summary>
+internal sealed record CapaRevit(bool Arriba, bool Principal)
+{
+    public Parameter? Buscar(Element e, string dato)
+    {
+        foreach (var cara in Arriba ? new[] { "TOP", "FRONT" } : ["BOTTOM", "BACK"])
+        {
+            var nombre = $"REBAR_SYSTEM_{dato}_{cara}_DIR_{(Principal ? 1 : 2)}";
+            foreach (var n in new[] { nombre, nombre + "_GENERIC" })
+                if (Enum.TryParse<BuiltInParameter>(n, out var p) && e.get_Parameter(p) is { } x) return x;
+        }
+        return null;
+    }
+}
+
+/// <summary>Dibuja en Revit las barras y mallas que calcula cada TipoArmado.</summary>
 public sealed class ConstructorArmado
 {
-    private const double Angulo135 = 135 * Math.PI / 180;
+    internal static readonly IReadOnlyList<CapaRevit> Capas = [new(true, true), new(true, false), new(false, true), new(false, false)];
 
     private readonly Document _doc;
-    private readonly ReglasArmado _reglas;
     private readonly View? _vista;
     private readonly Dictionary<double, RebarBarType> _tipos = [];
-    private RebarHookType? _gancho;
+    private readonly Dictionary<(RebarStyle, int), RebarHookType> _ganchos = [];
+    private readonly HashSet<ElementId> _nuevos = [];
 
-    public ConstructorArmado(Document doc, ReglasArmado reglas)
+    public ConstructorArmado(Document doc)
     {
-        (_doc, _reglas) = (doc, reglas);
+        _doc = doc;
         _vista = doc.ActiveView is { IsTemplate: false } v and (View3D or ViewPlan or ViewSection) ? v : null;
     }
 
-    /// <summary>Quita lo que BIM Bridge puso antes en la columna y dibuja el armado. Devuelve los conjuntos creados.</summary>
-    public int Armar(ColumnaParaArmar columna, ArmadoColumna a)
+    /// <summary>Tras deshacer una parte, los tipos creados en ella ya no valen.</summary>
+    public void Olvidar()
     {
-        var fi = columna.Elemento;
-        var anteriores = RebarHostData.GetRebarHostData(fi).GetRebarsInHost().Where(EsNuestra).Select(r => r.Id).ToList();
-        if (anteriores.Count > 0) _doc.Delete(anteriores);
-
-        var comentario = $"{Marca} · {TextoArmado.Escribir(a, _reglas)}";
-        var datos = columna.Datos;
-        var u = new XYZ(Math.Cos(columna.Giro), Math.Sin(columna.Giro), 0);
-        var v = new XYZ(-u.Y, u.X, 0);
-        var origen = new XYZ(Metros(columna.Base.X), Metros(columna.Base.Y), Metros(columna.Base.Z));
-        XYZ P(double x, double y, double z) => origen + Interno(x) * u + Interno(y) * v + Interno(z) * XYZ.BasisZ;
-
-        var creados = 0;
-        void Poner(RebarStyle estilo, double diametro, XYZ normal, IList<Curve> curvas, bool ganchos, int cantidad, double tramo)
-        {
-            using var remates = new BarTerminationsData(_doc);
-            var tipo = Tipo(diametro);
-            if (ganchos)
-            {
-                var gancho = Gancho();
-                if (!tipo.GetHookPermission(gancho.Id)) tipo.SetHookPermission(gancho.Id, true);
-                remates.HookTypeIdAtStart = gancho.Id;
-                remates.HookTypeIdAtEnd = gancho.Id;
-                remates.TerminationOrientationAtStart = RebarTerminationOrientation.Left;
-                remates.TerminationOrientationAtEnd = RebarTerminationOrientation.Left;
-            }
-            var r = Rebar.CreateFromCurves(_doc, estilo, tipo, fi, normal, curvas, remates, true, true)
-                ?? throw new InvalidOperationException("Revit no creó la varilla.");
-            if (cantidad > 1) r.GetShapeDrivenAccessor().SetLayoutAsFixedNumber(cantidad, Interno(tramo), true, true, true);
-            r.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.Set(comentario);
-            if (_vista is not null) r.SetUnobscuredInView(_vista, true);
-            creados++;
-        }
-
-        // Varillas: las dos caras paralelas a X completas y, entre ellas, las intermedias de las otras dos.
-        var xs = CalculoArmado.Posiciones(datos.Ancho, a.VarillasX, a.Diametro, a.DiametroEstribo, _reglas);
-        var ys = CalculoArmado.Posiciones(datos.Fondo, a.VarillasY, a.Diametro, a.DiametroEstribo, _reglas);
-        var (abajo, arriba) = (_reglas.Recubrimiento, datos.Largo - _reglas.Recubrimiento);
-        foreach (var y in new[] { ys[0], ys[^1] })
-            Poner(RebarStyle.Standard, a.Diametro, u, [Line.CreateBound(P(xs[0], y, abajo), P(xs[0], y, arriba))], false, xs.Count, xs[^1] - xs[0]);
-        if (ys.Count > 2)
-        {
-            foreach (var x in new[] { xs[0], xs[^1] })
-                Poner(RebarStyle.Standard, a.Diametro, v, [Line.CreateBound(P(x, ys[1], abajo), P(x, ys[1], arriba))], false, ys.Count - 2, ys[^2] - ys[1]);
-        }
-
-        // Estribos y ganchos a eje de barra. La normal hacia arriba y el recorrido antihorario dejan el gancho hacia dentro.
-        var mx = datos.Ancho / 2 - _reglas.Recubrimiento - a.DiametroEstribo / 2;
-        var my = datos.Fondo / 2 - _reglas.Recubrimiento - a.DiametroEstribo / 2;
-        var lado = (a.Diametro + a.DiametroEstribo) / 2;
-        foreach (var t in CalculoArmado.Tramos(datos.Largo, a))
-        {
-            var tramo = t.Fin - t.Inicio;
-            var z = t.Inicio;
-            XYZ[] e = [P(-mx, my, z), P(-mx, -my, z), P(mx, -my, z), P(mx, my, z)];
-            Poner(RebarStyle.StirrupTie, a.DiametroEstribo, XYZ.BasisZ,
-                [.. Enumerable.Range(0, 4).Select(i => (Curve)Line.CreateBound(e[i], e[(i + 1) % 4]))], true, t.Cantidad, tramo);
-            // Cada gancho pasa pegado a su varilla y un diámetro por encima del estribo, para no atravesarlo.
-            foreach (var x in xs.Skip(1).SkipLast(1))
-                Poner(RebarStyle.StirrupTie, a.DiametroEstribo, XYZ.BasisZ,
-                    [Line.CreateBound(P(x + lado, -my, z + a.DiametroEstribo), P(x + lado, my, z + a.DiametroEstribo))], true, t.Cantidad, tramo);
-            foreach (var y in ys.Skip(1).SkipLast(1))
-                Poner(RebarStyle.StirrupTie, a.DiametroEstribo, XYZ.BasisZ,
-                    [Line.CreateBound(P(-mx, y - lado, z + 2 * a.DiametroEstribo), P(mx, y - lado, z + 2 * a.DiametroEstribo))], true, t.Cantidad, tramo);
-        }
-        return creados;
+        _tipos.Clear();
+        _ganchos.Clear();
     }
 
-    private static double Metros(double m) => UnitUtils.ConvertToInternalUnits(m, UnitTypeId.Meters);
+    /// <summary>Quita el acero que tenga el elemento y dibuja el nuevo.</summary>
+    public void Armar(ElementoParaArmar e, CuerpoArmado cuerpo, ReglasArmado r, Valores v)
+    {
+        var clase = e.Datos.Clase;
+        // Una escalera de varios tramos comparte el elemento: solo se quita lo que había antes de empezar.
+        var anteriores = Acero(e.Elemento).Where(a => !_nuevos.Contains(a.Id)).Select(a => a.Id).ToList();
+        if (anteriores.Count > 0) _doc.Delete(anteriores);
+        var comentario = TextoArmado.Escribir(clase, v, r);
+        foreach (var b in clase.Barras(cuerpo, r, v)) Terminar(Barra(e, b), comentario);
+        var mallas = clase.Mallas(cuerpo, r, v);
+        if (mallas.Count > 0) Terminar(Malla(e, cuerpo, r, mallas, v), comentario);
+    }
+
+    private void Terminar(Element nuevo, string comentario)
+    {
+        nuevo.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.Set(comentario);
+        if (_vista is not null && nuevo is Rebar r) r.SetUnobscuredInView(_vista, true);
+        if (_vista is not null && nuevo is AreaReinforcement a) a.SetUnobscuredInView(_vista, true);
+        _nuevos.Add(nuevo.Id);
+    }
+
+    private Rebar Barra(ElementoParaArmar e, JuegoBarras b)
+    {
+        var m = e.Marco;
+        XYZ P(P3 p) => m.OfPoint(new XYZ(Interno(p.X), Interno(p.Y), Interno(p.Z)));
+        var normal = m.OfVector(new XYZ(b.Reparto.X, b.Reparto.Y, b.Reparto.Z));
+        var estilo = b.Ganchos ? RebarStyle.StirrupTie : RebarStyle.Standard;
+        var tipo = Tipo(b.Diametro);
+        using var remates = new BarTerminationsData(_doc);
+        if (b.Ganchos)
+        {
+            var gancho = Gancho(RebarStyle.StirrupTie, 135);
+            if (!tipo.GetHookPermission(gancho.Id)) tipo.SetHookPermission(gancho.Id, true);
+            (remates.HookTypeIdAtStart, remates.HookTypeIdAtEnd) = (gancho.Id, gancho.Id);
+            (remates.TerminationOrientationAtStart, remates.TerminationOrientationAtEnd) = (RebarTerminationOrientation.Left, RebarTerminationOrientation.Left);
+        }
+        List<Curve> curvas = [];
+        if (b.Radio > 0)
+        {
+            // Casi la vuelta entera: los dos ganchos se cruzan en la misma varilla.
+            curvas.Add(Arc.Create(P(b.Puntos[0]), Interno(b.Radio), 0, 2 * Math.PI - 0.02, m.BasisX, m.BasisY));
+        }
+        else
+        {
+            curvas.AddRange(b.Puntos.Zip(b.Puntos.Skip(1), (p, q) => (Curve)Line.CreateBound(P(p), P(q))));
+            if (b.Cerrado) curvas.Add(Line.CreateBound(P(b.Puntos[^1]), P(b.Puntos[0])));
+        }
+        var r = Rebar.CreateFromCurves(_doc, estilo, tipo, e.Elemento, normal, curvas, remates, true, true)
+            ?? throw new InvalidOperationException("Revit no creó la varilla.");
+        if (b.Cantidad > 1) r.GetShapeDrivenAccessor().SetLayoutAsFixedNumber(b.Cantidad, Interno(b.Tramo), true, true, true);
+        return r;
+    }
+
+    private AreaReinforcement Malla(ElementoParaArmar e, CuerpoArmado cuerpo, ReglasArmado reglas, IReadOnlyList<CapaMalla> capas, Valores v)
+    {
+        // Revit separa la malla de la cara según el recubrimiento del propio elemento.
+        Recubrir(e.Elemento, reglas.Recubrimiento);
+        var tipoMalla = new FilteredElementCollector(_doc).OfClass(typeof(AreaReinforcementType)).FirstElementId();
+        if (tipoMalla == ElementId.InvalidElementId) tipoMalla = AreaReinforcementType.CreateDefaultAreaReinforcementType(_doc);
+        var principal = e.Elemento is Wall ? XYZ.BasisZ : e.Marco.BasisX;
+        var gancho = v["g"] > 0 ? Gancho(RebarStyle.Standard, 90).Id : ElementId.InvalidElementId;
+        var a = AreaReinforcement.Create(_doc, e.Elemento, principal, tipoMalla, Tipo(capas[0].Diametro).Id, gancho);
+        void Poner(CapaRevit c, string dato, Action<Parameter> valor)
+        {
+            var p = c.Buscar(a, dato) ?? throw new InvalidOperationException($"Revit no ofrece el dato {dato} de la malla.");
+            if (p.IsReadOnly) throw new InvalidOperationException($"Revit no deja cambiar el dato {dato} de la malla.");
+            valor(p);
+        }
+        foreach (var c in Capas)
+        {
+            var m = capas.FirstOrDefault(x => x.Arriba == c.Arriba && x.Principal == c.Principal);
+            Poner(c, "ACTIVE", p => p.Set(m is null ? 0 : 1));
+            if (m is null) continue;
+            Poner(c, "BAR_TYPE", p => p.Set(Tipo(m.Diametro).Id));
+            Poner(c, "SPACING", p => p.Set(Interno(m.Separacion)));
+        }
+        // Una sola malla en un muro va en el centro del espesor.
+        if (e.Elemento is Wall && capas.All(c => c.Arriba))
+            a.AdditionalTopCoverOffset = Interno(Math.Max(0, cuerpo.Alto / 2 - reglas.Recubrimiento - capas.Sum(c => c.Diametro) / 2));
+        return a;
+    }
+
+    private void Recubrir(Element e, double mm)
+    {
+        var tipo = new FilteredElementCollector(_doc).OfClass(typeof(RebarCoverType)).Cast<RebarCoverType>()
+            .FirstOrDefault(t => Math.Abs(Milimetros(t.CoverDistance) - mm) < 0.5) ?? RebarCoverType.Create(_doc, $"{mm / 10:0.#} cm (BIM Bridge)", Interno(mm));
+        RebarHostData.GetRebarHostData(e).SetCommonCoverType(tipo);
+    }
 
     /// <summary>El tipo de varilla del proyecto con ese diámetro; si no hay, se crea.</summary>
     private RebarBarType Tipo(double diametro)
@@ -120,20 +159,22 @@ public sealed class ConstructorArmado
         return _tipos[diametro] = tipo;
     }
 
-    /// <summary>Gancho de 135° para estribos (el «gancho sísmico»); si el proyecto no trae ninguno, se crea con cola de 6 db.</summary>
-    private RebarHookType Gancho()
+    /// <summary>Gancho del proyecto con ese ángulo (de estribo, mejor el sísmico); si no hay ninguno, se crea.</summary>
+    private RebarHookType Gancho(RebarStyle estilo, int grados)
     {
-        if (_gancho is not null) return _gancho;
-        _gancho = new FilteredElementCollector(_doc).OfClass(typeof(RebarHookType)).Cast<RebarHookType>()
-            .Where(h => h.Style == RebarStyle.StirrupTie && Math.Abs(h.HookAngle - Angulo135) < 0.01)
-            .OrderByDescending(h => h.Name.Contains("s\u00edsm", StringComparison.CurrentCultureIgnoreCase)
-                || h.Name.Contains("seism", StringComparison.CurrentCultureIgnoreCase)).FirstOrDefault();
-        if (_gancho is null)
+        if (_ganchos.TryGetValue((estilo, grados), out var g)) return g;
+        var angulo = grados * Math.PI / 180;
+        g = new FilteredElementCollector(_doc).OfClass(typeof(RebarHookType)).Cast<RebarHookType>()
+            .Where(h => h.Style == estilo && Math.Abs(h.HookAngle - angulo) < 0.01)
+            .OrderByDescending(h => estilo == RebarStyle.StirrupTie && (h.Name.Contains("s\u00edsm", StringComparison.CurrentCultureIgnoreCase)
+                || h.Name.Contains("seism", StringComparison.CurrentCultureIgnoreCase))).FirstOrDefault();
+        if (g is null)
         {
-            _gancho = RebarHookType.Create(_doc, Angulo135, 6);
-            _gancho.Style = RebarStyle.StirrupTie;
-            _gancho.Name = "Estribo sísmico 135° (BIM Bridge)";
+            // Cola de 6 diámetros en estribos y de 12 en ganchos de 90°.
+            g = RebarHookType.Create(_doc, angulo, grados == 90 ? 12 : 6);
+            g.Style = estilo;
+            g.Name = $"Gancho {grados}° {(estilo == RebarStyle.StirrupTie ? "de estribo " : "")}(BIM Bridge)";
         }
-        return _gancho;
+        return _ganchos[(estilo, grados)] = g;
     }
 }

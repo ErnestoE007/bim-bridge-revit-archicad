@@ -5,97 +5,127 @@ namespace BimBridge.Core.Tests;
 
 public class ArmadoModeloTests
 {
-    private static ArmadoModelo Modelo(params ColumnaLeida[] c) => new(c, CalculoArmado.DiametrosComerciales, []);
+    private static readonly TipoArmado Columna = TipoArmado.Todos[0];
+    private static readonly TipoArmado Viga = TipoArmado.Todos.Single(t => t.Clave == "viga");
+
+    private static ArmadoModelo Modelo(params ElementoLeido[] e) => new(e, CalculoArmado.DiametrosComerciales, []);
+    private static ElementoLeido Col(long id, double b, double h, double largo) => new(id, Columna, "C", new(b, h, largo));
 
     [Fact]
-    public void Agrupa_las_columnas_iguales_y_no_toca_las_armadas_a_mano()
+    public void Agrupa_los_iguales_y_no_marca_los_armados_a_mano()
     {
-        var m = Modelo(new(1, "C40", 400, 400, 3000), new(2, "C40", 400, 400, 3001), new(3, "C40", 400, 400, 4000),
-            new(4, "C40", 400, 400, 3000, true));
-        Assert.Equal(2, m.Filas.Count);
-        Assert.Equal([1L, 2L], m.Filas[0].Columnas);
-        Assert.Contains("1 columna(s) ya tienen armadura", m.TextoOmitidas);
+        var m = Modelo(Col(1, 400, 400, 3000), Col(2, 400, 400, 3001), Col(3, 400, 400, 4000), Col(4, 400, 400, 3000) with { Ajena = true },
+            new(5, Viga, "V", new(300, 400, 5000)), new(6, Viga, "V", new(300, 400, 8000)));
+        Assert.Equal(2, m.Grupos.Count);
+        Assert.Equal(3, m.Grupos[0].Filas.Count);
+        // Las vigas de distinto largo van juntas: el armado se da por sección.
+        Assert.Equal("30 × 40 cm, 5.00 a 8.00 m", m.Grupos[1].Filas.Single().Medidas.Replace(',', '.').Replace("cm.", "cm,"));
+        var ajena = m.Grupos[0].Filas.Single(f => f.Ajena);
+        Assert.False(ajena.Marcada);
+        m.Grupos[0].MarcarTodas();
+        m.Grupos[0].MarcarTodas();
+        Assert.False(ajena.Marcada);
+        Assert.Equal(0, m.Reemplazos);
+        ajena.Marcada = true;
+        Assert.Equal(1, m.Reemplazos);
+        Assert.StartsWith("Se borrará el acero", ajena.Estado);
     }
 
     [Fact]
     public void Lo_escrito_a_mano_sobrevive_a_cambiar_el_hormigon_y_se_repone_al_proponer()
     {
-        var m = Modelo(new ColumnaLeida(1, "C40", 400, 400, 3000));
-        var f = m.Filas[0];
+        var m = Modelo(Col(1, 400, 400, 3000));
+        var f = m.Grupos[0].Filas[0];
         Assert.False(f.Falta);
-        f.VarillasX = 5;
+        f["nx"] = "5";
         m.Fc = 28;
-        Assert.Equal(5, f.VarillasX);
-        m.Proponer();
-        Assert.NotEqual(5, f.VarillasX);
+        Assert.Equal("5", f["nx"]);
+        m.Grupos[0].Proponer();
+        Assert.NotEqual("5", f["nx"]);
         Assert.False(f.Falta);
-    }
-
-    [Fact]
-    public void Solo_se_arman_las_marcadas_que_se_pueden_dibujar()
-    {
-        var m = Modelo(new ColumnaLeida(1, "A", 400, 400, 3000), new ColumnaLeida(2, "B", 300, 300, 3000));
-        m.Filas[0].Marcada = false;
-        m.Filas[1].SeparacionCentral = 0;
-        Assert.False(m.PuedeArmar);
-        Assert.True(m.Filas[1].Falta);
         Assert.Throws<ArgumentException>(() => m.Fc = -1);
+        Assert.Throws<ArgumentException>(() => f["sc"] = "0");
     }
 
     [Fact]
-    public void Lo_elegido_arriba_pasa_a_las_filas_y_solo_recalcula_lo_demas()
+    public void Lo_elegido_arriba_pasa_a_las_filas_marcadas_y_solo_recalcula_lo_demas()
     {
-        var m = Modelo(new ColumnaLeida(1, "C", 300, 450, 3200));
-        var f = m.Filas[0];
-        m.EligeDiametro = "20";
-        Assert.Equal(20, f.Diametro);
-        Assert.True(f.VarillasX >= 2 && f.VarillasY >= 2);
-        f.VarillasX = 3;
-        m.EligeExtremos = "10";
-        m.EligeCentro = "20";
-        m.EligeLargo = ArmadoModelo.UnTercio;
-        Assert.Equal((3, 10d, 20d, 107d), (f.VarillasX, f.SeparacionConfinada, f.SeparacionCentral, f.LongitudConfinada));
+        var m = Modelo(Col(1, 300, 450, 3200));
+        var g = m.Grupos[0];
+        var f = g.Filas[0];
+        CampoElegible C(string k) => g.Elegibles.Single(c => c.Campo.Clave == k);
+        C("d").Texto = "20";
+        Assert.Equal("20", f["d"]);
+        f["nx"] = "3";
+        C("sx").Texto = "10";
+        C("sc").Texto = "20";
+        C("lx").Texto = "1/3";
+        Assert.Equal(("3", "10", "20", "1/3"), (f["nx"], f["sx"], f["sc"], f["lx"]));
         // Pasa de lo que pide ACI: avisa, pero deja armar.
         Assert.True(f.Falta);
         Assert.True(m.PuedeArmar);
-        m.EligeEstribo = "8";
-        Assert.Equal((20d, 8d, 10d, 20d, 107d), (f.Diametro, f.DiametroEstribo, f.SeparacionConfinada, f.SeparacionCentral, f.LongitudConfinada));
-        m.EligeCentro = ArmadoModelo.Automatico;
-        Assert.True(f.SeparacionCentral <= 15);
-        Assert.Throws<ArgumentException>(() => m.EligeCentro = "mucho");
+        C("de").Texto = "8";
+        Assert.Equal(("20", "8", "10", "20", "1/3"), (f["d"], f["de"], f["sx"], f["sc"], f["lx"]));
+        C("sc").Texto = Campo.Automatico;
+        Assert.True(f.Valores!["sc"] <= 15);
+        Assert.Throws<ArgumentException>(() => C("sc").Texto = "mucho");
+        Assert.Throws<ArgumentException>(() => C("sc").Texto = "1/3");
+        f.Marcada = false;
+        C("sc").Texto = "12,5";
+        Assert.NotEqual(12.5, f.Valores!["sc"]);
     }
 
     [Fact]
-    public void Una_columna_ya_armada_se_abre_con_sus_valores_y_solo_se_rehace_si_se_cambia()
+    public void Lo_ya_armado_se_abre_con_sus_valores_y_solo_se_rehace_si_se_cambia()
     {
-        var a = new ArmadoColumna(20, 3, 4, 10, 125, 200, 1070);
-        var m = Modelo(new(1, "C", 300, 450, 3200, false, a, new ReglasArmado { Recubrimiento = 30 }), new(2, "C", 300, 450, 3200),
-            new(3, "C", 300, 450, 3200, false, a, new ReglasArmado { Recubrimiento = 30 }, true));
-        Assert.Equal(3, m.Filas.Count);
-        Assert.Equal(3, m.Recubrimiento);
-        var f = m.Filas.Single(x => x.Armada && !x.Cambiada);
-        Assert.Equal(a, f.Armado);
+        var v = Columna.Proponer(new(300, 450, 3200), new(), [10, 20], new Dictionary<string, double> { ["sc"] = 20 }).Valores!;
+        var r = new ReglasArmado { Recubrimiento = 30 };
+        var m = Modelo(Col(1, 300, 450, 3200) with { Valores = v, Reglas = r }, Col(2, 300, 450, 3200), Col(3, 300, 450, 3200) with { Valores = v, Reglas = r, Cambiada = true });
+        var g = m.Grupos[0];
+        Assert.Equal(3, g.Filas.Count);
+        Assert.Equal(3, g.Recubrimiento);
+        var f = g.Filas.Single(x => x.Armada && !x.Cambiada);
+        Assert.Equal("20", f["sc"]);
         Assert.StartsWith("Ya armada. ", f.Estado);
-        Assert.Contains("no coincide", m.Filas.Single(x => x.Cambiada).Estado);
-        m.EligeCentro = "15";
-        Assert.Equal(20, f.SeparacionCentral);
-        Assert.Equal([2L], m.Elegidas.SelectMany(x => x.Columnas));
-        f.SeparacionCentral = 15;
-        Assert.Contains(f, m.Elegidas);
+        Assert.Contains("no coincide", g.Filas.Single(x => x.Cambiada).Estado);
+        g.Elegibles.Single(c => c.Campo.Clave == "sc").Texto = "15";
+        Assert.Equal("20", f["sc"]);
+        Assert.Equal([2L], m.Elegidas.SelectMany(x => x.Fila.Elementos).Select(e => e.Id));
+        f["sc"] = "15";
+        Assert.Contains(f, m.Elegidas.Select(x => x.Fila));
     }
 
     [Fact]
     public void El_armado_se_guarda_y_se_lee_igual_y_se_nota_si_cambiaron_las_barras()
     {
-        var a = new ArmadoColumna(15.9, 3, 4, 9.5, 125, 200, 1070);
-        var r = new ReglasArmado { Recubrimiento = 25, Fc = 24.5 };
-        Assert.Equal((a, r), TextoArmado.Leer("BIM Bridge · armado de columna · " + TextoArmado.Escribir(a, r)));
-        Assert.Null(TextoArmado.Leer("BIM Bridge · armado de columna"));
+        foreach (var t in TipoArmado.Todos)
+        {
+            var c = ArmadoTiposTests.Cuerpo(t);
+            var r = t.ReglasIniciales with { Fc = 24.5 };
+            var v = t.Proponer(c, r, [9.5, 12, 15.9, 20], new Dictionary<string, double>()).Valores!;
+            Assert.Equal((v, r), TextoArmado.Leer(t, TextoArmado.Escribir(t, v, r)));
+            Assert.Null(TextoArmado.Leer(t, "BIM Bridge · armado de " + t.Clave));
+            var barras = t.Barras(c, r, v).Select(b => (b.Diametro, b.Cantidad)).ToList();
+            Assert.True(t.Coincide(c, r, v, barras));
+            if (barras.Count > 0) Assert.False(t.Coincide(c, r, v, [.. barras.Skip(1), (barras[0].Diametro, barras[0].Cantidad + 1)]));
+        }
+        // El formato anterior no lleva todos los datos: se trata como cambiada.
+        Assert.Null(TextoArmado.Leer(Columna, "BIM Bridge · armado de columna · 2x4 Ø16, estribo Ø10 a 70/90/550, rec 40, fc 21, fy 420"));
+        // Una columna redonda no se confunde con una rectangular.
+        Assert.Null(TextoArmado.Leer(Columna, TextoArmado.Escribir(TipoArmado.Todos[1], new Valores(), new())));
+    }
 
-        var s = new SeccionColumna(300, 450, 3200);
-        var niveles = CalculoArmado.Tramos(s.Largo, a).Sum(t => t.Cantidad);
-        Assert.True(CalculoArmado.Coincide(s, a, [(15.9, 6), (15.9, 4), (9.5, niveles * 4)]));
-        Assert.False(CalculoArmado.Coincide(s, a, [(20, 6), (15.9, 4), (9.5, niveles * 4)]));
-        Assert.False(CalculoArmado.Coincide(s, a, [(15.9, 10), (9.5, niveles * 4 - 1)]));
+    [Fact]
+    public void Cambiar_el_diametro_de_algo_ya_armado_no_toca_sus_otros_valores()
+    {
+        var v = Modelo(Col(1, 300, 450, 3200)).Grupos[0].Filas[0].Valores!.Con("sx", 15).Con("sc", 20).Con("nx", 4);
+        var g = Modelo(Col(1, 300, 450, 3200) with { Valores = v, Reglas = Columna.ReglasIniciales }).Grupos[0];
+        var f = g.Filas[0];
+        f.Marcada = true;
+        g.Elegibles.Single(c => c.Campo.Clave == "d").Texto = "20";
+        Assert.Equal(("20", "4", "15", "20"), (f["d"], f["nx"], f["sx"], f["sc"]));
+        g.Proponer();
+        Assert.NotEqual("20", f["sc"]);
+        Assert.Equal("20", f["d"]);
     }
 }

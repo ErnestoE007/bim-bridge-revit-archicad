@@ -1,6 +1,3 @@
-using System.Globalization;
-using System.Text.RegularExpressions;
-
 namespace BimBridge.Core;
 
 /// <summary>
@@ -28,6 +25,8 @@ public sealed record ReglasArmado
     public double SeparacionMaximaCentral { get; init; } = 150;
     /// <summary>Por debajo cuesta vibrar el hormigón: antes de bajar de aquí se prueban más varillas o estribos más gruesos.</summary>
     public double SeparacionPractica { get; init; } = 70;
+    /// <summary>Largo comercial de la varilla: las más largas se parten y se traslapan.</summary>
+    public double LargoVarilla { get; init; } = 12000;
 }
 
 /// <summary>Columna rectangular: Ancho en su eje X local y Fondo en su eje Y local (mm).</summary>
@@ -47,51 +46,8 @@ public sealed record ArmadoColumna(
     public static double PesoPorMetro(double diametro) => Area(diametro) * 7850e-6;
 }
 
-/// <summary>Lo que el usuario fija de antemano (mm); lo que queda en null lo propone el plugin.</summary>
-public sealed record EleccionArmado
-{
-    public double? Diametro { get; init; }
-    public double? DiametroEstribo { get; init; }
-    public double? SeparacionConfinada { get; init; }
-    public double? SeparacionCentral { get; init; }
-    public double? LongitudConfinada { get; init; }
-    /// <summary>Estribos juntos en el tercio de abajo y en el de arriba. Manda sobre LongitudConfinada.</summary>
-    public bool ExtremosAUnTercio { get; init; }
-
-    /// <summary>Pone lo elegido en los estribos de un armado; lo demás, según la norma.</summary>
-    public ArmadoColumna Estribos(SeccionColumna s, ReglasArmado r, ArmadoColumna a)
-    {
-        var norma = CalculoArmado.ConEstribos(s, r, a.Diametro, a.VarillasX, a.VarillasY, a.DiametroEstribo);
-        return a with
-        {
-            SeparacionConfinada = SeparacionConfinada ?? norma.SeparacionConfinada,
-            SeparacionCentral = SeparacionCentral ?? norma.SeparacionCentral,
-            LongitudConfinada = ExtremosAUnTercio ? Math.Round(s.Largo / 30) * 10 : LongitudConfinada ?? norma.LongitudConfinada,
-        };
-    }
-}
-
-/// <summary>
-/// El armado escrito en los Comentarios de cada varilla, para poder abrirlo y cambiarlo después:
-/// «2x4 Ø16, estribo Ø10 a 70/90/550, rec 40, fc 21, fy 420» (mm y MPa).
-/// </summary>
-public static partial class TextoArmado
-{
-    public static string Escribir(ArmadoColumna a, ReglasArmado r) => string.Create(CultureInfo.InvariantCulture,
-        $"{a.VarillasX}x{a.VarillasY} Ø{a.Diametro}, estribo Ø{a.DiametroEstribo} a {a.SeparacionConfinada}/{a.SeparacionCentral}/{a.LongitudConfinada}, rec {r.Recubrimiento}, fc {r.Fc}, fy {r.Fy}");
-
-    public static (ArmadoColumna Armado, ReglasArmado Reglas)? Leer(string texto)
-    {
-        var m = Formato().Match(texto);
-        if (!m.Success) return null;
-        var n = m.Groups.Cast<Group>().Skip(1).Select(g => double.Parse(g.Value, CultureInfo.InvariantCulture)).ToArray();
-        return (new ArmadoColumna(n[2], (int)n[0], (int)n[1], n[3], n[4], n[5], n[6]),
-            new ReglasArmado { Recubrimiento = n[7], Fc = n[8], Fy = n[9] });
-    }
-
-    [GeneratedRegex(@"(\d{1,3})x(\d{1,3}) Ø([\d.]+), estribo Ø([\d.]+) a ([\d.]+)/([\d.]+)/([\d.]+), rec ([\d.]+), fc ([\d.]+), fy ([\d.]+)$")]
-    private static partial Regex Formato();
-}
+/// <summary>Lo que el usuario fija de las varillas y estribos de una columna; null = lo propone el plugin.</summary>
+public sealed record ColumnaElegida(double? Diametro = null, int? VarillasX = null, int? VarillasY = null, double? DiametroEstribo = null);
 
 /// <summary>Cotas (mm desde la base) de un grupo de estribos iguales y separados por igual.</summary>
 public sealed record TramoEstribos(double Inicio, double Fin, int Cantidad)
@@ -110,16 +66,16 @@ public static class CalculoArmado
 
     /// <summary>El armado mínimo más ligero que cumple las reglas, o el motivo por el que no hay ninguno.</summary>
     public static (ArmadoColumna? Armado, string? Motivo) Proponer(SeccionColumna s, ReglasArmado r, IReadOnlyList<double> diametros,
-        EleccionArmado? eleccion = null)
+        ColumnaElegida? eleccion = null)
     {
-        var e = eleccion ?? new EleccionArmado();
+        var e = eleccion ?? new ColumnaElegida();
         // Un diámetro elegido por el usuario se respeta aunque sea menor que el mínimo: Revisar lo avisa.
         var varillas = e.Diametro is { } dv ? [dv] : diametros.Where(d => d >= r.DiametroLongitudinalMinimo - Tolerancia && d <= 36).Order().ToArray();
         var estribos = e.DiametroEstribo is { } dt ? [dt] : diametros.Where(d => d >= r.DiametroEstriboMinimo - Tolerancia && d <= 16.5).Order().ToArray();
         if (s.Ancho <= 0 || s.Fondo <= 0 || s.Largo <= 2 * PrimerEstribo) return (null, "La columna es demasiado pequeña para armarla.");
         ArmadoColumna? mejor = null;
         var mejorPeso = double.MaxValue;
-        foreach (var separacionMinima in e.SeparacionConfinada is null ? new[] { r.SeparacionPractica, 50.0 } : [0.0])
+        foreach (var separacionMinima in new[] { r.SeparacionPractica, 50.0, 0.0 })
         {
             foreach (var de in estribos)
             foreach (var d in varillas)
@@ -128,11 +84,12 @@ public static class CalculoArmado
                 for (var nx = Minimo(s.Ancho, d, de, r); nx <= 12 && LibreEntre(s.Ancho, nx, d, de, r) >= LibreMinimo(d); nx++)
                 for (var ny = Minimo(s.Fondo, d, de, r); ny <= 12 && LibreEntre(s.Fondo, ny, d, de, r) >= LibreMinimo(d); ny++)
                 {
-                    var norma = ConEstribos(s, r, d, nx, ny, de);
-                    var cuantia = norma.Acero / (s.Ancho * s.Fondo);
-                    if (cuantia < r.CuantiaMinima || cuantia > r.CuantiaMaxima || norma.SeparacionConfinada < separacionMinima) continue;
-                    var a = e.Estribos(s, r, norma);
-                    if (!SePuedeDibujar(s, r, a)) continue;
+                    if ((e.VarillasX is { } fx && fx != nx) || (e.VarillasY is { } fy && fy != ny)) continue;
+                    var a = ConEstribos(s, r, d, nx, ny, de);
+                    var cuantia = a.Acero / (s.Ancho * s.Fondo);
+                    // Con el número de varillas puesto a mano la cuantía solo se avisa.
+                    if ((e.VarillasX is null && e.VarillasY is null && cuantia < r.CuantiaMinima) || cuantia > r.CuantiaMaxima
+                        || a.SeparacionConfinada < separacionMinima || !SePuedeDibujar(s, r, a)) continue;
                     var peso = Peso(s, r, a);
                     if (peso >= mejorPeso - 1e-9) continue;
                     (mejor, mejorPeso) = (a, peso);
@@ -191,11 +148,11 @@ public static class CalculoArmado
         if (ejes > r.SeparacionMaximaVarillas + Tolerancia) avisos.Add($"Varillas muy separadas: {ejes:0} mm entre ejes; el máximo es {r.SeparacionMaximaVarillas:0}.");
         var ideal = ConEstribos(s, r, a.Diametro, a.VarillasX, a.VarillasY, a.DiametroEstribo);
         if (a.SeparacionConfinada > ideal.SeparacionConfinada + Tolerancia)
-            avisos.Add($"Estribos de los extremos muy separados: el máximo es {ideal.SeparacionConfinada:0} mm.");
+            avisos.Add($"Estribos de los extremos muy separados: el máximo es {ideal.SeparacionConfinada / 10:0.#} cm.");
         if (a.SeparacionCentral > ideal.SeparacionCentral + Tolerancia)
-            avisos.Add($"Estribos del centro muy separados: el máximo es {ideal.SeparacionCentral:0} mm.");
+            avisos.Add($"Estribos del centro muy separados: el máximo es {ideal.SeparacionCentral / 10:0.#} cm.");
         if (a.LongitudConfinada < ideal.LongitudConfinada - Tolerancia)
-            avisos.Add($"Zona de estribos juntos corta: el mínimo es {ideal.LongitudConfinada:0} mm en cada extremo.");
+            avisos.Add($"Zona de estribos juntos corta: el mínimo es {ideal.LongitudConfinada / 10:0.#} cm en cada extremo.");
         return avisos;
     }
 
@@ -216,15 +173,18 @@ public static class CalculoArmado
     /// Estribos en tres tramos: juntos abajo, normales en el centro y juntos arriba. Ninguno se repite en los límites
     /// y el hueco entre tramos nunca supera la separación del centro.
     /// </summary>
-    public static IReadOnlyList<TramoEstribos> Tramos(double largo, ArmadoColumna a)
+    public static IReadOnlyList<TramoEstribos> Tramos(double largo, ArmadoColumna a) =>
+        Tramos(largo, a.SeparacionConfinada, a.SeparacionCentral, a.LongitudConfinada);
+
+    public static IReadOnlyList<TramoEstribos> Tramos(double largo, double confinada, double central, double extremos)
     {
         var (inicio, fin) = (PrimerEstribo, largo - PrimerEstribo);
-        var lo = Math.Max(a.LongitudConfinada, PrimerEstribo);
+        var lo = Math.Max(extremos, PrimerEstribo);
         if (fin - inicio <= 0) return [];
-        if (2 * lo >= largo - a.SeparacionCentral) return [Repartir(inicio, fin, a.SeparacionConfinada)];
-        var abajo = Repartir(inicio, lo, a.SeparacionConfinada);
-        var arriba = Repartir(largo - lo, fin, a.SeparacionConfinada);
-        var huecos = (int)Math.Ceiling((arriba.Inicio - abajo.Fin) / a.SeparacionCentral - 1e-9);
+        if (2 * lo >= largo - central) return [Repartir(inicio, fin, confinada)];
+        var abajo = Repartir(inicio, lo, confinada);
+        var arriba = Repartir(largo - lo, fin, confinada);
+        var huecos = (int)Math.Ceiling((arriba.Inicio - abajo.Fin) / central - 1e-9);
         if (huecos < 2) return [abajo, arriba];
         var paso = (arriba.Inicio - abajo.Fin) / huecos;
         return [abajo, new TramoEstribos(abajo.Fin + paso, arriba.Inicio - paso, huecos - 1), arriba];
@@ -239,15 +199,6 @@ public static class CalculoArmado
         var niveles = Tramos(s.Largo, a).Sum(t => t.Cantidad);
         return a.Varillas * (s.Largo - 2 * r.Recubrimiento) / 1000 * ArmadoColumna.PesoPorMetro(a.Diametro)
             + niveles * porNivel / 1000 * ArmadoColumna.PesoPorMetro(a.DiametroEstribo);
-    }
-
-    /// <summary>¿Las barras que hay en la columna (diámetro y cantidad) son las de este armado? No, si alguien las cambió en Revit.</summary>
-    public static bool Coincide(SeccionColumna s, ArmadoColumna a, IReadOnlyCollection<(double Diametro, int Cantidad)> barras)
-    {
-        var estribos = Tramos(s.Largo, a).Sum(t => t.Cantidad) * (a.VarillasX + a.VarillasY - 3);
-        int De(double d) => barras.Where(b => Math.Abs(b.Diametro - d) < 0.3).Sum(b => b.Cantidad);
-        return barras.Sum(b => b.Cantidad) == a.Varillas + estribos
-            && (Math.Abs(a.Diametro - a.DiametroEstribo) < 0.3 || De(a.Diametro) == a.Varillas);
     }
 
     private static TramoEstribos Repartir(double inicio, double fin, double separacion)
