@@ -1,6 +1,6 @@
 # Historial del plugin BIM Bridge · Revit 2026 → Archicad 29
 
-Última actualización: 23 de diciembre de 2026 (texturas y tramas iguales a Revit).
+Última actualización: 24 de diciembre de 2026 (armado automático de columnas en Revit).
 
 Este documento resume todo lo que se ha hecho en el puente que pasa un modelo de Revit 2026 a Archicad 29: para qué
 sirve, cómo se usa, qué se construyó en cada etapa, qué se probó en tu equipo, qué limitaciones se encontraron y qué
@@ -486,6 +486,15 @@ Pruebas, siempre en copias (carpeta «Pruebas texturas»):
 
 Límites: el relieve no viaja, y Archicad decide en qué punto de cada muro empieza el dibujo.
 
+### Armado automático de columnas en Revit · 24-dic-2026
+
+- Botón nuevo: Revit 2026 → pestaña **BIM Bridge** → panel **Estructura** → botón **Armar columnas**.
+- Propone varillas, estribos, diámetros y separaciones mínimas, y todo se puede cambiar en la tabla antes de armar.
+- Usa mínimos de la norma ACI 318 para zonas sísmicas. No comprueba cargas: el armado definitivo lo calcula y firma el
+  ingeniero estructural. La norma ecuatoriana (NEC) no se ha contrastado.
+- Probado en una copia de Caso Patron.rvt: 2 columnas de 30 × 45 cm armadas, y rearmadas sin duplicar varillas.
+- Todavía no arma columnas redondas o inclinadas, vigas ni zapatas, no pone traslapos y el acero no pasa a Archicad.
+
 ---
 
 ## 4. Limitaciones encontradas (no dependen del plugin)
@@ -528,7 +537,7 @@ Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío
 
 - **Lado Archicad (Python):** 339 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
   viabilidad (P4 a P25).
-- **Lado Revit (C#):** 144 pruebas.
+- **Lado Revit (C#):** 158 pruebas.
 
 Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\spikes\`.
 

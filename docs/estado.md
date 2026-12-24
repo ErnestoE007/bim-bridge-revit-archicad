@@ -444,3 +444,17 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
   ángulo 30°, corrimiento y trazos.
 - Abierto: `ChangeWindow` al plano A-101 de Caso Patron.pln no vuelve (> 9 min, Archicad ocupando un núcleo), también
   en una copia recién hecha. A-201, A-501 y A-601 abren en 1 s.
+
+
+## Armado de columnas en Revit · probado en tu equipo (24-dic-2026)
+- Botón «Armar columnas» (pestaña BIM Bridge, panel Estructura). `CalculoArmado` (Core) propone y revisa; `LectorColumnas`
+  y `ConstructorArmado` (Revit) leen y dibujan; `ArmadoModelo` agrupa columnas iguales y deja editar todo.
+- Mínimos de detallado sismorresistente de ACI 318, tomando el valor más estricto donde depende de la carga. NO comprueba
+  cargas. NEC-SE-HM sin contrastar: no se pudo leer el texto completo.
+- Solo columnas estructurales de hormigón, rectangulares y verticales. Sin traslapos, esperas, vigas ni zapatas.
+- Lo que crea lleva la marca «BIM Bridge · armado de columna» en Comentarios: al repetir solo reemplaza eso; las columnas
+  con armadura ajena se omiten. La ventana siempre abre con los mínimos: no recuerda lo escrito a mano la vez anterior.
+- `Rebar.CreateFromCurves` con `BarTerminationsData` (la versión con RebarHookOrientation está obsoleta en Revit 2026).
+- Prueba en copia de Caso Patron: 2 columnas 30×45 (una girada) → 8 Ø16, 193 kg; repetido con 10 Ø16, 242 kg, sin duplicar.
+  Pruebas C#: 158. Sin probar: modelo estructural real, columnas con armadura manual, deshacer.
+- La armadura no viaja todavía a Archicad.

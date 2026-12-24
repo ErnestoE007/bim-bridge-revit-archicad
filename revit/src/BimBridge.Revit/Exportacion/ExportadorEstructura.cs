@@ -78,7 +78,7 @@ public static class ExportadorEstructura
 
     // --- pilares -----------------------------------------------------------------------------------
 
-    private static ColumnaExportada Columna(Document doc, FamilyInstance fi, string categoria, MarcoOrigen marco,
+    internal static ColumnaExportada Columna(Document doc, FamilyInstance fi, string categoria, MarcoOrigen marco,
         Dictionary<string, MallaExportada> geometrias)
     {
         var abajo = doc.GetElement(fi.get_Parameter(BuiltInParameter.FAMILY_BASE_LEVEL_PARAM)?.AsElementId() ?? fi.LevelId) as Level

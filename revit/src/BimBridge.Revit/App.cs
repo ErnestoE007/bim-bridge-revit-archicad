@@ -23,6 +23,12 @@ public sealed class App : IExternalApplication
             ToolTip = "Comprueba si Archicad 29 y Tapir responden en este equipo (prueba P6).",
         });
 
+        var estructura = application.CreateRibbonPanel(NombrePestana, "Estructura");
+        estructura.AddItem(new PushButtonData("BimBridge.ArmarColumnas", "Armar\ncolumnas", ruta, typeof(Commands.ArmarColumnasCommand).FullName)
+        {
+            ToolTip = "Propone varillas y estribos para las columnas de hormigón seleccionadas (o todas), deja cambiarlos y los dibuja.",
+        });
+
         var pruebas = application.CreateRibbonPanel(NombrePestana, "Pruebas");
         pruebas.AddItem(new PushButtonData("BimBridge.CasoPatron", "Construir\nCaso Patrón", ruta, typeof(Commands.ConstruirCasoPatronCommand).FullName)
         {
