@@ -489,7 +489,9 @@ Límites: el relieve no viaja, y Archicad decide en qué punto de cada muro empi
 ### Armado automático de columnas en Revit · 24-dic-2026
 
 - Botón nuevo: Revit 2026 → pestaña **BIM Bridge** → panel **Estructura** → botón **Armar columnas**.
-- Propone varillas, estribos, diámetros y separaciones mínimas, y todo se puede cambiar en la tabla antes de armar.
+- Propone varillas, estribos, diámetros y separaciones mínimas. Tú puedes elegir desde el inicio el diámetro de varilla y
+  de estribo, la separación en los extremos y en el centro, y si los extremos son 1/3 del alto.
+- Las columnas ya armadas se abren con los valores que tienen y se pueden cambiar uno por uno.
 - Usa mínimos de la norma ACI 318 para zonas sísmicas. No comprueba cargas: el armado definitivo lo calcula y firma el
   ingeniero estructural. La norma ecuatoriana (NEC) no se ha contrastado.
 - Probado en una copia de Caso Patron.rvt: 2 columnas de 30 × 45 cm armadas, y rearmadas sin duplicar varillas.
@@ -537,7 +539,7 @@ Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío
 
 - **Lado Archicad (Python):** 339 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
   viabilidad (P4 a P25).
-- **Lado Revit (C#):** 158 pruebas.
+- **Lado Revit (C#):** 161 pruebas.
 
 Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\spikes\`.
 

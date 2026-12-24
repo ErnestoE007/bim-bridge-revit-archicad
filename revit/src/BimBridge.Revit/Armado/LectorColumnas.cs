@@ -33,7 +33,7 @@ public static class LectorColumnas
         return (columnas, [.. motivos.GroupBy(m => m).Select(g => $"{g.Count()} columna(s) sin armar: {g.Key}")]);
     }
 
-    public static bool EsNuestra(Rebar r) => r.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString() == Marca;
+    public static bool EsNuestra(Rebar r) => r.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString()?.StartsWith(Marca, StringComparison.Ordinal) == true;
 
     private static (ColumnaParaArmar?, string?) Leer(Document doc, FamilyInstance fi)
     {
@@ -53,8 +53,15 @@ public static class LectorColumnas
         // El cuerpo manda sobre los niveles: es donde tiene que quedar metido el acero.
         var (z0, z1) = (c.Caja.Min.Z, c.Caja.Max.Z);
         var propia = anfitrion.GetRebarsInHost().Any(r => !EsNuestra(r)) || anfitrion.GetRebarContainersInHost().Count > 0;
+        var largo = (z1 - z0) * 1000;
+        var nuestras = anfitrion.GetRebarsInHost().Where(EsNuestra).ToList();
+        var textos = nuestras.Select(r => r.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS).AsString()).Distinct().ToList();
+        var guardado = textos.Count == 1 ? TextoArmado.Leer(textos[0]) : null;
+        var cambiada = nuestras.Count > 0 && (guardado is null || !CalculoArmado.Coincide(
+            new SeccionColumna(c.Seccion.Ancho * 1000, c.Seccion.Fondo * 1000, largo), guardado.Value.Armado,
+            [.. nuestras.Select(r => (Milimetros(((RebarBarType)doc.GetElement(r.GetTypeId())).BarNominalDiameter), r.NumberOfBarPositions))]));
         var datos = new ColumnaLeida(fi.Id.Value, $"{c.Familia}: {c.NombreTipo}",
-            c.Seccion.Ancho * 1000, c.Seccion.Fondo * 1000, (z1 - z0) * 1000, propia);
+            c.Seccion.Ancho * 1000, c.Seccion.Fondo * 1000, largo, propia, guardado?.Armado, guardado?.Reglas, cambiada);
         return (new ColumnaParaArmar(fi, c.Ubicacion with { Z = z0 }, c.Giro, datos), null);
     }
 

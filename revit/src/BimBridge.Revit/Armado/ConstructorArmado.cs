@@ -29,6 +29,7 @@ public sealed class ConstructorArmado
         var anteriores = RebarHostData.GetRebarHostData(fi).GetRebarsInHost().Where(EsNuestra).Select(r => r.Id).ToList();
         if (anteriores.Count > 0) _doc.Delete(anteriores);
 
+        var comentario = $"{Marca} · {TextoArmado.Escribir(a, _reglas)}";
         var datos = columna.Datos;
         var u = new XYZ(Math.Cos(columna.Giro), Math.Sin(columna.Giro), 0);
         var v = new XYZ(-u.Y, u.X, 0);
@@ -52,7 +53,7 @@ public sealed class ConstructorArmado
             var r = Rebar.CreateFromCurves(_doc, estilo, tipo, fi, normal, curvas, remates, true, true)
                 ?? throw new InvalidOperationException("Revit no creó la varilla.");
             if (cantidad > 1) r.GetShapeDrivenAccessor().SetLayoutAsFixedNumber(cantidad, Interno(tramo), true, true, true);
-            r.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.Set(Marca);
+            r.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.Set(comentario);
             if (_vista is not null) r.SetUnobscuredInView(_vista, true);
             creados++;
         }

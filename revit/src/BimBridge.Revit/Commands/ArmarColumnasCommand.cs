@@ -73,7 +73,7 @@ public sealed class ArmarColumnasCommand : IExternalCommand
         new TaskDialog(Titulo)
         {
             MainInstruction = hechas > 0 ? $"{hechas} columnas armadas" : "No se armó ninguna columna",
-            MainContent = (hechas > 0 ? modelo.Total + ".\n\nSon mínimos de norma, sin comprobar cargas: el armado definitivo lo tiene que calcular y firmar el ingeniero estructural." : "")
+            MainContent = (hechas > 0 ? modelo.Total + ".\n\nPara cambiar algo, vuelve a pulsar «Armar columnas»: salen los valores de cada columna.\n\nNo se comprueban las cargas: el armado definitivo lo tiene que calcular y firmar el ingeniero estructural." : "")
                 + (errores.Count > 0 ? $"\n\n{errores.Count} columnas dieron error (ver detalles)." : ""),
             ExpandedContent = notas.Count == 0 ? "" : string.Join("\n", notas.Take(40)),
         }.Show();

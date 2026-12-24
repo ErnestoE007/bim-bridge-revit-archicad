@@ -18,18 +18,46 @@ public partial class VentanaArmado : Window
         InitializeComponent();
         _modelo = modelo;
         DataContext = modelo;
-        TextoModelo.Text = $"Modelo: {titulo}. Cambia lo que quieras en la tabla antes de armar; cada fila son columnas iguales.";
+        TextoModelo.Text = $"Modelo: {titulo}. Cada fila son columnas iguales; las ya armadas salen con los valores que tienen.";
     }
 
     private void Proponer_Click(object sender, RoutedEventArgs e)
     {
         Tabla.CancelEdit(DataGridEditingUnit.Row);
-        _modelo.Proponer();
+        if (ElegidoValido()) _modelo.Proponer();
+    }
+
+    private void Marcar_Click(object sender, RoutedEventArgs e)
+    {
+        Tabla.CommitEdit(DataGridEditingUnit.Row, true);
+        _modelo.MarcarTodas();
+    }
+
+    /// <summary>Al escoger de la lista se aplica ya, sin esperar a salir del cuadro (el texto llega después del evento).</summary>
+    private void Elegido(object sender, SelectionChangedEventArgs e)
+    {
+        if (IsLoaded && sender is ComboBox c && e.AddedItems.Count > 0)
+            Dispatcher.BeginInvoke(() => c.GetBindingExpression(ComboBox.TextProperty)?.UpdateSource());
+    }
+
+    /// <summary>Pasa al modelo lo que se esté escribiendo arriba y avisa si algo no es un número válido.</summary>
+    private bool ElegidoValido()
+    {
+        foreach (var c in new[] { EligeVarilla, EligeEstribo, EligeExtremos, EligeCentro, EligeLargo })
+        {
+            c.GetBindingExpression(ComboBox.TextProperty)?.UpdateSource();
+            if (!Validation.GetHasError(c)) continue;
+            c.Focus();
+            var error = Validation.GetErrors(c)[0];
+            MessageBox.Show(this, error.Exception?.InnerException?.Message ?? error.Exception?.Message ?? "Ese valor no es válido.", Title);
+            return false;
+        }
+        return true;
     }
 
     private void Armar_Click(object sender, RoutedEventArgs e)
     {
         // Lo que se esté escribiendo cuenta; si no es un número válido, la tabla lo marca y no se arma.
-        if (Tabla.CommitEdit(DataGridEditingUnit.Row, true)) DialogResult = true;
+        if (ElegidoValido() && Tabla.CommitEdit(DataGridEditingUnit.Row, true)) DialogResult = true;
     }
 }

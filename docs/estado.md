@@ -453,8 +453,13 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
   cargas. NEC-SE-HM sin contrastar: no se pudo leer el texto completo.
 - Solo columnas estructurales de hormigón, rectangulares y verticales. Sin traslapos, esperas, vigas ni zapatas.
 - Lo que crea lleva la marca «BIM Bridge · armado de columna» en Comentarios: al repetir solo reemplaza eso; las columnas
-  con armadura ajena se omiten. La ventana siempre abre con los mínimos: no recuerda lo escrito a mano la vez anterior.
+  con armadura ajena se omiten.
 - `Rebar.CreateFromCurves` con `BarTerminationsData` (la versión con RebarHookOrientation está obsoleta en Revit 2026).
 - Prueba en copia de Caso Patron: 2 columnas 30×45 (una girada) → 8 Ø16, 193 kg; repetido con 10 Ø16, 242 kg, sin duplicar.
-  Pruebas C#: 158. Sin probar: modelo estructural real, columnas con armadura manual, deshacer.
+  Sin probar: modelo estructural real, columnas con armadura manual.
+- Elegir y cambiar (pedido de Ernesto, 24-dic): arriba se fija Ø de varilla y estribo, separación en extremos y centro y
+  largo de extremos («Automático», «1/3 del alto» o número) para las filas marcadas (`EleccionArmado`); en la tabla, por fila.
+  Se puede armar aunque incumpla los mínimos: solo avisa. El armado se guarda en Comentarios (`TextoArmado`) y la ventana
+  abre con él; las ya armadas salen sin marcar y se marcan al cambiarlas. `CalculoArmado.Coincide` detecta barras cambiadas
+  en Revit. Probado: Ø20, estribo Ø10 a 10/20 con tercios; reabierto igual; centro a 15; deshecho. Pruebas C#: 161.
 - La armadura no viaja todavía a Archicad.
