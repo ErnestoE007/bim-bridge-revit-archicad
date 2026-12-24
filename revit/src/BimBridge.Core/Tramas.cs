@@ -15,7 +15,9 @@ public sealed record TramaExportada(string Nombre, bool DeModelo, bool Solida, I
 
 /// <summary>Imagen de la apariencia del material. Origen: ruta en el equipo (no viaja); Archivo: dentro del paquete.</summary>
 /// <param name="Ancho">Tamaño real de la imagen repetida, en metros.</param>
-public sealed record TexturaExportada(string Origen, string Archivo, double Ancho, double Alto, double Giro);
+/// <param name="Ajustes">Cambios que hay que hacer a la copia de la imagen; null: viaja tal cual.</param>
+public sealed record TexturaExportada(string Origen, string Archivo, double Ancho, double Alto, double Giro,
+    AjustesImagen? Ajustes = null);
 
 public static class Tramas
 {
@@ -46,18 +48,22 @@ public static class Tramas
 
     /// <summary>
     /// Ruta de la imagen dentro del paquete: textures/&lt;archivo&gt;, sin caracteres raros. La misma imagen usada por
-    /// varios materiales viaja una vez; dos imágenes distintas con el mismo nombre no se pisan.
+    /// varios materiales viaja una vez; dos imágenes distintas con el mismo nombre no se pisan. Con ajustes (tinte,
+    /// mezcla…) hay un archivo por combinación.
     /// </summary>
     /// <param name="asignadas">Origen (en minúsculas) → ruta ya dada.</param>
-    public static string RutaTextura(string origen, IDictionary<string, string> asignadas)
+    public static string RutaTextura(string origen, IDictionary<string, string> asignadas,
+        AjustesImagen? ajustes = null)
     {
         var clave = origen.Replace('\\', '/').ToLowerInvariant();
+        if (ajustes is not null) clave += "|" + ajustes.Clave;
         if (asignadas.TryGetValue(clave, out var ya)) return ya;
         var nombre = origen[(origen.LastIndexOfAny(['/', '\\']) + 1)..];
         var punto = nombre.LastIndexOf('.');
         var (baseNombre, ext) = punto > 0 ? (nombre[..punto], nombre[punto..].ToLowerInvariant()) : (nombre, "");
         var limpio = new string(baseNombre.Select(ch => char.IsAsciiLetterOrDigit(ch) || ch is '-' or '_' ? ch : '_').ToArray());
         if (limpio.Length == 0) limpio = "textura";
+        if (ajustes is not null) limpio += "_" + ajustes.Clave;
         var usadas = asignadas.Values.Select(v => v.ToLowerInvariant()).ToHashSet();
         var ruta = $"{CarpetaTexturas}/{limpio}{ext}";
         for (var i = 2; usadas.Contains(ruta.ToLowerInvariant()); i++) ruta = $"{CarpetaTexturas}/{limpio}_{i}{ext}";

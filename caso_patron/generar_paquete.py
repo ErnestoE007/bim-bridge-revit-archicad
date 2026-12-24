@@ -147,7 +147,9 @@ def construir() -> dict[str, object]:
         # El yeso lleva la imagen de su apariencia, copiada en el paquete con su tamaño real.
         "yeso": material("Yeso", 0.95, 0.95, 0.93, textureName="Yeso fino.png",
                          texture={"file": "textures/Yeso_fino.png", "width": 0.6, "height": 0.6, "rotation": 0.0}),
-        "aislante": material("Lana mineral", 0.98, 0.85, 0.40, cutForegroundPattern="Aislante", cutPattern=trama_aislante),
+        # El dibujo de la lana lo calcula Revit: no hay imagen que copiar.
+        "aislante": material("Lana mineral", 0.98, 0.85, 0.40, cutForegroundPattern="Aislante", cutPattern=trama_aislante,
+                             proceduralMap="ruido"),
         "vidrio": material("Vidrio", 0.70, 0.85, 0.90, transparency=0.8),
         # La imagen de la madera no se encontró en el equipo de Revit: solo viaja su nombre.
         "madera": material("Madera roble", 0.60, 0.45, 0.28, textureName="Roble natural.png"),

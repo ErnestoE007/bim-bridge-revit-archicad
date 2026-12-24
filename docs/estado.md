@@ -428,3 +428,19 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
 - Prueba: perfil guardado/borrado, filtro, exportar «Todo», importar → 191 sin cambios, 22 omitidos con pista,
   0 errores, .pln 15:01. Pruebas: Python 319, C# 128.
 - Pendiente del plan: prueba con 3 usuarios reales; modelos grandes; entrega final (instalador único).
+
+
+## Texturas y tramas iguales a Revit · probada en tu equipo (23-dic-2026)
+- `AjustesImagen` (Core): brillo → atenuación con el color → tinte, todo en luz lineal; inversión también en luz lineal;
+  `Correr` pasa el desplazamiento de los ejes del muro a los de la imagen girada. Clave de la combinación en el nombre
+  del archivo (`<imagen>_<clave>.png`). Orden inversión + brillo juntos: sin medir.
+- Contrato: `texture.rotation` en radianes, positivo = horario (como Revit); `proceduralMap` en el material.
+- Archicad: `Textura.datos` da `rotationAngle` en GRADOS (Tapir lo pasa tal cual; también horario).
+- `CreateSurfaces` con `overwriteExisting` no cambia la imagen de una superficie que ya tiene otra (Tapir 1.7.1
+  conserva `texture.fileLoc` y responde bien). `_apartar` renombra la vieja a «… (imagen anterior)» por attributeId,
+  se crea la nueva y `_pasar_materiales` reasigna `cutSurfaceIndex`.
+- Archicad ancla la textura a un origen común del proyecto, no a cada muro: el desfase entre muros es distinto que en Revit.
+- Tramas: líneas calculadas con FillGrid superpuestas a `CreateHatches`: coinciden las 4 de Casa Larrea y una con
+  ángulo 30°, corrimiento y trazos.
+- Abierto: `ChangeWindow` al plano A-101 de Caso Patron.pln no vuelve (> 9 min, Archicad ocupando un núcleo), también
+  en una copia recién hecha. A-201, A-501 y A-601 abren en 1 s.

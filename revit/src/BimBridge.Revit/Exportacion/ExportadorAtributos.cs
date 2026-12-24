@@ -163,12 +163,12 @@ public static class ExportadorAtributos
     {
         var color = m.Color;
         var (r, g, b) = color.IsValid ? (color.Red / 255.0, color.Green / 255.0, color.Blue / 255.0) : (0.8, 0.8, 0.8);
-        var (textura, nombreTextura) = ExportadorApariencia.Textura(doc, m, rutasTexturas);
+        var (textura, nombreTextura, mapaGenerado) = ExportadorApariencia.Textura(doc, m, rutasTexturas);
         return new MaterialExportado(m.UniqueId, m.Name, m.MaterialClass, r, g, b,
             m.Transparency / 100.0, Math.Min(m.Shininess / 128.0, 1.0),
             Patron(doc, m.SurfaceForegroundPatternId), Patron(doc, m.CutForegroundPatternId),
             ExportadorApariencia.Trama(doc, m.SurfaceForegroundPatternId), ExportadorApariencia.Trama(doc, m.CutForegroundPatternId),
-            textura, nombreTextura);
+            textura, nombreTextura, mapaGenerado);
     }
 
     private static string? Patron(Document doc, ElementId id) =>

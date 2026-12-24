@@ -110,7 +110,7 @@ class Textura:
     archivo: str            # ruta en el paquete: textures/<nombre>.<ext>
     ancho: float            # metros
     alto: float
-    giro: float = 0.0       # radianes
+    giro: float = 0.0       # radianes, positivo = horario (como en Revit)
 
     @property
     def nombre(self) -> str:
@@ -123,8 +123,9 @@ class Textura:
         return f"{CARPETA_TEXTURAS}/{self.nombre}{PurePosixPath(self.archivo).suffix}"
 
     def datos(self) -> dict:
+        # Archicad guarda este giro en grados, también horario (medido en AC29: con radianes no se veía ningún giro).
         return {"name": self.nombre, "xSize": round(self.ancho, 6), "ySize": round(self.alto, 6),
-                "rotationAngle": round(self.giro, 9)}
+                "rotationAngle": round(math.degrees(self.giro) % 360, 6)}
 
 
 @dataclass
@@ -157,6 +158,8 @@ class PlanAtributos:
     texturas: list[Textura] = field(default_factory=list)              # imágenes de las superficies nuevas
     # Materiales del plugin ya creados: se les pone la trama y la imagen si aún no las tienen.
     completar: list[Apariencia] = field(default_factory=list)
+    # Superficies que cambiaron de imagen: nombre con que se quedó la vieja (lo llena completar_apariencia).
+    apartadas: list[str] = field(default_factory=list)
 
     @property
     def hay_cambios(self) -> bool:
@@ -368,7 +371,21 @@ def _textura(m: dict, plan: PlanAtributos) -> Textura | None:
                  "la superficie lleva solo el color.")
         if aviso not in plan.avisos:
             plan.avisos.append(aviso)
+    elif m.get("proceduralMap"):
+        aviso = (f"El dibujo de \"{m['name']}\" ({m['proceduralMap']}) lo calcula Revit y no es una imagen: "
+                 "la superficie lleva solo el color.")
+        if aviso not in plan.avisos:
+            plan.avisos.append(aviso)
     return None
+
+
+def _otra_imagen(leida: dict, quiere: Textura) -> bool:
+    """¿La superficie de Archicad lleva otra imagen, otro tamaño u otro giro que el paquete?"""
+    giro = (leida.get("rotationAngle") or 0) - math.degrees(quiere.giro)
+    return (leida.get("name") != quiere.nombre
+            or abs((leida.get("xSize") or 0) - quiere.ancho) > 1e-6
+            or abs((leida.get("ySize") or 0) - quiere.alto) > 1e-6
+            or abs(math.remainder(giro, 360)) > 1e-4)
 
 
 # --- compuestos --------------------------------------------------------------------------
@@ -723,9 +740,7 @@ def _cambios_apariencia(c, plan: PlanAtributos):
             h = trama(a.relleno_superficie)
             quiere = h["attributeId"]["guid"].upper() if h else None
             tex = s.get("texture") or {}
-            imagen = a.textura is not None and (tex.get("name") != a.textura.nombre
-                                                or abs((tex.get("xSize") or 0) - a.textura.ancho) > 1e-6
-                                                or abs((tex.get("ySize") or 0) - a.textura.alto) > 1e-6)
+            imagen = a.textura is not None and _otra_imagen(tex, a.textura)
             quiere = quiere if quiere and quiere != actual else None
             if quiere or imagen:
                 superficies.append((a, s, quiere, imagen))
@@ -756,6 +771,44 @@ def filtrar_completar(c, plan: PlanAtributos) -> None:
                       or any(n and _clave(n) in por_crear for n in (a.relleno, a.relleno_superficie))]
 
 
+SUFIJO_ANTERIOR = " (imagen anterior)"
+
+
+def _apartar(c, leidas: list[dict]) -> tuple[dict[str, str], list[str]]:
+    """Archicad no cambia la imagen de una superficie que ya tiene otra: al sobrescribirla conserva el archivo viejo
+    (Tapir 1.7.1 modifica el atributo leído, con su ubicación de imagen dentro). La superficie vieja se queda con otro
+    nombre, por si alguien la usó a mano, y la nueva se crea con el nombre de siempre.
+    Devuelve ({clave del nombre: nombre con que se quedó}, errores)."""
+    if not leidas:
+        return {}, []
+    ocupados = {_clave(h["name"]) for h in leer_cabeceras(c, ("Surface",))["Surface"]}
+    datos = []
+    for s in leidas:
+        nombre, i = s["name"] + SUFIJO_ANTERIOR, 2
+        while _clave(nombre) in ocupados:
+            nombre, i = f"{s['name']}{SUFIJO_ANTERIOR[:-1]} {i})", i + 1
+        ocupados.add(_clave(nombre))
+        datos.append(_reescribir(s) | {"name": nombre})
+    r = c.tapir("CreateSurfaces", {"surfaceDataArray": datos, "overwriteExisting": True})
+    errores = _errores(r, [s["name"] for s in leidas])
+    quedan = {_clave(h["name"]) for h in leer_cabeceras(c, ("Surface",))["Surface"]}
+    return {_clave(s["name"]): d["name"] for s, d in zip(leidas, datos) if _clave(s["name"]) not in quedan}, errores
+
+
+def _pasar_materiales(c, cambio: dict[int, int]) -> list[str]:
+    """Los materiales de construcción que usaban la superficie apartada pasan a la nueva (índice viejo → nuevo)."""
+    if not cambio:
+        return []
+    ids = [{"attributeId": h["attributeId"]} for h in leer_cabeceras(c, ("BuildingMaterial",))["BuildingMaterial"]]
+    leidos = c.tapir("GetBuildingMaterials", {"attributeIds": ids})["buildingMaterials"]
+    datos = [_reescribir(m) | {"cutSurfaceIndex": cambio[m["cutSurfaceIndex"]]} for m in leidos
+             if isinstance(m, dict) and "error" not in m and m.get("cutSurfaceIndex") in cambio]
+    if not datos:
+        return []
+    r = c.tapir("CreateBuildingMaterials", {"buildingMaterialDataArray": datos, "overwriteExisting": True})
+    return _errores(r, [d["name"] for d in datos])
+
+
 def completar_apariencia(c, plan: PlanAtributos, carpeta: Path | None = None) -> tuple[list[str], list[str]]:
     """Materiales del plugin de importaciones anteriores: les pone la trama de corte, la trama 3D y la imagen que
     trae el paquete si aún no las tienen. Lo demás de cada atributo se relee y se conserva.
@@ -768,7 +821,10 @@ def completar_apariencia(c, plan: PlanAtributos, carpeta: Path | None = None) ->
                                                if img}.values()), carpeta)
     errores += fallos
     con_imagen = {t.nombre for t in hechas}
-    datos = []
+    apartadas, fallos = _apartar(c, [s for a, s, _q, imagen in superficies if imagen and a.textura.nombre in con_imagen
+                                     and (s.get("texture") or {}).get("name") not in (None, "", a.textura.nombre)])
+    errores += fallos
+    datos, nuevas, cambio = [], [], {}
     for a, s, quiere, imagen in superficies:
         d = _reescribir(s)
         hay = False
@@ -778,13 +834,28 @@ def completar_apariencia(c, plan: PlanAtributos, carpeta: Path | None = None) ->
         if imagen and a.textura.nombre in con_imagen:
             d["texture"] = {**(s.get("texture") or {}), **a.textura.datos()}
             hay = True
-        if hay:
+        if _clave(s["name"]) in apartadas:
+            nuevas.append((s, {k: v for k, v in d.items() if k != "attributeId"}))
+        elif hay:
             datos.append(d)
+    if nuevas:
+        r = c.tapir("CreateSurfaces", {"surfaceDataArray": [d for _s, d in nuevas]})
+        errores += _errores(r, [d["name"] for _s, d in nuevas])
+        indices = {_clave(h["name"]): int(h["index"]) for h in leer_cabeceras(c, ("Surface",))["Surface"]}
+        fallidas = [s for s, _d in nuevas if _clave(s["name"]) not in indices]
+        if fallidas:            # sin la nueva, la vieja recupera su nombre: la próxima importación vuelve a intentarlo
+            c.tapir("CreateSurfaces", {"surfaceDataArray": [_reescribir(s) for s in fallidas], "overwriteExisting": True})
+        cambio = {int(s["index"]): indices[_clave(s["name"])] for s, _d in nuevas if s not in fallidas}
+        errores += _pasar_materiales(c, cambio)
+        actualizados += [s["name"] for s, _d in nuevas if s not in fallidas]
+        plan.apartadas = [apartadas[_clave(s["name"])] for s, _d in nuevas if s not in fallidas]
     if datos:
         r = c.tapir("CreateSurfaces", {"surfaceDataArray": datos, "overwriteExisting": True})
         errores += _errores(r, [d["name"] for d in datos])
         actualizados += [d["name"] for d in datos]
-    datos = [_reescribir(m) | {"cutFillIndex": indice} for m, indice in materiales]
+    datos = [_reescribir(m) | {"cutFillIndex": indice}
+             | ({"cutSurfaceIndex": cambio[m["cutSurfaceIndex"]]} if m.get("cutSurfaceIndex") in cambio else {})
+             for m, indice in materiales]
     if datos:
         r = c.tapir("CreateBuildingMaterials", {"buildingMaterialDataArray": datos, "overwriteExisting": True})
         errores += _errores(r, [d["name"] for d in datos])

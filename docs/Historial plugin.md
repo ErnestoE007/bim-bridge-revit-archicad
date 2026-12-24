@@ -1,6 +1,6 @@
 # Historial del plugin BIM Bridge · Revit 2026 → Archicad 29
 
-Última actualización: 30 de octubre de 2026 (revisiones de las hojas).
+Última actualización: 23 de diciembre de 2026 (texturas y tramas iguales a Revit).
 
 Este documento resume todo lo que se ha hecho en el puente que pasa un modelo de Revit 2026 a Archicad 29: para qué
 sirve, cómo se usa, qué se construyó en cada etapa, qué se probó en tu equipo, qué limitaciones se encontraron y qué
@@ -459,6 +459,33 @@ emparejando los pisos por número de orden, no por altura, y el archivo del vín
 en CIMIENTOS o en 2.1 cae en el piso de debajo a su altura real. Reimportado: 0 errores, pilares de -3,65 a 6,00 m,
 vigas del Nivel 3 a 6,00 m. Los archivos viejos quedaron en «_anterior desfasado 15-nov».
 
+### Texturas y tramas iguales a Revit · 23-dic-2026
+
+La imagen de un material se ve ahora en Archicad como en Revit, también cuando en Revit está retocada:
+
+- **Brillo, mezcla con el color (atenuación de la imagen), tinte, inversión y desplazamiento**: Archicad no tiene esos
+  ajustes, así que el plugin los aplica a una copia de la imagen. La imagen original no se toca. Hay una copia por
+  cada combinación distinta. Muchos materiales de la biblioteca de Autodesk traen el brillo rebajado (por ejemplo,
+  los bloques de hormigón de Casa Larrea, al 86,5 %) y hasta ahora llegaban más claros.
+- **Giro**: se enviaba en radianes y Archicad lo espera en grados, por lo que ninguna imagen salía girada. Corregido.
+- **Cambiar la imagen de un material ya importado**: Archicad se quedaba con la imagen vieja aunque decía que la había
+  cambiado. Ahora se crea la superficie de nuevo con su nombre de siempre, los materiales pasan a usarla y la vieja
+  queda como «… (imagen anterior)», por si la pusiste a mano en algún elemento. El informe la nombra.
+- **Dibujos que calcula Revit** (madera, ruido, cuadros…): no son una imagen y no pueden viajar. El informe avisa de
+  cada material y la superficie lleva solo su color.
+
+Pruebas, siempre en copias (carpeta «Pruebas texturas»):
+- 11 muros de prueba, uno por ajuste, medidos en Revit: el color calculado queda a 3 niveles de 255 como mucho. En
+  Archicad, los 11 comparados a la vista con la imagen de Revit: mismos ajustes, mismo sentido de giro.
+- Tramas de Casa Larrea (diagonal de los bloques, 60x120, 29x120 y 60x60) y una de prueba con corrimiento: las líneas
+  de Archicad caen encima de las que define Revit en escala, ángulo y corrimiento.
+- Casa Larrea: 0 errores; al importar otra vez no cambia ningún material.
+- Caso Patrón: 0 errores y ningún material cambia la segunda vez. Se probó sin la etapa de planos: al abrir el plano
+  A-101 de «Caso Patron.pln», Archicad se queda esperando sin fin, incluso en una copia sin importar nada. Los otros
+  tres planos abren bien. Causa sin averiguar; no depende de las texturas.
+
+Límites: el relieve no viaja, y Archicad decide en qué punto de cada muro empieza el dibujo.
+
 ---
 
 ## 4. Limitaciones encontradas (no dependen del plugin)
@@ -499,9 +526,9 @@ hueco en muro y el patinillo están duplicados (ID 168507/168788 y 168514/168795
 
 Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío:
 
-- **Lado Archicad (Python):** 334 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
+- **Lado Archicad (Python):** 339 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
   viabilidad (P4 a P25).
-- **Lado Revit (C#):** 132 pruebas.
+- **Lado Revit (C#):** 144 pruebas.
 
 Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\spikes\`.
 

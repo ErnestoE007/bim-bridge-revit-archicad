@@ -84,17 +84,18 @@
         "shininess": { "type": "number", "minimum": 0, "maximum": 1 },
         "surfaceForegroundPattern": { "type": ["string", "null"] },
         "cutForegroundPattern": { "type": ["string", "null"] },
+        "proceduralMap": { "description": "El color de la apariencia es un dibujo que calcula Revit (damero, ruido, madera…), sin imagen que copiar.", "type": "string" },
         "textureName": { "description": "Archivo de la imagen de la apariencia, aunque no se encontrara en el equipo.", "type": ["string", "null"] },
         "surfacePattern": { "description": "Geometría del patrón de superficie (surfaceForegroundPattern).", "$ref": "#/$defs/trama" },
         "cutPattern": { "description": "Geometría del patrón de corte (cutForegroundPattern).", "$ref": "#/$defs/trama" },
         "texture": {
-          "description": "Imagen de la apariencia, copiada en el paquete, con su tamaño real.",
+          "description": "Imagen de la apariencia, copiada en el paquete, con su tamaño real. Ya lleva aplicados el tinte, la mezcla con el color, el brillo y el desplazamiento de Revit.",
           "type": "object",
           "properties": {
             "file": { "type": "string", "pattern": "^textures/" },
             "width": { "type": "number", "exclusiveMinimum": 0 },
             "height": { "type": "number", "exclusiveMinimum": 0 },
-            "rotation": { "description": "Radianes.", "type": "number" }
+            "rotation": { "description": "Radianes; positivo = horario, como en Revit.", "type": "number" }
           },
           "required": ["file", "width", "height"],
           "additionalProperties": false

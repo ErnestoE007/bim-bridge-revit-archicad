@@ -552,6 +552,9 @@ def _atributos(c, prep: Preparacion, informe: Informe) -> str:
     for nombre in actualizados:
         informe.agregar("updated", "Atributos", "Material de una importación anterior: ahora con la trama y la imagen "
                         "de Revit.", name=nombre, command="CreateSurfaces")
+    for nombre in plan.apartadas:
+        informe.agregar("updated", "Atributos", "Es la superficie de antes, con la imagen vieja. Se conserva por si la pusiste a "
+                        "mano en algún elemento; si no, puedes borrarla.", name=nombre, command="CreateSurfaces")
     for fallo in fallos:
         informe.agregar("error", "Atributos", fallo)
     for fallo in atributos.comprobar(c, plan, prep.capas_necesarias):

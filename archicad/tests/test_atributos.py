@@ -62,12 +62,20 @@ class ArchicadFalso:
             tipo, clave = crear[comando]
             ids = []
             for datos in parametros[clave]:
-                existente = next((h for h in self.attrs[tipo] if h["name"] == datos["name"]), None)
+                guid = (datos.get("attributeId") or {}).get("guid") if parametros.get("overwriteExisting") else None
+                existente = next((h for h in self.attrs[tipo] if h["attributeId"]["guid"] == guid), None) or \
+                    next((h for h in self.attrs[tipo] if h["name"] == datos["name"]), None)
                 if existente is not None and parametros.get("overwriteExisting") and tipo in ("Layer", "Surface",
                                                                                                "BuildingMaterial"):
                     existente.update({k: datos[k] for k in ("isHidden", "isLocked") if k in datos})
                     if tipo == "Surface":
+                        # Como Archicad: la superficie que ya tiene una imagen se queda con esa.
+                        antes = (self.superficies.get(existente["attributeId"]["guid"]) or {}).get("texture")
                         self.superficies[existente["attributeId"]["guid"]] = dict(datos)
+                        if antes and "texture" in datos:
+                            datos["texture"] = {**datos["texture"], "name": antes["name"]}
+                            self.superficies[existente["attributeId"]["guid"]] = dict(datos)
+                        existente["name"] = datos["name"]
                     if tipo == "BuildingMaterial":
                         self.materiales[existente["attributeId"]["guid"]] = dict(datos)
                     ids.append({"attributeId": existente["attributeId"]})
@@ -242,6 +250,54 @@ def test_imagen_no_encontrada_en_revit_se_avisa(caso_patron):
     plan = _plan(caso_patron, ArchicadFalso())
     assert not plan.texturas
     assert any("Yeso fino.png" in a and "solo el color" in a for a in plan.avisos)
+
+
+def test_dibujo_generado_por_revit_se_avisa(caso_patron):
+    plan = _plan(caso_patron, ArchicadFalso())
+    assert any("Lana mineral" in a and "ruido" in a and "solo el color" in a for a in plan.avisos)
+
+
+def test_cambiar_solo_el_giro_o_la_imagen_actualiza_la_superficie(caso_patron):
+    falso = ArchicadFalso()
+    atributos.aplicar(falso, _plan(caso_patron, falso), caso_patron_carpeta())
+    yeso = next(h for h in falso.attrs["Surface"] if h["name"] == "RVT - Yeso")["attributeId"]["guid"]
+    textura = _material(caso_patron, "Yeso")["texture"]
+
+    textura["rotation"] = 2 * math.pi       # una vuelta entera es el mismo giro
+    plan = _plan(caso_patron, falso)
+    atributos.filtrar_completar(falso, plan)
+    assert not plan.completar
+
+    textura["rotation"] = math.pi / 2
+    plan = _plan(caso_patron, falso)
+    atributos.filtrar_completar(falso, plan)
+    assert [a.material for a in plan.completar] == ["RVT - Yeso"]
+    actualizados, errores = atributos.completar_apariencia(falso, plan, caso_patron_carpeta())
+    assert actualizados == ["RVT - Yeso"] and errores == []
+    assert falso.superficies[yeso]["texture"]["rotationAngle"] == 90          # Archicad: grados
+
+
+def test_cambiar_la_imagen_crea_otra_superficie_y_conserva_la_vieja(caso_patron, tmp_path):
+    """Archicad 29 con Tapir 1.7.1 no cambia la imagen de una superficie que ya tiene otra (Casa Larrea, 23-dic-2026)."""
+    falso = ArchicadFalso()
+    atributos.aplicar(falso, _plan(caso_patron, falso), caso_patron_carpeta())
+    vieja = next(h for h in falso.attrs["Surface"] if h["name"] == "RVT - Yeso")
+    textura = _material(caso_patron, "Yeso")["texture"]
+    (tmp_path / "textures").mkdir()
+    (tmp_path / "textures/Yeso_fino_1a2b3c4d.png").write_bytes((caso_patron_carpeta() / textura["file"]).read_bytes())
+    textura["file"] = "textures/Yeso_fino_1a2b3c4d.png"
+
+    plan = _plan(caso_patron, falso)
+    assert [a.material for a in plan.completar] == ["RVT - Yeso"]
+    actualizados, errores = atributos.completar_apariencia(falso, plan, tmp_path)
+    assert actualizados == ["RVT - Yeso"] and errores == []
+    assert vieja["name"] == "RVT - Yeso (imagen anterior)" and plan.apartadas == [vieja["name"]]
+    assert falso.superficies[vieja["attributeId"]["guid"]]["texture"]["name"] == "RVT_Yeso_fino"
+    nueva = next(h for h in falso.attrs["Surface"] if h["name"] == "RVT - Yeso")
+    assert falso.superficies[nueva["attributeId"]["guid"]]["texture"]["name"] == "RVT_Yeso_fino_1a2b3c4d"
+    material = next(h for h in falso.attrs["BuildingMaterial"] if h["name"] == "RVT - Yeso")
+    assert falso.materiales[material["attributeId"]["guid"]]["cutSurfaceIndex"] == nueva["index"]
+    assert not _plan(caso_patron, falso).completar          # la siguiente importación no toca nada
 
 
 def test_materiales_de_antes_reciben_trama_e_imagen_sin_perder_lo_demas(caso_patron):
