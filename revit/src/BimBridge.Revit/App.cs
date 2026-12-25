@@ -23,9 +23,6 @@ public sealed class App : IExternalApplication
             ToolTip = "Comprueba si Archicad 29 y Tapir responden en este equipo (prueba P6).",
         });
 
-        // El modelo de pruebas es para desarrollar el plugin: quien lo instala con el instalador no lo ve.
-        if (Core.Interfaz.Instalacion.Leer(Path.GetDirectoryName(ruta)!).DelInstalador) return Result.Succeeded;
-
         var pruebas = application.CreateRibbonPanel(NombrePestana, "Pruebas");
         pruebas.AddItem(new PushButtonData("BimBridge.CasoPatron", "Construir\nCaso Patrón", ruta, typeof(Commands.ConstruirCasoPatronCommand).FullName)
         {
@@ -35,6 +32,8 @@ public sealed class App : IExternalApplication
         {
             ToolTip = "Añade al Caso Patrón ya construido las tuberías y conductos de prueba (solo eso; no toca lo demás).",
         });
+        // El modelo de pruebas es para desarrollar el plugin: quien lo instala con el instalador no lo ve.
+        pruebas.Visible = !Core.Interfaz.Instalacion.Leer(Path.GetDirectoryName(ruta)!).DelInstalador;
         return Result.Succeeded;
     }
 
