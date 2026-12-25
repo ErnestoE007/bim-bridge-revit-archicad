@@ -1,4 +1,5 @@
 """El cliente nunca envía un payload inválido a Archicad."""
+import http.client
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -6,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import pytest
 
 from bimbridge_ac.cliente import ClienteArchicad
+from bimbridge_ac.diario import SinRespuesta
 from bimbridge_ac.errores import ErrorArchicad, PayloadInvalido
 
 
@@ -94,3 +96,30 @@ def test_error_de_tapir_no_se_silencia(archicad, validador):
 def test_sin_archicad_da_error_claro(validador):
     with pytest.raises(ErrorArchicad, match="sin conexión"):
         ClienteArchicad(puerto=1, timeout=1, validador=validador).api("API.IsAlive")
+
+
+def test_una_lectura_larga_va_por_partes_y_vuelve_entera(monkeypatch):
+    c = ClienteArchicad()
+    enviados = []
+
+    def api(comando, parametros=None):
+        elementos = parametros["addOnCommandParameters"]["elements"]
+        enviados.append(len(elementos))
+        return {"addOnCommandResponse": {"boundingBoxes3D": [
+            {"boundingBox3D": {"xMin": float(int(e["elementId"]["guid"][-12:])), "yMin": 0.0, "zMin": 0.0,
+                               "xMax": 1.0, "yMax": 1.0, "zMax": 1.0}} for e in elementos]}}
+    monkeypatch.setattr(c, "api", api)
+    elementos = [{"elementId": {"guid": f"00000000-0000-4000-8000-{i:012d}"}} for i in range(1201)]
+    cajas = c.tapir("Get3DBoundingBoxes", {"elements": elementos})["boundingBoxes3D"]
+    assert enviados == [500, 500, 201]
+    assert [int(x["boundingBox3D"]["xMin"]) for x in cajas] == list(range(1201))
+
+
+@pytest.mark.parametrize("fallo", [TimeoutError("timed out"), ConnectionResetError("cerrado"),
+                                   http.client.RemoteDisconnected("cerrado sin contestar")])
+def test_si_archicad_no_contesta_el_error_llega_al_informe(monkeypatch, fallo):
+    def urlopen(*_a, **_k):
+        raise fallo
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    with pytest.raises(SinRespuesta, match="GetStories.*sin conexión con Archicad"):
+        ClienteArchicad().tapir("GetStories")

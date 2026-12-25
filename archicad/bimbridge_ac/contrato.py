@@ -18,7 +18,7 @@ from datetime import datetime
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
-from . import VERSION_ESQUEMA, _jsonschema
+from . import VERSION_ESQUEMA, _compilado, _jsonschema
 from .errores import ContratoInvalido, Problema
 
 
@@ -72,7 +72,25 @@ def validador_de(nombre_esquema: str) -> Draft202012Validator:
     return Draft202012Validator(esquemas[nombre_esquema], registry=registro, format_checker=FORMATOS)
 
 
+def _es_fecha_hora_valida(valor: object) -> bool:
+    try:
+        return _es_fecha_hora(valor)
+    except ValueError:
+        return False
+
+
+@lru_cache(maxsize=None)
+def _rapido(nombre_esquema: str) -> _compilado.Prueba | None:
+    _, esquemas = _registro()
+    esquema = esquemas.get(nombre_esquema)
+    return None if esquema is None else _compilado.compilar(esquema, documentos=esquemas,
+                                                            formatos={"date-time": _es_fecha_hora_valida})
+
+
 def problemas_de(nombre_esquema: str, documento: object) -> list[Problema]:
+    rapido = _rapido(nombre_esquema)
+    if rapido is not None and rapido(documento):
+        return []
     return _jsonschema.problemas(validador_de(nombre_esquema), documento)
 
 

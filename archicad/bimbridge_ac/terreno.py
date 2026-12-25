@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from . import losas
 from .atributos import _clave, leer_cabeceras
 from .configuracion import Configuracion
+from .diario import pendiente
 from .estado_mapeo import EstadoMapeo
 from .mobiliario import piso_del_cuerpo
 from .muros import _error, _id, _lote, piso_para, pisos_de
@@ -188,7 +189,7 @@ def aplicar(c, plan: PlanTerreno) -> list[Resultado]:
         piso, _ = piso_para(r.plan.nivel, 0.0, pisos)
         r.cota_piso = piso.cota
         datos.append(payload_malla(r.plan, piso.indice, piso.cota))
-    for r, item in zip(pendientes, _lote(c, "CreateMeshes", "meshesData", datos, "elements")):
+    for r, item in zip(pendientes, _lote(c, "CreateMeshes", "meshesData", datos, "elements", [pendiente(r.plan) for r in pendientes])):
         if (e := _error(item)) is not None:
             r.errores.append(f"CreateMeshes: {e}")
             r.guid = None
@@ -197,7 +198,7 @@ def aplicar(c, plan: PlanTerreno) -> list[Resultado]:
     creados = [r for r in pendientes if r.guid]
     con_capa = [r for r in creados if _clave(r.plan.capa) in capas]
     for r in creados:
-        if r not in con_capa:
+        if _clave(r.plan.capa) not in capas:
             r.avisos.append(f"No encuentro la capa «{r.plan.capa}».")
     for r, item in zip(con_capa, _lote(c, "SetDetailsOfElements", "elementsWithDetails",
                                        [{"elementId": {"guid": r.guid}, "details": {"layerIndex": capas[_clave(r.plan.capa)]}}

@@ -362,14 +362,21 @@ public partial class AsistenteExportar : Window, IProgresoExportacion
         (resultado.Ok ? BotonSiguiente : BotonAtras).Focus();
     }
 
+    private readonly Stopwatch _ultimoRespiro = new();
+
     public void Avanzar(int etapa, double porcentaje, string estado)
     {
         var fila = _modelo.Progreso[etapa];
         fila.Porcentaje = porcentaje;
         fila.Estado = estado;
         // La API de Revit solo funciona en este hilo: se deja respirar a la ventana entre lotes
-        // para que pinte el progreso y atienda el botón Cancelar.
-        Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));
+        // para que pinte el progreso y atienda el botón Cancelar. Como mucho diez veces por segundo (y al acabar cada
+        // etapa): en un modelo de miles de elementos, pintar cada aviso cuesta más que leerlo.
+        if (!_ultimoRespiro.IsRunning || _ultimoRespiro.ElapsedMilliseconds >= 100 || porcentaje >= 100)
+        {
+            Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));
+            _ultimoRespiro.Restart();
+        }
         if (_modelo.CancelacionPedida) throw new OperationCanceledException();
     }
 

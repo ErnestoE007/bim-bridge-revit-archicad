@@ -1,6 +1,6 @@
 # Historial del plugin BIM Bridge · Revit 2026 → Archicad 29
 
-Última actualización: 23 de diciembre de 2026 (texturas y tramas iguales a Revit).
+Última actualización: 25 de diciembre de 2026 (exportar varios archivos y modelos grandes).
 
 Este documento resume todo lo que se ha hecho en el puente que pasa un modelo de Revit 2026 a Archicad 29: para qué
 sirve, cómo se usa, qué se construyó en cada etapa, qué se probó en tu equipo, qué limitaciones se encontraron y qué
@@ -486,6 +486,22 @@ Pruebas, siempre en copias (carpeta «Pruebas texturas»):
 
 Límites: el relieve no viaja, y Archicad decide en qué punto de cada muro empieza el dibujo.
 
+### Exportar varios archivos y modelos grandes · 25-dic-2026 (falta probarlo en tu equipo)
+
+- **Botón nuevo:** Revit 2026 → pestaña **BIM Bridge** → panel **Archicad** → **Exportar varios archivos**. Eliges los
+  archivos (o una carpeta entera) y el perfil, y puedes cambiar qué categorías se exportan. El plugin los abre uno por
+  uno, los exporta y los cierra sin guardar. Si uno falla, sigue con los demás y al final dice cuáles salieron y cuáles no.
+- Si vuelves a pulsar Exportar, repite solo los que fallaron. En cada fila hay un botón para importar ese paquete en
+  Archicad (la importación sigue siendo de uno en uno).
+- **Importación cortada:** si se cierra a la mitad, la siguiente continúa sin repetir lo que ya se había creado. Antes se
+  repetía la etapa que estaba en marcha. En vistas y Planos no siempre se puede saber: en ese caso lo avisa.
+- **Más rápida:** con un paquete de 20 007 elementos y un Archicad simulado, el trabajo propio del plugin bajó de unos 160 s a
+  24 s, y a 12 s cuando no hay cambios. El tiempo que tarda Archicad en crear los elementos no está contado: eso
+  solo se puede medir en tu equipo.
+- **Botón de pruebas nuevo:** panel **Pruebas** → **Hacer modelo grande**: guarda una copia y repite el edificio hasta
+  pasar de 20 000 elementos.
+- Lo que hay que comprobar en tu equipo está en `docs\comprobar_varios_archivos.md`.
+
 ---
 
 ## 4. Limitaciones encontradas (no dependen del plugin)
@@ -526,9 +542,9 @@ hueco en muro y el patinillo están duplicados (ID 168507/168788 y 168514/168795
 
 Cada cambio se comprueba con pruebas que corren solas, en tu equipo y en el mío:
 
-- **Lado Archicad (Python):** 339 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
+- **Lado Archicad (Python):** 387 pruebas, con un Archicad simulado que imita lo medido en las pruebas de
   viabilidad (P4 a P25).
-- **Lado Revit (C#):** 144 pruebas.
+- **Lado Revit (C#):** 161 pruebas.
 
 Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\spikes\`.
 
@@ -538,7 +554,7 @@ Las pruebas de viabilidad y sus resultados están en `Aplicacion - Plugin\docs\s
 
 | Etapa | Qué hará |
 |---|---|
-| Modelos grandes | Casa Larrea probada (≈370 elementos). Falta uno de más de 20 000 elementos. |
+| Modelos grandes | Casa Larrea probada (≈370 elementos). Preparada la prueba de más de 20 000 elementos; falta hacerla en tu equipo. |
 | Entrega final | Un solo instalador para cualquier computadora, manual y venta por suscripción. |
 | Prueba con usuarios | Que 3 personas de tu oficina exporten, importen y lean el informe sin ayuda. |
 

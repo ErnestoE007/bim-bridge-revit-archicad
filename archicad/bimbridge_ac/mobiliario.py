@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from . import losas
 from .atributos import _clave, leer_cabeceras
 from .configuracion import Configuracion
+from .diario import pendiente
 from .estado_mapeo import EstadoMapeo
 from .muros import FormaPlan, _error, _id, _lote, caja_malla, cuerpo_forma, piso_para, pisos_de
 
@@ -165,8 +166,9 @@ def planificar(modelo: dict, config: Configuracion, biblioteca: set[str], estado
                            f"{n} {'ejemplar va' if n == 1 else 'ejemplares van'} como Forma con su cuerpo exacto. "
                            "Corrige el mapeo en Revit (paso 2 de Exportar a Archicad).")
     if estado is not None:
+        categorias = _categorias(elementos)
         for uid, entrada in estado.entradas.items():
-            if (entrada["category"] in _categorias(elementos) and uid not in actuales
+            if (entrada["category"] in categorias and uid not in actuales
                     and entrada["archicadGuid"].upper() in vivos):
                 plan.eliminados.append((uid, entrada["archicadGuid"]))
     for _uid, nombre, motivo in plan.omitidos:
@@ -248,7 +250,7 @@ def aplicar(c, plan: PlanMobiliario) -> list[Resultado]:
     formas = [r for r in pendientes if isinstance(r.plan, FormaPlan)]
     datos = [{"basePoint": {"x": 0.0, "y": 0.0, "z": 0.0}, "floorIndex": piso(r), "body": cuerpo_forma(r.plan.malla)}
              for r in formas]
-    for r, item in zip(formas, _lote(c, "CreateMorphs", "morphsData", datos, "elements")):
+    for r, item in zip(formas, _lote(c, "CreateMorphs", "morphsData", datos, "elements", [pendiente(r.plan) for r in formas])):
         if (e := _error(item)) is not None:
             r.errores.append(f"CreateMorphs: {e}")
             r.guid = None
@@ -257,7 +259,7 @@ def aplicar(c, plan: PlanMobiliario) -> list[Resultado]:
 
     objetos = [r for r in pendientes if isinstance(r.plan, ObjetoPlan)]
     for r, item in zip(objetos, _lote(c, "CreateObjects", "objectsData", [payload_objeto(r.plan, piso(r)) for r in objetos],
-                                      "elements")):
+                                      "elements", [pendiente(r.plan) for r in objetos])):
         if (e := _error(item)) is not None:
             r.errores.append(f"CreateObjects: {e}")
             r.guid = None
@@ -270,7 +272,7 @@ def aplicar(c, plan: PlanMobiliario) -> list[Resultado]:
     creados = [r for r in pendientes if r.guid]
     con_capa = [r for r in creados if _clave(r.plan.capa) in capas]
     for r in creados:
-        if r not in con_capa:
+        if _clave(r.plan.capa) not in capas:
             r.avisos.append(f"No encuentro la capa «{r.plan.capa}».")
     for r, item in zip(con_capa, _lote(c, "SetDetailsOfElements", "elementsWithDetails",
                                        [{"elementId": {"guid": r.guid}, "details": {"layerIndex": capas[_clave(r.plan.capa)]}}

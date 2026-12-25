@@ -81,6 +81,8 @@ class Preparacion:
     # Qué elemento de Archicad salió de cada elemento de Revit (para no duplicar al repetir).
     estado: EstadoMapeo | None = None
     ruta_estado: Path | None = None
+    # Lo que no se pudo aclarar de una importación anterior que se cortó.
+    avisos_corte: list[str] = field(default_factory=list)
 
     @property
     def secciones(self) -> list[Seccion]:
@@ -221,10 +223,12 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
         estado = EstadoMapeo.cargar(destino, documento)
     if estado is not None:
         info_proyecto.quitar_ya_creados(plan_info, estado)
-    if estado and estado.entradas:
+    avisos_corte: list[str] = []
+    if estado and (estado.entradas or estado.diario.abiertos):
         # GetElementsByType solo ve la ventana de delante: con un Plano o un Alzado delante, lo ya importado parecería
         # borrado y se intentaría crear otra vez (y fallaría). Se pone una planta delante antes de mirar qué sigue vivo.
         vistas.abrir_planta(c)
+        avisos_corte = estado.diario.recuperar(c)
     plan_muros = muros.PlanMuros()
     if (modelo.get("elements") or {}).get("walls"):
         plan_muros = muros.planificar(modelo, config, muros.leer_favoritos(c), plan_atributos.compuesto_de,
@@ -307,7 +311,7 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
     return Preparacion(ruta, paquete, requisitos, plan_pisos, omitidos, geo_actual, geo_payload, plan_info,
                        plan_atributos, capas_necesarias, plan_muros, plan_aberturas, plan_losas, plan_estructura,
                        plan_escaleras, plan_zonas, plan_mobiliario, plan_instalaciones, plan_terreno, plan_propiedades,
-                       plan_vistas, plan_anotaciones, plan_planos, estado=estado, ruta_estado=destino, plan_ifc=plan_ifc,
+                       plan_vistas, plan_anotaciones, plan_planos, estado=estado, ruta_estado=destino, avisos_corte=avisos_corte, plan_ifc=plan_ifc,
                        plan_opciones=opciones.planificar(modelo),
                        plan_vinculos=vinculos.planificar(modelo, ruta, proyecto, estado,
                                                          vinculos.leer_vivos(c) if estado and estado.entradas else set()),
@@ -356,6 +360,19 @@ def importar(c, prep: Preparacion, informe: Informe, avance: Avance | None = Non
     # Archicad no deja crear ni cambiar bien elementos en capas ocultas o bloqueadas (depende de la combinación de capas
     # puesta): se abren todas mientras dura la importación y luego quedan como estaban.
     vistas.abrir_planta(c)          # los elementos del modelo solo se crean con una planta delante
+    for aviso in prep.avisos_corte:
+        informe.agregar("skipped", "Importación anterior", aviso,
+                        hint="Mira en Archicad si hay elementos uno encima de otro y borra los que sobren.")
+    # Un vínculo se importa dentro de esta importación, con el mismo cliente y su propio diario.
+    diario_de_fuera = getattr(c, "diario", None)
+    c.diario = prep.estado.diario if prep.estado is not None and prep.ruta_estado is not None else None
+    try:
+        return _importar(c, prep, informe, etapas, avance, cancelado)
+    finally:
+        c.diario = diario_de_fuera
+
+
+def _importar(c, prep: Preparacion, informe: Informe, etapas, avance: Avance, cancelado: Callable[[], bool]) -> bool:
     if prep.proyecto.get("isTeamwork"):
         borrar = [b.guid for b in prep.plan_eliminados.elementos] if prep.plan_eliminados.borrar else []
         for a in eliminados.reservar(c, prep.reservar + borrar):
