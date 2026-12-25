@@ -14,6 +14,7 @@
     { "category": "OST_StructuralColumns", "layer": "Estructura - Columnas" },
     { "category": "OST_StructuralFraming", "layer": "Estructura - Vigas" },
     { "category": "OST_StructuralFoundation", "layer": "Estructura - Cimentación" },
+    { "category": "OST_Rebar", "layer": "Estructura - Armaduras" },
     { "category": "OST_Stairs", "layer": "Escaleras" },
     { "category": "OST_StairsRailing", "layer": "Barandillas" },
     { "category": "OST_Rooms", "layer": "Zonas" },

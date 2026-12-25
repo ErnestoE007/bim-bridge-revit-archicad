@@ -4371,12 +4371,229 @@
     "geometryKey": "mep_5"
    }
   ],
+  "rebars": [
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00008005",
+    "category": "OST_Rebar",
+    "route": "H",
+    "familyName": "Barra de armadura",
+    "typeName": "14 mm",
+    "diameter": 0.014,
+    "style": "standard",
+    "shapeName": "00",
+    "totalLength": 12.48,
+    "reinforcedElementUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001040",
+    "bars": [
+     {
+      "points": [
+       [
+        2.96596,
+        1.87296,
+        0.04
+       ],
+       [
+        2.96596,
+        1.87296,
+        3.16
+       ]
+      ],
+      "offsets": [
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.16108,
+        0.093,
+        0.0
+       ],
+       [
+        0.06808,
+        0.25408,
+        0.0
+       ],
+       [
+        -0.093,
+        0.16108,
+        0.0
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00008006",
+    "category": "OST_Rebar",
+    "route": "H",
+    "familyName": "Barra de armadura",
+    "typeName": "10 mm",
+    "diameter": 0.01,
+    "style": "stirrupTie",
+    "shapeName": "T1",
+    "totalLength": 15.2729,
+    "reinforcedElementUniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001040",
+    "bars": [
+     {
+      "points": [
+       [
+        2.987548,
+        1.871567,
+        0.05
+       ],
+       [
+        3.117452,
+        1.946567,
+        0.05
+       ],
+       [
+        3.128433,
+        1.987548,
+        0.05
+       ],
+       [
+        3.053433,
+        2.117452,
+        0.05
+       ],
+       [
+        3.012452,
+        2.128433,
+        0.05
+       ],
+       [
+        2.882548,
+        2.053433,
+        0.05
+       ],
+       [
+        2.871567,
+        2.012452,
+        0.05
+       ],
+       [
+        2.946567,
+        1.882548,
+        0.05
+       ]
+      ],
+      "offsets": [
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.15
+       ],
+       [
+        0.0,
+        0.0,
+        0.3
+       ],
+       [
+        0.0,
+        0.0,
+        0.45
+       ],
+       [
+        0.0,
+        0.0,
+        0.6
+       ],
+       [
+        0.0,
+        0.0,
+        0.75
+       ],
+       [
+        0.0,
+        0.0,
+        0.9
+       ],
+       [
+        0.0,
+        0.0,
+        1.05
+       ],
+       [
+        0.0,
+        0.0,
+        1.2
+       ],
+       [
+        0.0,
+        0.0,
+        1.35
+       ],
+       [
+        0.0,
+        0.0,
+        1.5
+       ],
+       [
+        0.0,
+        0.0,
+        1.65
+       ],
+       [
+        0.0,
+        0.0,
+        1.8
+       ],
+       [
+        0.0,
+        0.0,
+        1.95
+       ],
+       [
+        0.0,
+        0.0,
+        2.1
+       ],
+       [
+        0.0,
+        0.0,
+        2.25
+       ],
+       [
+        0.0,
+        0.0,
+        2.4
+       ],
+       [
+        0.0,
+        0.0,
+        2.55
+       ],
+       [
+        0.0,
+        0.0,
+        2.7
+       ],
+       [
+        0.0,
+        0.0,
+        2.85
+       ],
+       [
+        0.0,
+        0.0,
+        3.0
+       ]
+      ]
+     }
+    ]
+   }
+  ],
   "skipped": [
    {
     "uniqueId": "3f2a9c1e-5b7d-4e8a-9c0f-1a2b3c4d5e6f-00001063",
-    "category": "OST_Rebar",
-    "reason": "Archicad no modela armaduras de forma nativa.",
-    "manualProcedure": "Exportarlas por IFC desde la interfaz (Fase 17)."
+    "category": "OST_FabricReinforcement",
+    "reason": "Las mallas electrosoldadas no se trasladan.",
+    "manualProcedure": null
    }
   ]
  }

@@ -286,6 +286,17 @@ public sealed class ExportarCommand : IExternalCommand
             progreso.Avanzar(5, 100, "No marcados");
         }
 
+        IReadOnlyList<ArmaduraExportada> varillas = [];
+        if (eleccion.Categorias.Contains(Armaduras.Categoria))
+        {
+            var acero = ExportadorArmaduras.Leer(doc, marco,
+                (hechos, total) => progreso.Avanzar(5, 100.0 * hechos / Math.Max(total, 1), $"{hechos} de {total} armaduras"));
+            varillas = acero.Armaduras;
+            datos = datos with { Omitidos = datos.Omitidos.Concat(acero.Omitidos).ToList() };
+            if (varillas.Count > 0)
+                progreso.Avanzar(5, 100, $"{datos.Columnas.Count} pilares, {datos.Vigas.Count} vigas, {datos.Cimentaciones.Count} cimentaciones, {varillas.Count} armaduras");
+        }
+
         if (CategoriasEscaleras.Any(eleccion.Categorias.Contains))
         {
             progreso.Avanzar(6, 0, "Leyendo…");
@@ -427,12 +438,13 @@ public sealed class ExportarCommand : IExternalCommand
         }
         var modelo = PaqueteProyecto.Modelo(datos);
         Ifc.Anadir(modelo, elementosIfc);
+        Armaduras.Anadir(modelo, varillas);
         PaqueteProyecto.AnadirCategorias(modelo, eleccion.Categorias);
         // Los campos de las tablas viajan siempre, para que los Listados de Archicad los tengan; los calculados, con el
         // valor que muestra Revit en cada fila.
         var elementos = PaqueteParametros.Elementos(modelo);
         var parametros = ExportadorParametros.Leer(doc, elementos, listaBlanca.Con(PaqueteTablas.CamposPorCategoria(tablas)))
-            .Con(calculados).Con(ExportadorFases.Leer(doc, elementos.Select(e => e.UniqueId)));
+            .Con(calculados).Con(Armaduras.Datos(varillas)).Con(ExportadorFases.Leer(doc, elementos.Select(e => e.UniqueId)));
         PaqueteParametros.Anadir(modelo, parametros);
         Fases.Anadir(modelo, ExportadorFases.Nombres(doc));
         Vinculos.Anadir(modelo, vinculos ?? []);
@@ -509,8 +521,10 @@ public sealed class ExportarCommand : IExternalCommand
                     (vistas.Count > 0 ? $"; {vistas.Count} vistas" : "") + (hojas.Count > 0 ? $"; {hojas.Count} planos" : "") + (tablas.Count > 0 ? $"; {tablas.Count} tablas" : "") + $".\n{carpeta}";
         if (datos.Omitidos.Count > 0)
             texto += "\n" + string.Join("\n", datos.Omitidos.Select(o => $"⚠ {NombreCategoria(o.Categoria)} no exportado ({o.UniqueId[^8..]}): {o.Motivo}"));
-        if (armaduras > 0)
-            texto += $"\n⚠ {armaduras} armaduras no se trasladan: Archicad no tiene armado nativo (si las necesitas, van por IFC).";
+        if (varillas.Count > 0)
+            texto += $"\nAcero: {varillas.Count} armaduras con {varillas.Sum(v => v.Cantidad)} varillas ({varillas.Sum(v => v.Peso):N0} kg).";
+        else if (armaduras > 0 && !eleccion.Categorias.Contains(Armaduras.Categoria))
+            texto += $"\n⚠ El modelo tiene {armaduras} armaduras y no las marcaste: marca «armaduras de acero» en el paso 1 si las quieres en Archicad.";
         if (avisos.Count > 0) texto += "\n" + string.Join("\n", avisos.Select(a => "⚠ " + a));
         if (avisosExternos.Count > 0) texto += "\n" + string.Join("\n", avisosExternos.Select(a => "⚠ " + a));
         var externos = vistas.Count(v => v.ArchivoExterno is not null);
@@ -529,6 +543,7 @@ public sealed class ExportarCommand : IExternalCommand
         "OST_StructuralColumns" or "OST_Columns" => "Pilar",
         "OST_StructuralFraming" => "Viga",
         "OST_StructuralFoundation" => "Cimentación",
+        "OST_Rebar" => "Armadura",
         "OST_Stairs" => "Escalera",
         "OST_StairsRailing" => "Barandilla",
         "OST_Rooms" => "Habitación",

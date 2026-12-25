@@ -27,7 +27,7 @@
   {
    "path": "model.json",
    "kind": "model",
-   "sha256": "5bb5b09af88434237537ab526fd41f70639755062dbf1bb67c0a7bb570a27ba4"
+   "sha256": "ae2a9fffe407e67ec3495e6bd057fd3ce0814d3fbe1e9c495d4fcacea19b6ac9"
   },
   {
    "path": "views.json",
@@ -73,6 +73,7 @@
   "familyInstances": 5,
   "genericForms": 1,
   "mep": 5,
+  "rebars": 2,
   "skipped": 1
  }
 }

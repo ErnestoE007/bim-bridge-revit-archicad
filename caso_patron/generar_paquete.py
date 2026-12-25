@@ -524,8 +524,32 @@ def construir() -> dict[str, object]:
     vinculo = {"uniqueId": uid(), "fileName": "Caso Patron - Estructura vecina.rvt", "bimbridgeFile": None,
                "transform": {"origin": p3(30, 0, 0), "basisX": p3(1, 0, 0), "basisY": p3(0, 1, 0), "basisZ": p3(0, 0, 1)}}
 
-    omitidos = [{"uniqueId": uid(), "category": "OST_Rebar", "reason": "Archicad no modela armaduras de forma nativa.",
-                 "manualProcedure": "Exportarlas por IFC desde la interfaz (Fase 17)."}]
+    # --- armado del pilar girado (3, 2): 4 varillas de 14 en las esquinas y estribos de 10 cada 15 cm ---------
+    def en_pilar(x, y, z):
+        c, s = math.cos(math.radians(30)), math.sin(math.radians(30))
+        return [round(3.0 + x * c - y * s, 6), round(2.0 + x * s + y * c, 6), z]
+
+    def armadura(tipo, diametro, estilo, forma, formas_varilla):
+        largo = sum(len(b.get("offsets", [0])) * sum(math.dist(p, q) for p, q in zip(b["points"], b["points"][1:]))
+                    for b in formas_varilla)
+        return {"uniqueId": uid_tardio(), "category": "OST_Rebar", "route": "H", "familyName": "Barra de armadura",
+                "typeName": tipo, "diameter": diametro, "style": estilo, "shapeName": forma,
+                "totalLength": round(largo, 4), "reinforcedElementUniqueId": columnas[0]["uniqueId"], "bars": formas_varilla}
+
+    e0 = en_pilar(-0.093, -0.093, 0.04)
+    esquinas = [en_pilar(sx * 0.093, sy * 0.093, 0.04) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    # El estribo: las cuatro esquinas chaflanadas y los dos extremos separados, como sale de Revit con sus dobleces.
+    r, b = 0.105, 0.03
+    vuelta = [(-r + b, -r), (r - b, -r), (r, -r + b), (r, r - b), (r - b, r), (-r + b, r), (-r, r - b), (-r, -r + b)]
+    armaduras = [
+        armadura("14 mm", 0.014, "standard", "00", [
+            {"points": [e0, [e0[0], e0[1], 3.16]], "offsets": [[round(p[i] - e0[i], 6) for i in range(3)] for p in esquinas]}]),
+        armadura("10 mm", 0.01, "stirrupTie", "T1", [
+            {"points": [en_pilar(x, y, 0.05) for x, y in vuelta], "offsets": [[0.0, 0.0, round(0.15 * i, 4)] for i in range(21)]}]),
+    ]
+
+    omitidos = [{"uniqueId": uid(), "category": "OST_FabricReinforcement",
+                 "reason": "Las mallas electrosoldadas no se trasladan.", "manualProcedure": None}]
 
     model = {
         "schemaVersion": "4.0.0",
@@ -556,7 +580,7 @@ def construir() -> dict[str, object]:
             "walls": muros, "doors": puertas, "windows": ventanas, "openings": huecos, "floors": losas,
             "ceilings": cielos, "roofs": cubiertas, "columns": columnas, "beams": vigas, "foundations": cimentaciones,
             "stairs": escaleras, "railings": barandillas, "rooms": habitaciones, "topography": topo,
-            "familyInstances": muebles, "genericForms": formas, "mep": mep, "skipped": omitidos,
+            "familyInstances": muebles, "genericForms": formas, "mep": mep, "rebars": armaduras, "skipped": omitidos,
         },
     }
 

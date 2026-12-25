@@ -34,7 +34,7 @@ NOMBRES = {
     "OST_Furniture": "muebles", "OST_PlumbingFixtures": "aparatos sanitarios", "OST_GenericModel": "modelos genéricos",
     "OST_PipeCurves": "tuberías", "OST_DuctCurves": "conductos", "OST_SWallRectOpening": "huecos en muro",
     "OST_ShaftOpening": "huecos de patinillo", "OST_FloorOpening": "huecos en suelo", "OST_RvtLinks": "modelos vinculados",
-    "OST_LightingFixtures": "luminarias", "OST_LightingDevices": "interruptores", "OST_ElectricalFixtures": "tomacorrientes",
+    "OST_Rebar": "armaduras", "OST_LightingFixtures": "luminarias", "OST_LightingDevices": "interruptores", "OST_ElectricalFixtures": "tomacorrientes",
     "OST_ElectricalEquipment": "equipos eléctricos", "OST_Sprinklers": "rociadores", "OST_Casework": "mobiliario fijo",
 }
 
