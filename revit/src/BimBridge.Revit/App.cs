@@ -28,12 +28,12 @@ public sealed class App : IExternalApplication
         {
             ToolTip = "Construye en este proyecto el modelo de pruebas de caso_patron\\especificacion.md.",
         });
+        // El modelo de pruebas es para desarrollar el plugin: quien lo instala con el instalador no lo ve.
+        pruebas.Visible = !Core.Interfaz.Instalacion.Leer(Path.GetDirectoryName(ruta)!).DelInstalador;
         pruebas.AddItem(new PushButtonData("BimBridge.Instalaciones", "Añadir\ntuberías", ruta, typeof(Commands.AnadirInstalacionesCommand).FullName)
         {
             ToolTip = "Añade al Caso Patrón ya construido las tuberías y conductos de prueba (solo eso; no toca lo demás).",
         });
-        // El modelo de pruebas es para desarrollar el plugin: quien lo instala con el instalador no lo ve.
-        pruebas.Visible = !Core.Interfaz.Instalacion.Leer(Path.GetDirectoryName(ruta)!).DelInstalador;
         return Result.Succeeded;
     }
 
