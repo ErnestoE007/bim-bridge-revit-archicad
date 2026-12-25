@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Banco de pruebas dentro de Revit 2026: abre COPIAS de modelos, los analiza o los arma y se cierra. No se distribuye. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>BimBridge.Banco</RootNamespace>
+    <AssemblyName>BimBridge.Banco</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2026.0.4" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2026.0.4" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Se compila el código aquí dentro: así convive con el add-in instalado, que Revit carga a la vez. -->
+    <Compile Include="..\..\src\BimBridge.Core\**\*.cs" Exclude="..\..\src\BimBridge.Core\obj\**;..\..\src\BimBridge.Core\bin\**" LinkBase="Core" />
+    <Compile Include="..\..\src\BimBridge.Revit\Armado\*.cs;..\..\src\BimBridge.Revit\Exportacion\ExportadorEstructura.cs;..\..\src\BimBridge.Revit\Exportacion\ExportadorLosas.cs;..\..\src\BimBridge.Revit\Exportacion\Mallas.cs;..\..\src\BimBridge.Revit\Exportacion\Unidades.cs;..\..\src\BimBridge.Revit\GlobalUsings.cs" LinkBase="Revit" />
+  </ItemGroup>
+</Project>

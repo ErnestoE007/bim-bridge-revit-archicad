@@ -1,0 +1,92 @@
+<Window x:Class="BimBridge.Revit.Interfaz.VentanaArmado"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Armar acero" Width="1360" Height="760" MinWidth="900" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" AutomationProperties.Name="Armar acero">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Tema.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="Visible" />
+            <ItemsPanelTemplate x:Key="EnFila">
+                <WrapPanel />
+            </ItemsPanelTemplate>
+            <DataTemplate x:Key="PlantillaCampo">
+                <StackPanel Orientation="Horizontal" Margin="0,0,14,4" ToolTip="{Binding Ayuda}">
+                    <TextBlock Text="{Binding Titulo}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox Width="104" IsEditable="True" VerticalContentAlignment="Center" ItemsSource="{Binding Opciones, Mode=OneTime}"
+                              Text="{Binding Texto, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" SelectionChanged="Elegido"
+                              AutomationProperties.Name="{Binding Titulo}" />
+                </StackPanel>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Window.Style>
+        <StaticResource ResourceKey="Ventana" />
+    </Window.Style>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource Superficie}" BorderBrush="{StaticResource Borde}" BorderThickness="0,0,0,1" Padding="20,14">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Bottom">
+                    <Label Content="_Hormigón f'c (MPa):" Target="{Binding ElementName=Fc}" />
+                    <TextBox x:Name="Fc" Width="60" VerticalContentAlignment="Center" Text="{Binding Fc, ValidatesOnExceptions=True}" />
+                    <Label Content="_Acero fy (MPa):" Target="{Binding ElementName=Fy}" Margin="16,0,0,0" />
+                    <TextBox x:Name="Fy" Width="60" VerticalContentAlignment="Center" Text="{Binding Fy, ValidatesOnExceptions=True}" />
+                    <Label Content="_Largo de la varilla (m):" Target="{Binding ElementName=Comercial}" Margin="16,0,0,0"
+                           ToolTip="Las vigas más largas se arman con varios trozos traslapados." />
+                    <TextBox x:Name="Comercial" Width="60" VerticalContentAlignment="Center" Text="{Binding LargoVarilla, ValidatesOnExceptions=True}" />
+                </WrapPanel>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Titulo}" Text="Armar acero" />
+                    <TextBlock x:Name="TextoModelo" Style="{StaticResource Suave}" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource Superficie}" BorderBrush="{StaticResource Borde}" BorderThickness="0,1,0,0" Padding="20,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Cancelar" IsCancel="True" Margin="0,0,8,0" />
+                    <Button Content="A_rmar lo marcado" Style="{StaticResource BotonPrincipal}" Click="Armar_Click" IsEnabled="{Binding PuedeArmar}" />
+                </StackPanel>
+                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0" Text="{Binding Total}" AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+        </Border>
+        <StackPanel DockPanel.Dock="Bottom" Margin="20,0,20,12">
+            <ScrollViewer MaxHeight="64" VerticalScrollBarVisibility="Auto" Visibility="{Binding HayOmitidos, Converter={StaticResource Visible}}">
+                <TextBlock Style="{StaticResource Suave}" TextWrapping="Wrap" Text="{Binding TextoOmitidos}" />
+            </ScrollViewer>
+            <TextBlock Style="{StaticResource Suave}" Margin="0,6,0,0" TextWrapping="Wrap"
+                       Text="Lo automático y la revisión usan los mínimos sismorresistentes de ACI 318, sin comprobar cargas. Puedes armar aunque haya avisos. El armado definitivo lo calcula y firma el ingeniero estructural." />
+        </StackPanel>
+        <TabControl x:Name="Pestanas" Margin="20,14,20,8" ItemsSource="{Binding Grupos}" SelectedIndex="0">
+            <TabControl.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Titulo}" Margin="6,3" />
+                </DataTemplate>
+            </TabControl.ItemTemplate>
+            <TabControl.ContentTemplate>
+                <DataTemplate>
+                    <DockPanel Margin="4,10,4,4">
+                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <TextBlock Text="Elige aquí para todas las filas marcadas, o cambia cada fila en la tabla:" Margin="0,0,0,4" />
+                            <ItemsControl ItemsSource="{Binding Principales, Mode=OneTime}" ItemTemplate="{StaticResource PlantillaCampo}" ItemsPanel="{StaticResource EnFila}" Focusable="False" />
+                            <Expander Header="Más opciones" Margin="0,0,0,4" Visibility="{Binding HaySecundarios, Mode=OneTime, Converter={StaticResource Visible}}">
+                                <ItemsControl ItemsSource="{Binding Secundarios, Mode=OneTime}" ItemTemplate="{StaticResource PlantillaCampo}" ItemsPanel="{StaticResource EnFila}" Margin="0,6,0,0" Focusable="False" />
+                            </Expander>
+                            <WrapPanel>
+                                <Label Content="Recubrimiento (cm):" />
+                                <TextBox Width="60" VerticalContentAlignment="Center" Text="{Binding Recubrimiento, ValidatesOnExceptions=True}" AutomationProperties.Name="Recubrimiento (cm)" />
+                                <Button Content="Re_calcular marcadas" Margin="16,0,0,0" Click="Proponer_Click"
+                                        ToolTip="Vuelve a calcular las filas marcadas con lo elegido arriba y borra lo escrito a mano en ellas." />
+                                <Button Content="Marcar _todas / ninguna" Margin="8,0,0,0" Click="Marcar_Click" />
+                            </WrapPanel>
+                        </StackPanel>
+                        <DataGrid ItemsSource="{Binding Filas}" RowStyle="{StaticResource FilaMapeo}" RowHeight="NaN" MinRowHeight="28"
+                                  FrozenColumnCount="2" DataContextChanged="Tabla_Cambia" Loaded="Tabla_Carga" AutomationProperties.Name="Armado de cada grupo de elementos iguales" />
+                    </DockPanel>
+                </DataTemplate>
+            </TabControl.ContentTemplate>
+        </TabControl>
+    </DockPanel>
+</Window>

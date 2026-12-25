@@ -16,7 +16,7 @@ public static class ExportadorEstructura
         IReadOnlyDictionary<string, MallaExportada> Geometrias, IReadOnlyList<OmitidoExportado> Omitidos, int Armaduras);
 
     /// <summary>Puntos del cuerpo (m, en el origen elegido) y su volumen (m³).</summary>
-    private sealed record Cuerpo(IReadOnlyList<Punto3> Puntos, double Volumen);
+    internal sealed record Cuerpo(IReadOnlyList<Punto3> Puntos, double Volumen);
 
     /// <param name="categorias">OST_StructuralColumns, OST_Columns, OST_StructuralFraming y OST_StructuralFoundation, las marcadas.</param>
     public static Resultado Leer(Document doc, MarcoOrigen marco, IReadOnlySet<string> categorias, Action<int, int>? avance = null)
@@ -78,7 +78,7 @@ public static class ExportadorEstructura
 
     // --- pilares -----------------------------------------------------------------------------------
 
-    private static ColumnaExportada Columna(Document doc, FamilyInstance fi, string categoria, MarcoOrigen marco,
+    internal static ColumnaExportada Columna(Document doc, FamilyInstance fi, string categoria, MarcoOrigen marco,
         Dictionary<string, MallaExportada> geometrias)
     {
         var abajo = doc.GetElement(fi.get_Parameter(BuiltInParameter.FAMILY_BASE_LEVEL_PARAM)?.AsElementId() ?? fi.LevelId) as Level
@@ -313,7 +313,7 @@ public static class ExportadorEstructura
     // --- geometría ---------------------------------------------------------------------------------
 
     /// <summary>Cuerpo de la familia antes de uniones y recortes, colocado en el modelo.</summary>
-    private static Cuerpo CuerpoOriginal(FamilyInstance fi, MarcoOrigen marco)
+    internal static Cuerpo CuerpoOriginal(FamilyInstance fi, MarcoOrigen marco)
     {
         var opciones = new Options { DetailLevel = ViewDetailLevel.Fine };
         var solidos = Mallas.Solidos(fi.GetOriginalGeometry(opciones)).ToList();

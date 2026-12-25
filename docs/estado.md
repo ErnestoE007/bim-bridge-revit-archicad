@@ -444,3 +444,28 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
   ángulo 30°, corrimiento y trazos.
 - Abierto: `ChangeWindow` al plano A-101 de Caso Patron.pln no vuelve (> 9 min, Archicad ocupando un núcleo), también
   en una copia recién hecha. A-201, A-501 y A-601 abren en 1 s.
+
+
+## Armado de acero en Revit · probado en tu equipo (24-dic-2026)
+- Botones «Armar acero» y «Planilla de hierros» (pestaña BIM Bridge, panel Estructura). `BimBridge.Core/Armado`: una clase
+  `TipoArmado` por elemento (campos, propuesta, revisión, barras y mallas en el marco del cuerpo); `ArmadoModelo` agrupa
+  iguales y alimenta la ventana, que saca pestañas, listas y columnas de los campos. `BimBridge.Revit/Armado`:
+  `LectorArmado` (medidas, apoyos, zapata y columna vecinas), `ConstructorArmado`, `ArmadorModelo`, `PlanillaHierros`.
+- Añadir un elemento nuevo = otra clase en `TipoArmado.Todos` y su lectura en `LectorArmado`.
+- Mínimos sismorresistentes de ACI 318, el valor más estricto donde depende de la carga. NO comprueba cargas. Ni ACI ni
+  NEC-SE-HM están contrastadas con el documento: no se pudieron leer esos capítulos.
+- Lo elegido se guarda en Comentarios («BIM Bridge · armado de <clase> · d=16; …»). Se avisa si incumple, pero deja armar. El
+  acero ajeno solo se reemplaza si se marca la fila, con confirmación.
+- Losas y muros: armadura por área. El resto: `Rebar.CreateFromCurves` con `BarTerminationsData`.
+- `doc.Regenerate()` después de cada elemento: sin él, el fallo interno de la malla de un muro dejó con largo 0 TODAS las
+  varillas de la transacción (planilla a 0 kg). No poner `REBAR_SYSTEM_LAYOUT_RULE` en la armadura por área.
+- Elementos repetidos en el mismo sitio o tapados del todo por otro (volumen 0 tras unir) no se arman y se listan.
+- `UnitTypeId.General` no admite precisión en las tablas: usar `UnitTypeId.Fixed`.
+- Banco: `revit/tests/BimBridge.Revit.Banco` (sin WPF, compila sin Revit). `BIMBRIDGE_BANCO=tarea|modelo|salida`; tareas
+  analizar, armar, armar-extras, revisar. Trabaja siempre sobre una copia.
+- Prueba (24-dic): copia de Casa Larrea más losas, muros, columna redonda y escalera: 1.000 elementos armados dos veces con
+  valores distintos, 0 errores, relectura igual en todos; peso de Revit a menos de un 5 % del calculado. 15 nervios fuera por
+  repetidos o tapados. En la ventana: cambiar el Ø de abajo de 30 vigas ya armadas solo cambió ese dato. Pruebas C#: 186.
+  Después de la prueba grande cambió la piel de las vigas (se parte a 12 m) y cambiar un Ø en lo ya armado.
+- Límites: sin columnas inclinadas, elementos curvos ni zapatas escalonadas; los traslapos de columna se dibujan en la misma
+  posición que la varilla de abajo; sin estribos dentro de la zapata. La armadura no viaja todavía a Archicad.

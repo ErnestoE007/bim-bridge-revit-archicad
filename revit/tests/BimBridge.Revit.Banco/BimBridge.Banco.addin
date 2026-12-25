@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>BIM Bridge · banco de pruebas</Name>
+    <Assembly>E:\Proyectos\Plugin Revit y Archicad\Revit a Archicad\Prueba armado\banco\BimBridge.Banco.dll</Assembly>
+    <AddInId>0D0E5B0B-6A0C-4C56-9C0F-3B9A6B7E2A11</AddInId>
+    <FullClassName>BimBridge.Banco.Banco</FullClassName>
+    <VendorId>BIMB</VendorId>
+    <VendorDescription>Pruebas automáticas, solo en el equipo de desarrollo</VendorDescription>
+  </AddIn>
+</RevitAddIns>
