@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import configurar  # noqa: E402
 
 INCLUIDO = b"MZ tapir 1.7.1"
-VERSIONES = {INCLUIDO: (1, 7, 1), b"MZ viejo": (1, 5, 0), b"MZ nuevo": (3, 1, 0), b"MZ 1.7.0": (1, 7, 0)}
+VERSIONES = {INCLUIDO: (1, 7, 1), b"MZ viejo": (1, 5, 0), b"MZ nuevo": (3, 1, 0), b"MZ 1.7.2": (1, 7, 2), b"MZ 1.7.0": (1, 7, 0)}
 
 
 class EquipoFalso(configurar.Equipo):
@@ -113,7 +113,8 @@ def test_tapir_del_usuario_se_respeta(raiz, equipo, tmp_path):
     assert equipo.de_usuarios[0].exists()
 
 
-@pytest.mark.parametrize("contenido, aviso", [(b"MZ viejo", "hace falta el 1.7.0"), (b"MZ nuevo", "más nuevo que el probado")])
+@pytest.mark.parametrize("contenido, aviso", [(b"MZ viejo", "hace falta el 1.7.0"), (b"MZ nuevo", "más nuevo que el probado"),
+                                              (b"MZ 1.7.2", "más nuevo que el probado")])
 def test_tapir_ajeno_de_otra_version_se_avisa_y_no_se_toca(raiz, equipo, contenido, aviso):
     ajeno = poner(archicad(equipo) / "TapirAddOn_AC29_Win.apx", contenido)
     r, _ = configurar.instalar(raiz, equipo)
@@ -149,3 +150,8 @@ def test_un_fallo_con_archicad_no_impide_revit(raiz, equipo, monkeypatch):
                                         ("Archicad 30", False), ("BIMx 29", False), ("Archicad 290", False)])
 def test_reconoce_archicad_29(nombre, es):
     assert configurar.es_archicad(nombre) is es
+
+
+def test_version_de_un_tapir_sin_recurso_de_version():
+    assert configurar.version_por_dentro(b"MZ\x001.0.2\x001.7.1\x001.5.10\x00otra 1.9.9") == "1.7.1"
+    assert configurar.version_por_dentro(b"MZ") is None

@@ -38,8 +38,9 @@ Para sacar una versión nueva, sube `<Version>` en `BimBridge.Revit.csproj`. La 
 
 ## Límites
 
-- **Tapir 2.0 o posterior**: sus respuestas cambian respecto a la 1.7.1 y nuestros validadores las rechazan. El instalador avisa y
-  no lo toca. Con Tapir 3.1.0, 21 de las 339 pruebas de Python fallan al regenerar los validadores.
+- **Tapir posterior al 1.7.1**: solo está probado con 1.7.0 y 1.7.1. El instalador avisa y no lo toca. Al regenerar los validadores con
+  las definiciones de Tapir 3.1.0 fallan 21 de las 339 pruebas de Python (también hay fallos con las de 1.7.3, 1.8.0 y 2.0.0). El propio
+  Tapir ofrece actualizarse desde su menú: conviene soportar las versiones nuevas antes de vender.
 - **Varios Archicad abiertos**: se habla siempre con el puerto 19723, el del primero que se abrió.
 - **Firma**: sin certificado, Windows (SmartScreen) y Revit avisan de editor desconocido. Con uno, `BIMBRIDGE_FIRMA` firma todo.
 - **`LICENCIA.txt`** es un borrador sin revisión legal.

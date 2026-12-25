@@ -31,8 +31,8 @@ VERSION_ARCHICAD = "29"
 MANIFIESTO = "BimBridge.addin"
 APARTADO = ".apartado"
 TAPIR_MINIMA = (1, 7, 0)
-# Los validadores de Archicad salen de Tapir 1.7.1: desde la 2.0 sus respuestas cambian y no está probado.
-TAPIR_SIN_PROBAR = (2, 0, 0)
+# Los validadores de Archicad salen de Tapir 1.7.1; las definiciones de la 1.7.3 en adelante ya cambian las respuestas.
+TAPIR_SIN_PROBAR = (1, 7, 2)
 NOMBRES_COMPLEMENTOS = ("Add-Ons", "Extensões", "Doplnky ArchiCADu", "ArchiCAD-laajennukset", "Extensions", "Kiegészítök",
                         "Kiegészítők", "애드온", "Dodatki", "Расширения ArchiCAD", "Extensiones ArchiCAD", "Add-On'lar")
 
@@ -81,7 +81,7 @@ class Equipo:
         return list(dict.fromkeys(rutas))
 
     def version_tapir(self, ruta: Path) -> tuple[int, ...] | None:
-        texto = _version_producto(ruta)
+        texto = _version_producto(ruta) or version_por_dentro(ruta.read_bytes())
         numeros = re.findall(r"\d+", texto or "")
         return tuple(int(n) for n in numeros[:3]) or None
 
@@ -135,6 +135,13 @@ def es_archicad(nombre: str) -> bool:
 
 def es_tapir(ruta: Path) -> bool:
     return re.fullmatch(r"tapiraddon.*\.apx", ruta.name, re.IGNORECASE) is not None
+
+
+def version_por_dentro(datos: bytes) -> str | None:
+    """Antes de la 2.0 los .apx no llevan recurso de versión: solo los textos con la versión de cada comando, y el mayor
+    es el de la publicación (comprobado con los archivos de Archicad 29 de la 1.2.9 a la 1.8.0)."""
+    textos = re.findall(rb"(?<=\0)1\.\d{1,2}\.\d{1,2}(?=\0)", datos)
+    return max(textos, key=lambda x: [int(n) for n in x.split(b".")]).decode() if textos else None
 
 
 def texto_version(v: tuple[int, ...] | None) -> str:
