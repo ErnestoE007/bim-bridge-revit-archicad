@@ -10,6 +10,7 @@ from typing import Literal
 
 from . import VERSION_ESQUEMA
 from .contrato import validar_documento
+from .diario import Diario
 
 # Campos que no cambian el resultado en Archicad y no deben disparar una actualización. Los parámetros los
 # escribe la etapa de propiedades sin rehacer el elemento, y la opción de diseño la pone la suya (opciones.py).
@@ -44,10 +45,18 @@ class EstadoMapeo:
     archicad_project: str | None = None
     entradas: dict[str, dict] = field(default_factory=dict)
     actualizado: str = field(default_factory=_ahora)
+    diario: Diario | None = None         # lo creado desde la última vez que se guardó
 
     # --- persistencia -------------------------------------------------------------
     @classmethod
     def cargar(cls, ruta: Path, document_unique_id: str) -> "EstadoMapeo":
+        estado = cls._leer(ruta, document_unique_id)
+        estado.diario = Diario(ruta.with_suffix(ruta.suffix + ".diario"), estado)
+        estado.diario.leer()
+        return estado
+
+    @classmethod
+    def _leer(cls, ruta: Path, document_unique_id: str) -> "EstadoMapeo":
         if not ruta.exists():
             return cls(document_unique_id)
         doc = json.loads(ruta.read_text(encoding="utf-8"))
@@ -74,6 +83,8 @@ class EstadoMapeo:
         tmp = ruta.with_suffix(ruta.suffix + ".tmp")
         tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
         tmp.replace(ruta)  # escritura atómica: un corte no deja el archivo a medias
+        if self.diario is not None:
+            self.diario.vaciar()
 
     # --- consultas ------------------------------------------------------------------
     def guid_de(self, unique_id: str) -> str | None:

@@ -6,16 +6,21 @@ sin dependencias externas, para que funcione con el Python que tenga el equipo.
 from __future__ import annotations
 
 import json
+import http.client
 import urllib.error
 from collections import deque
 import urllib.request
 from dataclasses import dataclass, field
 
 from . import VERSION_TAPIR_MINIMA
+from .diario import Diario, SinRespuesta
 from .errores import ErrorArchicad
 from .validacion_tapir import ValidadorTapir, validador_por_defecto
 
 PUERTO_POR_DEFECTO = 19723
+# Lecturas con una respuesta por elemento, en el mismo orden.
+LECTURAS_LARGAS = {"GetDetailsOfElements", "Get3DBoundingBoxes", "GetPropertyValuesOfElements"}
+MAX_LECTURA = 500
 
 
 @dataclass
@@ -33,6 +38,8 @@ class ClienteArchicad:
     validar_respuestas: bool = True
     # Solo las últimas llamadas: guardarlas todas retenía en memoria cada malla enviada (cientos de MB en un modelo real).
     historial: deque[LlamadaRegistrada] = field(default_factory=lambda: deque(maxlen=50))
+    # Dónde se anota lo que se va creando, mientras dura una importación (lo pone importacion.importar).
+    diario: Diario | None = None
 
     # --- transporte -------------------------------------------------------------
     def _post(self, cuerpo: dict) -> dict:
@@ -43,8 +50,11 @@ class ClienteArchicad:
         try:
             with urllib.request.urlopen(peticion, timeout=self.timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
-        except urllib.error.URLError as exc:
-            raise ErrorArchicad(cuerpo.get("command", "?"), f"sin conexión con Archicad en el puerto {self.puerto} ({exc.reason})") from exc
+        except (OSError, http.client.HTTPException) as exc:
+            # URLError es un OSError; también lo son agotar el tiempo o que Archicad se cierre a mitad de la respuesta.
+            motivo = getattr(exc, "reason", None) or str(exc) or type(exc).__name__
+            nombre = (cuerpo.get("parameters") or {}).get("addOnCommandId", {}).get("commandName") or cuerpo.get("command", "?")
+            raise SinRespuesta(nombre, f"sin conexión con Archicad en el puerto {self.puerto} ({motivo})") from exc
 
     def api(self, comando: str, parametros: dict | None = None) -> dict:
         """Comando de la API oficial, p. ej. 'API.IsAlive'."""
@@ -60,6 +70,15 @@ class ClienteArchicad:
     # --- Tapir ------------------------------------------------------------------
     def tapir(self, comando: str, parametros: dict | None = None) -> dict:
         """Valida y ejecuta un comando de Tapir. Si el payload no es válido, no se envía."""
+        elementos = (parametros or {}).get("elements")
+        if comando in LECTURAS_LARGAS and isinstance(elementos, list) and len(elementos) > MAX_LECTURA:
+            # Miles de elementos en una sola lectura agotan el tiempo de espera: por partes, y se juntan aquí.
+            juntos: dict = {}
+            for i in range(0, len(elementos), MAX_LECTURA):
+                parte = self.tapir(comando, {**parametros, "elements": elementos[i:i + MAX_LECTURA]})
+                for k, v in parte.items():
+                    juntos[k] = juntos[k] + v if isinstance(v, list) and k in juntos else v
+            return juntos
         self.validador.validar_entrada(comando, parametros)
         registro = LlamadaRegistrada(comando, parametros)
         self.historial.append(registro)

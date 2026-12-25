@@ -20,13 +20,13 @@ namespace BimBridge.Revit.Commands;
 [Transaction(TransactionMode.Manual)]
 public sealed class ExportarCommand : IExternalCommand
 {
-    private static readonly string[] Etapas = ["Proyecto, ubicación y niveles", "Materiales y tipos con capas", "Muros",
+    internal static readonly string[] Etapas = ["Proyecto, ubicación y niveles", "Materiales y tipos con capas", "Muros",
         "Puertas, ventanas y huecos", "Losas, cielos rasos y cubiertas", "Pilares, vigas y cimentaciones", "Escaleras y barandillas",
         "Habitaciones", "Mobiliario y familias", "Tuberías y conductos", "Terreno", "Vistas y planos", "Parámetros", "Escribir el paquete", "Modelos vinculados"];
 
     /// <summary>Lo que no se exporta de un modelo vinculado: sus vistas, planos y tablas, y los vínculos de sus vínculos.</summary>
 
-    private const int EtapaVinculos = 14;
+    internal const int EtapaVinculos = 14;
 
     private static readonly string[] CategoriasAberturas =
         ["OST_Doors", "OST_Windows", "OST_SWallRectOpening", "OST_ShaftOpening", "OST_FloorOpening"];
@@ -165,7 +165,7 @@ public sealed class ExportarCommand : IExternalCommand
     }
 
     /// <summary>Cada vínculo cargado, como paquete propio en links/ dentro del anfitrión ya escrito.</summary>
-    private static string ExportarVinculos(
+    internal static string ExportarVinculos(
         Autodesk.Revit.ApplicationServices.Application app, EleccionExportacion eleccion, IProgresoExportacion progreso,
         string carpeta, ListaBlanca lista, IReadOnlyList<ExportadorVinculos.Vinculo> vinculos, IReadOnlyList<string> avisos,
         IReadOnlyDictionary<string, int> conteosAnfitrion)
@@ -201,10 +201,12 @@ public sealed class ExportarCommand : IExternalCommand
 
     /// <summary>Lee Revit, escribe el paquete en una carpeta temporal y solo al final sustituye el anterior.</summary>
     /// <param name="marcoVinculo">Solo para un modelo vinculado: su marco ya compuesto con el del anfitrión.</param>
-    private static ResultadoExportacion ExportarPaquete(
+    /// <param name="archivo">Nombre del .rvt cuando Revit no lo sabe: un modelo abierto desenlazado del central no tiene
+    /// ruta y su título acaba en «_desenlazado».</param>
+    internal static ResultadoExportacion ExportarPaquete(
         Autodesk.Revit.ApplicationServices.Application app, Document doc, EleccionExportacion eleccion,
         IProgresoExportacion progreso, string carpeta, ListaBlanca listaBlanca, MarcoOrigen? marcoVinculo = null,
-        IReadOnlyList<VinculoExportado>? vinculos = null)
+        IReadOnlyList<VinculoExportado>? vinculos = null, string? archivo = null)
     {
         progreso.Avanzar(0, 10, "Leyendo…");
         var (datosProyecto, avisos, marco) = ExportadorProyecto.Leer(doc, eleccion.Origen, marcoVinculo);
@@ -473,8 +475,8 @@ public sealed class ExportarCommand : IExternalCommand
                 RevitVersion = app.VersionNumber,
                 RevitBuild = app.VersionBuild,
                 Idioma = app.Language.ToString(),
-                Archivo = string.IsNullOrEmpty(doc.PathName) ? doc.Title + ".rvt" : Path.GetFileName(doc.PathName),
-                Titulo = doc.Title,
+                Archivo = archivo ?? (string.IsNullOrEmpty(doc.PathName) ? doc.Title + ".rvt" : Path.GetFileName(doc.PathName)),
+                Titulo = archivo is null ? doc.Title : ListaArchivos.Titulo(archivo),
                 IdDocumento = doc.CreationGUID.ToString(),
                 Colaborativo = doc.IsWorkshared,
                 Fecha = DateTimeOffset.Now,
@@ -605,7 +607,7 @@ public sealed class ExportarCommand : IExternalCommand
         }).GetAwaiter().GetResult();
     }
 
-    private static string? MotivoSinArchicad(Instalacion instalacion, bool archicadVivo)
+    internal static string? MotivoSinArchicad(Instalacion instalacion, bool archicadVivo)
     {
         if (instalacion.GuionImportacion is not { } guion || !File.Exists(guion))
             return "no encuentro la carpeta archicad de BIM Bridge; vuelve a instalar el add-in con -p:Instalar=true";
@@ -615,7 +617,7 @@ public sealed class ExportarCommand : IExternalCommand
     }
 
     /// <summary>Lanza la paleta "Importar desde Revit" de Archicad con el paquete recién exportado.</summary>
-    private static string AbrirEnArchicad(Instalacion instalacion, string paquete)
+    internal static string AbrirEnArchicad(Instalacion instalacion, string paquete)
     {
         var guion = instalacion.GuionImportacion!;
         try

@@ -25,6 +25,7 @@ import unicodedata
 from dataclasses import dataclass, field
 
 from . import tablas, vistas
+from .diario import pendiente
 from .errores import ErrorBimBridge
 from .estado_mapeo import EstadoMapeo
 from .muros import _error, _lote
@@ -329,7 +330,7 @@ def aplicar(c, plan: PlanPlanos, estado: EstadoMapeo) -> list[Resultado]:
                     datos["masterNavigatorItemId"] = maestro["navigatorItemId"]
                 else:
                     datos["masterLayoutName"] = f"Revit {ancho:.0f} x {alto:.0f}"
-                item = c.tapir("CreateLayout", {"layoutsData": [datos]})["databases"][0]
+                item = _lote(c, "CreateLayout", "layoutsData", [datos], "databases", [pendiente(p, tipo="layout")])[0]
                 if _error(item):
                     r.errores.append(f"CreateLayout: {_error(item)}")
                     continue
@@ -371,7 +372,8 @@ def aplicar(c, plan: PlanPlanos, estado: EstadoMapeo) -> list[Resultado]:
             viejos = [rd.plan.anterior["archicadGuid"] for rd in cambiar if rd.plan.anterior is not None]
             if viejos:
                 c.tapir("DeleteElements", {"elements": [{"elementId": {"guid": g}} for g in viejos]})
-            salida = _lote(c, "CreateDrawings", "drawingsData", [rd.plan.datos(rd.vista, r.guid) for rd in cambiar], "elements")
+            salida = _lote(c, "CreateDrawings", "drawingsData", [rd.plan.datos(rd.vista, r.guid) for rd in cambiar], "elements",
+                           [pendiente(rd.plan, tipo="drawing", origen=rd.vista, lugar=f"db:{r.guid.upper()}") for rd in cambiar])
         except ErrorBimBridge as exc:
             for rd in cambiar:
                 rd.errores.append(str(exc))

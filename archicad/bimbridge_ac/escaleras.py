@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from . import losas, muros
 from .atributos import _clave, leer_cabeceras
 from .configuracion import Configuracion
+from .diario import pendiente
 from .estado_mapeo import EstadoMapeo
 from .losas import Bucle
 from .muros import Estructura, FormaPlan, Piso, _error, _id, _lote, piso_para, pisos_de
@@ -339,7 +340,7 @@ def aplicar(c, plan: PlanEscaleras) -> list[Resultado]:
             cota = r.plan.z0 if isinstance(r.plan, TramoPlan) else r.plan.cota
             r.piso, _ = piso_para(r.plan.nivel, cota - float(r.plan.nivel["elevation"]), pisos)
             datos.append(hacer(r.plan, r.piso, compuestos, r.avisos))
-        for r, item in zip(grupo, _lote(c, comando, clave, datos, "elements")):
+        for r, item in zip(grupo, _lote(c, comando, clave, datos, "elements", [pendiente(r.plan) for r in grupo])):
             if (e := _error(item)) is not None:
                 r.errores.append(f"{comando}: {e}")
                 r.guid = None
@@ -350,7 +351,7 @@ def aplicar(c, plan: PlanEscaleras) -> list[Resultado]:
     creados = [r for r in pendientes if r.guid and not r.errores]
     con_capa = [r for r in creados if _clave(r.plan.capa) in capas]
     for r in creados:
-        if r not in con_capa:
+        if _clave(r.plan.capa) not in capas:
             r.avisos.append(f"No encuentro la capa «{r.plan.capa}»: se queda en la capa por defecto.")
     for r, item in zip(con_capa, _lote(c, "SetDetailsOfElements", "elementsWithDetails",
                                        [{"elementId": {"guid": r.guid}, "details": {"layerIndex": capas[_clave(r.plan.capa)]}}

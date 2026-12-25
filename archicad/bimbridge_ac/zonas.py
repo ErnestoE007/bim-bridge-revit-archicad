@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from . import losas
 from .atributos import _clave, leer_cabeceras
 from .configuracion import Configuracion
+from .diario import pendiente
 from .escaleras import _numero
 from .estado_mapeo import EstadoMapeo
 from .losas import Bucle
@@ -210,7 +211,7 @@ def aplicar(c, plan: PlanZonas) -> list[Resultado]:
     for r in pendientes:
         piso, _ = piso_para(r.plan.nivel, float(r.plan.elemento.get("baseOffset") or 0.0), pisos)
         datos.append(payload_zona(r.plan, piso, categorias, r.avisos))
-    for r, item in zip(pendientes, _lote(c, "CreateZones", "zonesData", datos, "elements")):
+    for r, item in zip(pendientes, _lote(c, "CreateZones", "zonesData", datos, "elements", [pendiente(r.plan) for r in pendientes])):
         if (e := _error(item)) is not None:
             r.errores.append(f"CreateZones: {e}")
             r.guid = None
@@ -220,7 +221,7 @@ def aplicar(c, plan: PlanZonas) -> list[Resultado]:
     creados = [r for r in pendientes if r.guid]
     con_capa = [r for r in creados if _clave(r.plan.capa) in capas]
     for r in creados:
-        if r not in con_capa:
+        if _clave(r.plan.capa) not in capas:
             r.avisos.append(f"No encuentro la capa «{r.plan.capa}»: se queda en la capa del favorito.")
     for r, item in zip(con_capa, _lote(c, "SetDetailsOfElements", "elementsWithDetails",
                                        [{"elementId": {"guid": r.guid}, "details": {"layerIndex": capas[_clave(r.plan.capa)]}}

@@ -203,10 +203,10 @@ def test_en_un_apilado_va_al_miembro_de_su_altura(caso_patron):
     alto = miembros[0].get("baseOffset", 0.0) + miembros[0]["height"]
     z = puerta["sillHeight"] + puerta["height"] / 2
     esperado = "G0" if z <= alto else "G1"
-    assert aberturas.muro_anfitrion(a, guid, modelo["elements"]["walls"]) == esperado
+    assert aberturas.muro_anfitrion(a, guid, aberturas.miembros_de_apilados(modelo["elements"]["walls"])) == esperado
     arriba = {**puerta, "sillHeight": alto + 0.2, "height": 0.5}
     a = aberturas.AberturaPlan(arriba, "V", "OST_Windows", apilado, "Capa", None, "crear")
-    assert aberturas.muro_anfitrion(a, guid, modelo["elements"]["walls"]) == "G1"
+    assert aberturas.muro_anfitrion(a, guid, aberturas.miembros_de_apilados(modelo["elements"]["walls"])) == "G1"
 
 
 def test_la_preparacion_lo_describe(paquete):

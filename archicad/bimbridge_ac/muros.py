@@ -26,6 +26,7 @@ from typing import Callable
 
 from .atributos import _clave, leer_cabeceras
 from .configuracion import Configuracion
+from .diario import SinRespuesta, pendiente
 from .errores import ErrorBimBridge
 from .estado_mapeo import EstadoMapeo
 
@@ -577,19 +578,36 @@ def trozos(items: list[dict], max_elementos: int = MAX_ELEMENTOS_LOTE, max_peso:
         yield trozo
 
 
-def _lote(c, comando: str, clave_entrada: str, items: list[dict], clave_salida: str) -> list[dict]:
+def _lote(c, comando: str, clave_entrada: str, items: list[dict], clave_salida: str,
+          registros: list[dict] | None = None) -> list[dict]:
     """Un comando por lotes, en trozos (ver MAX_PESO_LOTE). Si Archicad rechaza un trozo entero, el error vale para
-    cada elemento de ese trozo; los demás siguen."""
+    cada elemento de ese trozo; los demás siguen. Con `registros` (uno por elemento, ver diario.pendiente), lo que se
+    crea queda anotado al momento en el diario: si la importación se corta, la siguiente no lo repite."""
+    diario = getattr(c, "diario", None) if registros is not None else None
     salida_total: list[dict] = []
     for trozo in trozos(items):
         try:
+            numero = None
+            if diario is not None:
+                inicio = len(salida_total)
+                numero = diario.creando(c, comando, registros[inicio:inicio + len(trozo)])
             respuesta = c.tapir(comando, {clave_entrada: trozo})
         except ErrorBimBridge as exc:
+            if numero is not None and not isinstance(exc, SinRespuesta):
+                diario.creados(numero, [])
             salida_total += [{"error": {"code": 0, "message": str(exc)}} for _ in trozo]
             continue
         salida = respuesta.get(clave_salida, [])[:len(trozo)]
         salida_total += salida + [{"error": {"code": 0, "message": "Archicad no devolvió resultado"}}] * (len(trozo) - len(salida))
+        if numero is not None:
+            diario.creados(numero, [_guid_creado(e) for e in salida])
     return salida_total
+
+
+def _guid_creado(item: dict) -> str | None:
+    if _error(item) is not None:
+        return None
+    return next((item[k]["guid"] for k in ("elementId", "navigatorItemId", "databaseId") if k in item), None)
 
 
 def leer_favoritos(c) -> list[str]:
@@ -618,7 +636,8 @@ def aplicar(c, plan: PlanMuros) -> list[Resultado]:
 
     # 1. Muros nuevos.
     nuevos = [r for r in resueltos if r.muro.accion == "crear"]
-    for r, item in zip(nuevos, _lote(c, "CreateWalls", "wallsData", [payload_crear(r) for r in nuevos], "elements")):
+    for r, item in zip(nuevos, _lote(c, "CreateWalls", "wallsData", [payload_crear(r) for r in nuevos], "elements",
+                                    [pendiente(r.muro) for r in nuevos])):
         res = resultados[id(r.muro)]
         if (e := _error(item)) is not None:
             res.errores.append(f"CreateWalls: {e}")
@@ -681,7 +700,8 @@ def _aplicar_formas(c, formas: list[FormaPlan], stories: list[dict], capas: dict
         piso, _ = piso_para(r.plan.nivel, 0.0, pisos)
         datos.append({"basePoint": {"x": 0.0, "y": 0.0, "z": 0.0}, "floorIndex": piso.indice,
                       "body": cuerpo_forma(r.plan.malla)})
-    for r, item in zip(pendientes, _lote(c, "CreateMorphs", "morphsData", datos, "elements")):
+    for r, item in zip(pendientes, _lote(c, "CreateMorphs", "morphsData", datos, "elements",
+                                        [pendiente(r.plan) for r in pendientes])):
         if (e := _error(item)) is not None:
             r.errores.append(f"CreateMorphs: {e}")
             r.guid = None

@@ -19,6 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .diario import pendiente
 from .estado_mapeo import EstadoMapeo
 from .muros import _error, _lote, piso_para, pisos_de
 
@@ -365,7 +366,8 @@ def aplicar(c, plan: PlanVistas) -> list[Resultado]:
             inicio, fin = r.plan.linea
             datos.append({"startCoordinate": inicio, "endCoordinate": fin, "depth": round(r.plan.profundidad, 6),
                           "floorIndex": r.piso, "name": r.plan.nombre_archicad})
-        for r, item in zip(secciones, _lote(c, "CreateSections", "sectionsData", datos, "elements")):
+        for r, item in zip(secciones, _lote(c, "CreateSections", "sectionsData", datos, "elements",
+                                           [pendiente(r.plan, tipo="navigator", es_origen=True) for r in secciones])):
             if (e := _error(item)) is not None:
                 r.errores.append(f"CreateSections: {e}")
             else:
@@ -410,7 +412,8 @@ def aplicar(c, plan: PlanVistas) -> list[Resultado]:
     clonar = [r for r in pendientes if id(r) in origen_item and not r.errores and r.guid is None]
     for r, item in zip(clonar, _lote(c, "CloneProjectMapItemToViewMap", "viewsData",
                                      [{"navigatorItemId": origen_item[id(r)], "parentNavigatorItemId": carpeta_de(r.plan.tipo)}
-                                      for r in clonar], "navigatorItems")):
+                                      for r in clonar], "navigatorItems",
+                                     [pendiente(r.plan, tipo="navigator", origen=r.origen) for r in clonar])):
         if (e := _error(item)) is not None:
             r.errores.append(f"CloneProjectMapItemToViewMap: {e}")
         else:

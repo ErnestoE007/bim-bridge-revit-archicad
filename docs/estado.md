@@ -444,3 +444,19 @@ Las preferencias del asistente quedan en `%AppData%\BimBridge\preferencias.json`
   ángulo 30°, corrimiento y trazos.
 - Abierto: `ChangeWindow` al plano A-101 de Caso Patron.pln no vuelve (> 9 min, Archicad ocupando un núcleo), también
   en una copia recién hecha. A-201, A-501 y A-601 abren en 1 s.
+
+
+## Exportar varios archivos y modelos grandes · sin probar en tu equipo (25-dic-2026)
+- Core: `ListaArchivos` (qué .rvt valen y nombres sin choque) y `VariosModelo` (lista, casillas, bucle, informe .txt que se
+  reescribe tras cada archivo, tiempos por etapa). Revit: `ExportadorVarios` (abre desenlazado, contesta avisos y
+  diálogos, `Close(false)`, comprueba que el .rvt no cambió) y `VentanaVarios`. Usa el mismo `ExportarPaquete` que el asistente.
+- `Diario` (`<estado>.diario`): por cada lote de creación escribe `antes`/`creando`/`creados`. `EstadoMapeo.cargar` lo pasa al
+  estado como pendiente y `guardar` lo vacía. `recuperar` adopta el lote cortado si lo que hay sin dueño en Archicad cuadra
+  exactamente en número; si no cuadra, no toca nada y avisa. Vistas, textos y Planos: solo aviso (GetElementsByType no los ve).
+- `_compilado`: los esquemas pasan a funciones; un «sí» rápido evita jsonschema, un «no» lo decide jsonschema (que da el
+  mensaje). Se usa con Tapir y con schema/v4.
+- `ClienteArchicad`: lecturas de más de 500 elementos por partes; agotar el tiempo o cerrarse Archicad es `SinRespuesta`.
+- Medido en el contenedor con `tools/paquete_grande.py` (20 007 elementos, 15 MB, Archicad simulado, sin su tiempo):
+  vista previa + importación unos 160 s → 24 s; repetir sin cambios 12 s.
+- `ModeloGrandeCommand` (panel Pruebas) hace el .rvt grande. Nunca se ha ejecutado en Revit.
+- Pruebas: Python 387, C# 161. Lo que falta: `docs/comprobar_varios_archivos.md`.

@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 
 from .atributos import _clave, leer_cabeceras
 from .configuracion import Configuracion
+from .diario import pendiente
 from .errores import ErrorBimBridge
 from .estado_mapeo import EstadoMapeo, huella
 from .muros import Linea, _dist, _error, _id, _lote, _p, linea_desde_archicad, pisos_de
@@ -316,8 +317,18 @@ def leer_muros(c, guids: list[str]) -> dict[str, MuroArchicad]:
     return salida
 
 
-def muro_anfitrion(a: AberturaPlan, guid_muros: dict[str, str], muros_paquete: list[dict]) -> str | None:
-    """GUID del muro de Archicad que aloja la abertura. En un apilado, el miembro a la altura de su centro."""
+def miembros_de_apilados(muros_paquete: list[dict]) -> dict[str, list[dict]]:
+    """UniqueId de cada muro apilado → sus miembros."""
+    apilados: dict[str, list[dict]] = {}
+    for m in muros_paquete:
+        if padre := m.get("stackedParentUniqueId"):
+            apilados.setdefault(padre, []).append(m)
+    return apilados
+
+
+def muro_anfitrion(a: AberturaPlan, guid_muros: dict[str, str], apilados: dict[str, list[dict]]) -> str | None:
+    """GUID del muro de Archicad que aloja la abertura. En un apilado, el miembro a la altura de su centro.
+    `apilados`: ver miembros_de_apilados."""
     uid = a.anfitrion["uniqueId"]
     if a.anfitrion.get("kind") != "Stacked":
         return guid_muros.get(uid)
@@ -327,8 +338,7 @@ def muro_anfitrion(a: AberturaPlan, guid_muros: dict[str, str], muros_paquete: l
         z = (min(zs) + max(zs)) / 2 - a.anfitrion.get("baseOffset", 0.0)
     else:
         z = e["sillHeight"] + e["height"] / 2 - a.anfitrion.get("baseOffset", 0.0)
-    miembros = [m for m in muros_paquete if m.get("stackedParentUniqueId") == uid]
-    for m in sorted(miembros, key=lambda m: m.get("baseOffset", 0.0)):
+    for m in sorted(apilados.get(uid, []), key=lambda m: m.get("baseOffset", 0.0)):
         if m.get("baseOffset", 0.0) - TOLERANCIA <= z <= m.get("baseOffset", 0.0) + m["height"] + TOLERANCIA:
             return guid_muros.get(m["uniqueId"])
     return None
@@ -352,12 +362,12 @@ def aplicar(c, plan: PlanAberturas, modelo: dict, guid_muros: dict[str, str]) ->
     pendientes = [r for r in resultados if r.accion != "sin_cambios"]
     if not pendientes:
         return resultados
-    muros_paquete = (modelo.get("elements") or {}).get("walls", [])
+    apilados = miembros_de_apilados((modelo.get("elements") or {}).get("walls", []))
     niveles = {n["uniqueId"]: n for n in modelo.get("levels", [])}
 
     anfitriones: dict[int, str] = {}
     for r in pendientes:
-        guid = muro_anfitrion(r.plan, guid_muros, muros_paquete)
+        guid = muro_anfitrion(r.plan, guid_muros, apilados)
         if guid is None:
             r.errores.append("Su muro no se creó en Archicad: no hay dónde ponerla.")
         else:
@@ -395,7 +405,7 @@ def aplicar(c, plan: PlanAberturas, modelo: dict, guid_muros: dict[str, str]) ->
     creados = [r for r in listos if r.guid and not r.errores and not r.plan.es_hueco]
     con_capa = [r for r in creados if _clave(r.plan.capa) in capas]
     for r in creados:
-        if r not in con_capa:
+        if _clave(r.plan.capa) not in capas:
             r.avisos.append(f"No encuentro la capa «{r.plan.capa}»: se queda en la capa por defecto.")
     for r, item in zip(con_capa, _lote(c, "SetDetailsOfElements", "elementsWithDetails",
                                        [{"elementId": {"guid": r.guid}, "details": {"layerIndex": capas[_clave(r.plan.capa)]}}
@@ -406,7 +416,7 @@ def aplicar(c, plan: PlanAberturas, modelo: dict, guid_muros: dict[str, str]) ->
 
 
 def _crear(c, grupo: list[Resultado], comando: str, clave: str, datos: list[dict]) -> None:
-    for r, item in zip(grupo, _lote(c, comando, clave, datos, "elements")):
+    for r, item in zip(grupo, _lote(c, comando, clave, datos, "elements", [pendiente(r.plan) for r in grupo])):
         if (e := _error(item)) is not None:
             r.errores.append(f"{comando}: {e}")
             r.guid = None

@@ -22,10 +22,11 @@ from dataclasses import dataclass, field
 
 from . import vistas
 from .atributos import _clave, leer_cabeceras
+from .diario import pendiente
 from .errores import ErrorArchicad
 from .estado_mapeo import EstadoMapeo
 from .losas import Bucle
-from .muros import piso_para, pisos_de
+from .muros import _lote, piso_para, pisos_de
 
 ETIQUETA = "Anotaciones"
 TOLERANCIA = 0.001
@@ -357,8 +358,9 @@ def aplicar(c, plan: PlanAnotaciones, estado: EstadoMapeo, modelo: dict) -> list
             clave = {"CreateTexts": "textsData", "CreateLabels": "labelsData", "CreateLineElements": "linesData",
                      "CreateArcs": "arcsData", "CreateHatches": "hatchesData",
                      "CreatePolylines": "polylinesData"}[comando]
-            respuesta = c.tapir(comando, {clave: [_datos(r.plan, piso, rellenos) for r in lote]})
-            for r, e in zip(lote, respuesta.get("elements", [])):
+            salida = _lote(c, comando, clave, [_datos(r.plan, piso, rellenos) for r in lote], "elements",
+                           [pendiente(r.plan, tipo="annotation", lugar=lugar) for r in lote])
+            for r, e in zip(lote, salida):
                 if "elementId" in e:
                     r.guid = e["elementId"]["guid"]
                 else:

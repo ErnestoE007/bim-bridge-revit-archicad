@@ -12,7 +12,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from . import _jsonschema
+from . import _compilado, _jsonschema
 from .errores import ComandoDesconocido, PayloadInvalido, Problema
 
 RUTA_ESQUEMAS = Path(__file__).with_name("generado") / "tapir_esquemas.json"
@@ -41,6 +41,7 @@ class ValidadorTapir:
         _corregir(self._defs)
         self._comandos: dict = datos["comandos"]
         self._cache: dict[tuple[str, str], Draft202012Validator | None] = {}
+        self._rapidos: dict[tuple[str, str], _compilado.Prueba | None] = {}
 
     @property
     def comandos(self) -> list[str]:
@@ -67,6 +68,14 @@ class ValidadorTapir:
                 self._cache[clave] = Draft202012Validator(completo)
         return self._cache[clave]
 
+    def _cumple(self, comando: str, lado: str, dato: object) -> bool:
+        """Comprobación rápida. False también cuando no se sabe: entonces decide jsonschema, que además dice qué falla."""
+        clave = (comando, lado)
+        if clave not in self._rapidos:
+            self._rapidos[clave] = _compilado.compilar(self._info(comando)[lado], self._defs)
+        prueba = self._rapidos[clave]
+        return prueba is not None and prueba(dato)
+
     def problemas_entrada(self, comando: str, parametros: object) -> list[Problema]:
         validador = self._validador(comando, "entrada")
         if validador is None:
@@ -75,7 +84,7 @@ class ValidadorTapir:
             return [Problema("", f"{comando} no admite parámetros")]
         if parametros is None:
             parametros = {}
-        return _jsonschema.problemas(validador, parametros)
+        return [] if self._cumple(comando, "entrada", parametros) else _jsonschema.problemas(validador, parametros)
 
     def validar_entrada(self, comando: str, parametros: object) -> None:
         """Lanza PayloadInvalido si los parámetros no cumplen el esquema de Tapir."""
@@ -85,7 +94,9 @@ class ValidadorTapir:
 
     def problemas_salida(self, comando: str, respuesta: object) -> list[Problema]:
         validador = self._validador(comando, "salida")
-        return [] if validador is None else _jsonschema.problemas(validador, respuesta)
+        if validador is None or self._cumple(comando, "salida", respuesta):
+            return []
+        return _jsonschema.problemas(validador, respuesta)
 
     def comprobar_esquemas(self) -> list[str]:
         """Comprueba que los esquemas son JSON Schema válidos; devuelve los que no lo son.
