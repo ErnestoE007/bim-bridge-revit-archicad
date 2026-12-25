@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import fnmatch
 import json
+import os
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,7 +18,24 @@ ARCHIVOS = {
     "materials": "materials.json",
 }
 
-CARPETA_POR_DEFECTO = Path(__file__).resolve().parents[2] / "config"
+RAIZ = Path(__file__).resolve().parents[2]
+MARCA_INSTALADOR = "instalado.json"
+
+
+def carpeta_por_defecto(raiz: Path = RAIZ) -> Path:
+    """config/ del repositorio; con el instalador, la del usuario (%AppData%\\BimBridge\\config).
+
+    La carpeta instalada es de solo lectura, así que cada usuario tiene la suya: se le copian los archivos de
+    fábrica que le falten y nunca se pisan los que ya tiene. Es la misma regla que `Instalacion` en Revit.
+    """
+    if not (raiz / MARCA_INSTALADOR).exists():
+        return raiz / "config"
+    carpeta = Path(os.environ["APPDATA"]) / "BimBridge" / "config"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    for origen in (raiz / "config").glob("*.json"):
+        if not (carpeta / origen.name).exists():
+            shutil.copyfile(origen, carpeta / origen.name)
+    return carpeta
 
 
 @dataclass
@@ -58,7 +77,8 @@ class Configuracion:
         return list(dict.fromkeys(w["common"] + w["byCategory"].get(categoria, [])))
 
 
-def cargar_configuracion(carpeta: Path = CARPETA_POR_DEFECTO) -> Configuracion:
+def cargar_configuracion(carpeta: Path | None = None) -> Configuracion:
+    carpeta = carpeta or carpeta_por_defecto()
     datos = {}
     for clave, archivo in ARCHIVOS.items():
         ruta = carpeta / archivo

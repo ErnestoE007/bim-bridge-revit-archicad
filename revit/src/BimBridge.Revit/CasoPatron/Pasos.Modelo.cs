@@ -257,7 +257,10 @@ internal static partial class Pasos
         var p2 = cx.Nivel("Planta 2");
         var muro = Wall.Create(cx.Doc, L(0, 0, 0, -4), cx.Tipo("ladrillo25"), p2.Id, M(3.0), 0, false, false);
         cx.Registrar("muro-unido", muro);
+#if !REVIT2025
+        // La API de Revit 2025 no une muros a cubiertas: allí el muro del modelo de pruebas queda sin unir.
         muro.AddAttachment(cx.Elemento<FootPrintRoof>("cubierta-cuatro-aguas").Id, AttachmentLocation.Top);
+#endif
     }
 
     internal static void Estructura(Contexto cx)

@@ -1,0 +1,23 @@
+﻿BIM Bridge incluye estos componentes de terceros. Todos permiten el uso y la distribución comercial.
+El texto completo de cada licencia está en la carpeta «licencias».
+
+Tapir Archicad Add-On 1.7.1 · Licencia MIT · Copyright (c) 2024 Enzyme APD
+  https://github.com/ENZYME-APD/tapir-archicad-automation
+  Se incluye sin cambios. Parte de la búsqueda de Archicad del instalador está adaptada de su instalador.
+
+Python 3.13.17 · Licencia PSF · Copyright (c) 2001 Python Software Foundation
+  https://www.python.org/
+  Sin las herramientas de desarrollo. Incluye OpenSSL (Apache 2.0), libffi (MIT), bzip2, zlib, xz/liblzma, SQLite
+  (dominio público), expat (MIT), mpdecimal (BSD) y código distribuible de Microsoft Visual C++. Sus licencias están en Python.txt.
+
+attrs · Licencia MIT · https://github.com/python-attrs/attrs
+jsonschema · Licencia MIT · https://github.com/python-jsonschema/jsonschema
+jsonschema-specifications · Licencia MIT · https://github.com/python-jsonschema/jsonschema-specifications
+referencing · Licencia MIT · https://github.com/python-jsonschema/referencing
+rpds-py · Licencia MIT · https://github.com/crate-py/rpds
+
+El instalador está hecho con NSIS (licencia zlib/libpng; su módulo LZMA, Common Public License 1.0 con excepción
+para instaladores). https://nsis.sourceforge.io/
+
+Revit y Autodesk son marcas de Autodesk, Inc. Archicad y Graphisoft son marcas de Graphisoft SE.
+BIM Bridge es un producto independiente, sin afiliación ni aprobación de ninguna de las dos.
