@@ -72,14 +72,8 @@ public sealed class ConstructorArmado
         var normal = m.OfVector(new XYZ(b.Reparto.X, b.Reparto.Y, b.Reparto.Z));
         var estilo = b.Ganchos ? RebarStyle.StirrupTie : RebarStyle.Standard;
         var tipo = Tipo(b.Diametro);
-        using var remates = new BarTerminationsData(_doc);
-        if (b.Ganchos)
-        {
-            var gancho = Gancho(RebarStyle.StirrupTie, 135);
-            if (!tipo.GetHookPermission(gancho.Id)) tipo.SetHookPermission(gancho.Id, true);
-            (remates.HookTypeIdAtStart, remates.HookTypeIdAtEnd) = (gancho.Id, gancho.Id);
-            (remates.TerminationOrientationAtStart, remates.TerminationOrientationAtEnd) = (RebarTerminationOrientation.Left, RebarTerminationOrientation.Left);
-        }
+        var gancho = b.Ganchos ? Gancho(RebarStyle.StirrupTie, 135) : null;
+        if (gancho is not null && !tipo.GetHookPermission(gancho.Id)) tipo.SetHookPermission(gancho.Id, true);
         List<Curve> curvas = [];
         if (b.Radio > 0)
         {
@@ -91,8 +85,20 @@ public sealed class ConstructorArmado
             curvas.AddRange(b.Puntos.Zip(b.Puntos.Skip(1), (p, q) => (Curve)Line.CreateBound(P(p), P(q))));
             if (b.Cerrado) curvas.Add(Line.CreateBound(P(b.Puntos[^1]), P(b.Puntos[0])));
         }
-        var r = Rebar.CreateFromCurves(_doc, estilo, tipo, e.Elemento, normal, curvas, remates, true, true)
-            ?? throw new InvalidOperationException("Revit no creó la varilla.");
+#if REVIT2025
+        // Revit 2025 aún no tiene BarTerminationsData.
+        var creada = Rebar.CreateFromCurves(_doc, estilo, tipo, gancho, gancho, e.Elemento, normal, curvas,
+            RebarHookOrientation.Left, RebarHookOrientation.Left, true, true);
+#else
+        using var remates = new BarTerminationsData(_doc);
+        if (gancho is not null)
+        {
+            (remates.HookTypeIdAtStart, remates.HookTypeIdAtEnd) = (gancho.Id, gancho.Id);
+            (remates.TerminationOrientationAtStart, remates.TerminationOrientationAtEnd) = (RebarTerminationOrientation.Left, RebarTerminationOrientation.Left);
+        }
+        var creada = Rebar.CreateFromCurves(_doc, estilo, tipo, e.Elemento, normal, curvas, remates, true, true);
+#endif
+        var r = creada ?? throw new InvalidOperationException("Revit no creó la varilla.");
         if (b.Cantidad > 1) r.GetShapeDrivenAccessor().SetLayoutAsFixedNumber(b.Cantidad, Interno(b.Tramo), true, true, true);
         return r;
     }
