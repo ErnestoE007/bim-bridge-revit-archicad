@@ -45,23 +45,70 @@ public sealed record Preferencias
 }
 
 /// <summary>
-/// Dónde está el repositorio de BIM Bridge (config/ y archicad/). Al instalar, la compilación deja
-/// repositorio.txt junto al add-in con esa ruta.
+/// Dónde están config/ y archicad/ de BIM Bridge. Hay dos casos:
+/// <list type="bullet">
+/// <item>Equipo de desarrollo: la compilación deja repositorio.txt junto al add-in con la ruta del repositorio,
+/// y se usa el Python instalado en Windows.</item>
+/// <item>Instalador: el add-in vive en «BIM Bridge\revit\&lt;versión&gt;» y en la carpeta «BIM Bridge» están
+/// instalado.json, archicad\, config\ (los mapeos de fábrica) y python\. Esa carpeta es de solo lectura para el
+/// usuario, así que sus mapeos se guardan en %AppData%\BimBridge\config.</item>
+/// </list>
 /// </summary>
-public sealed record Instalacion(string? Repositorio)
+public sealed record Instalacion(string? Repositorio, bool DelInstalador = false, string? ConfigUsuario = null)
 {
+    /// <summary>Lo pone el instalador en la carpeta «BIM Bridge» (el lado Python busca el mismo archivo).</summary>
+    public const string Marca = "instalado.json";
+
+
     public const string Archivo = "repositorio.txt";
 
     public static Instalacion Leer(string carpetaAddin)
     {
         var ruta = Path.Combine(carpetaAddin, Archivo);
-        if (!File.Exists(ruta)) return new Instalacion((string?)null);
+        if (!File.Exists(ruta))
+        {
+            var raiz = Path.GetFullPath(Path.Combine(carpetaAddin, "..", ".."));
+            return File.Exists(Path.Combine(raiz, Marca))
+                ? new Instalacion(raiz, true, ConfigUsuarioPorDefecto)
+                : new Instalacion((string?)null);
+        }
         var texto = File.ReadAllText(ruta).Trim();
         return new Instalacion(texto.Length > 0 && Directory.Exists(texto) ? texto : null);
     }
 
-    public string? CarpetaConfig => Repositorio is null ? null : Path.Combine(Repositorio, "config");
+    public static string ConfigUsuarioPorDefecto =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BimBridge", "config");
 
+    public string? CarpetaConfig => ConfigUsuario ?? (Repositorio is null ? null : Path.Combine(Repositorio, "config"));
+
+    /// <summary>El instalador lleva el guion ya compilado (.pyc).</summary>
     public string? GuionImportacion =>
-        Repositorio is null ? null : Path.Combine(Repositorio, "archicad", "importar_desde_revit.py");
+        Repositorio is null ? null : Path.Combine(Repositorio, "archicad", "importar_desde_revit" + (DelInstalador ? ".pyc" : ".py"));
+
+    public string Python => DelInstalador ? Path.Combine(Repositorio!, "python", "python.exe") : "py";
+
+    public string ArgumentosPython => DelInstalador ? "" : "-3.11 ";
+
+    /// <summary>
+    /// Copia a la carpeta del usuario los mapeos de fábrica que le falten, sin tocar los que ya tiene.
+    /// Devuelve el problema en una frase, o null.
+    /// </summary>
+    public string? PrepararConfig()
+    {
+        if (ConfigUsuario is null || Repositorio is null) return null;
+        try
+        {
+            Directory.CreateDirectory(ConfigUsuario);
+            foreach (var origen in Directory.EnumerateFiles(Path.Combine(Repositorio, "config"), "*.json"))
+            {
+                var destino = Path.Combine(ConfigUsuario, Path.GetFileName(origen));
+                if (!File.Exists(destino)) File.Copy(origen, destino);
+            }
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return $"No se pudieron preparar tus mapeos en {ConfigUsuario}: {ex.Message}";
+        }
+    }
 }

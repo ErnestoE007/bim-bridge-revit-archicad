@@ -1,7 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Add-in de Revit 2026 (.NET 8). -->
+  <!-- Add-in de Revit. Se elige la versión con -p:VersionRevit=2025|2026|2027 (2026 si no se dice nada).
+       Revit 2025 y 2026 cargan .NET 8; Revit 2027 es .NET 10. -->
   <PropertyGroup>
+    <VersionRevit Condition="'$(VersionRevit)' == ''">2026</VersionRevit>
     <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(VersionRevit)' == '2027'">net10.0-windows</TargetFramework>
+    <!-- La API más antigua de cada versión: así sirve también con las actualizaciones siguientes. -->
+    <ApiRevit Condition="'$(VersionRevit)' == '2025'">2025.0.2</ApiRevit>
+    <ApiRevit Condition="'$(VersionRevit)' == '2026'">2026.0.4</ApiRevit>
+    <ApiRevit Condition="'$(VersionRevit)' == '2027'">2027.0.0</ApiRevit>
+    <DefineConstants>$(DefineConstants);REVIT$(VersionRevit)</DefineConstants>
     <UseWPF>true</UseWPF>
     <!-- Permite compilar (no ejecutar) el add-in en Linux para las pruebas automáticas. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
@@ -9,14 +17,14 @@
     <RootNamespace>BimBridge.Revit</RootNamespace>
     <AssemblyName>BimBridge.Revit</AssemblyName>
     <Version>0.5.0</Version>
-    <!-- Carpeta de add-ins de Revit 2026 para el usuario actual. -->
-    <RevitAddinsDir>$(AppData)\Autodesk\Revit\Addins\2026</RevitAddinsDir>
+    <!-- Carpeta de add-ins de esa versión de Revit para el usuario actual. -->
+    <RevitAddinsDir>$(AppData)\Autodesk\Revit\Addins\$(VersionRevit)</RevitAddinsDir>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Ensamblados de referencia de la API de Revit 2026; no se copian (Revit ya los carga). -->
-    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2026.0.4" ExcludeAssets="runtime" PrivateAssets="all" />
-    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2026.0.4" ExcludeAssets="runtime" PrivateAssets="all" />
+    <!-- Ensamblados de referencia de la API de Revit; no se copian (Revit ya los carga). -->
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(ApiRevit)" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(ApiRevit)" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
@@ -26,6 +34,10 @@
   <ItemGroup>
     <None Include="BimBridge.addin" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <Target Name="ComprobarVersionRevit" BeforeTargets="Restore;CollectPackageReferences;BeforeBuild">
+    <Error Condition="'$(ApiRevit)' == ''" Text="VersionRevit=$(VersionRevit) no está preparada. Usa 2025, 2026 o 2027." />
+  </Target>
 
   <!-- En Windows, "dotnet build -c Debug -p:Instalar=true" copia el add-in a la carpeta de Revit. -->
   <Target Name="InstalarEnRevit" AfterTargets="Build" Condition="'$(Instalar)' == 'true' And '$(OS)' == 'Windows_NT'">

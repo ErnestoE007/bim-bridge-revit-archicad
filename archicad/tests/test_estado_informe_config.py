@@ -111,3 +111,21 @@ def test_generador_es_reproducible(raiz, tmp_path):
     generar_validadores.main(["--destino", str(destino)])
     incluido = raiz / "archicad" / "bimbridge_ac" / "generado" / "tapir_esquemas.json"
     assert json.loads(destino.read_text(encoding="utf-8")) == json.loads(incluido.read_text(encoding="utf-8"))
+
+
+def test_con_el_instalador_los_mapeos_son_del_usuario(raiz, tmp_path, monkeypatch):
+    import shutil
+
+    from bimbridge_ac.configuracion import carpeta_por_defecto
+    monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
+    instalada = tmp_path / "BIM Bridge"
+    shutil.copytree(raiz / "config", instalada / "config")
+    assert carpeta_por_defecto(instalada) == instalada / "config"  # sin la marca del instalador
+
+    (instalada / "instalado.json").write_text("{}", encoding="utf-8")
+    suya = tmp_path / "Roaming" / "BimBridge" / "config"
+    suya.mkdir(parents=True)
+    (suya / "layers.json").write_text("mío", encoding="utf-8")
+    assert carpeta_por_defecto(instalada) == suya
+    assert (suya / "layers.json").read_text(encoding="utf-8") == "mío"
+    assert {f.name for f in suya.iterdir()} == {f.name for f in (raiz / "config").glob("*.json")}

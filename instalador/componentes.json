@@ -1,0 +1,13 @@
+{
+  "python": {
+    "version": "3.13.17",
+    "url": "https://api.nuget.org/v3-flatcontainer/python/3.13.17/python.3.13.17.nupkg",
+    "sha256": "dce409744b088f94c6e37ba41f8100c384c27e029e843237364c602d30d475e5"
+  },
+  "tapir": {
+    "version": "1.7.1",
+    "archivo": "TapirAddOn_AC29_Win.apx",
+    "url": "https://github.com/ENZYME-APD/tapir-archicad-automation/releases/download/1.7.1/TapirAddOn_AC29_Win.apx",
+    "sha256": "a3058c294655540686d2ccfb1bcc42a5e2cda130de6192a5847c1effca3f44c0"
+  }
+}

@@ -49,10 +49,12 @@ public sealed class ExportarCommand : IExternalCommand
         }
 
         var instalacion = Instalacion.Leer(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!);
+        var problemaConfig = instalacion.PrepararConfig();
         var mapeos = instalacion.CarpetaConfig is { } config && Directory.Exists(config) ? Mapeos.Cargar(config) : Mapeos.Vacio();
         var (preferencias, problemaPrefs) = Preferencias.Cargar(Preferencias.RutaPorDefecto);
         var (perfiles, problemaPerfiles) = PerfilesOficina.Cargar(PerfilesOficina.RutaPorDefecto);
         problemaPrefs = problemaPrefs is null ? problemaPerfiles : problemaPerfiles is null ? problemaPrefs : problemaPrefs + "\n" + problemaPerfiles;
+        problemaPrefs = problemaConfig is null ? problemaPrefs : problemaPrefs is null ? problemaConfig : problemaConfig + "\n" + problemaPrefs;
         var modelo = LectorModelo.Leer(doc);
         var archicad = LeerArchicad(modelo);
 
@@ -608,7 +610,7 @@ public sealed class ExportarCommand : IExternalCommand
     private static string? MotivoSinArchicad(Instalacion instalacion, bool archicadVivo)
     {
         if (instalacion.GuionImportacion is not { } guion || !File.Exists(guion))
-            return "no encuentro la carpeta archicad de BIM Bridge; vuelve a instalar el add-in con -p:Instalar=true";
+            return "no encuentro la carpeta archicad de BIM Bridge; vuelve a ejecutar el instalador de BIM Bridge";
         if (!archicadVivo)
             return "Archicad 29 no está abierto";
         return null;
@@ -620,7 +622,7 @@ public sealed class ExportarCommand : IExternalCommand
         var guion = instalacion.GuionImportacion!;
         try
         {
-            Process.Start(new ProcessStartInfo("py", $"-3.11 \"{guion}\" \"{paquete}\"")
+            Process.Start(new ProcessStartInfo(instalacion.Python, $"{instalacion.ArgumentosPython}\"{guion}\" \"{paquete}\"")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
@@ -630,7 +632,7 @@ public sealed class ExportarCommand : IExternalCommand
         }
         catch (Win32Exception ex)
         {
-            return $"⚠ No se pudo abrir la importación en Archicad (py -3.11): {ex.Message}";
+            return $"⚠ No se pudo abrir la importación en Archicad ({instalacion.Python}): {ex.Message}";
         }
     }
 }

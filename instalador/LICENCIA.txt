@@ -1,0 +1,25 @@
+﻿CONTRATO DE LICENCIA DE USUARIO FINAL DE BIM BRIDGE
+
+BORRADOR PENDIENTE DE REVISIÓN POR UN ABOGADO. No usar para vender hasta que esté revisado.
+
+Titular: Julio Ernesto Escobar Noboa («el titular»).
+
+Al instalar o usar BIM Bridge («el programa») aceptas estas condiciones. Si no estás de acuerdo, no lo instales.
+
+1. Licencia. El titular te concede una licencia de uso personal, no exclusiva e intransferible, mientras tu suscripción esté vigente y en el número de equipos que hayas contratado. El programa se licencia, no se vende.
+
+2. Límites. No puedes revenderlo, alquilarlo, sublicenciarlo, retirar sus avisos de autoría ni descompilarlo, salvo en lo que la ley permita aunque este contrato diga lo contrario. Estos límites no afectan a los componentes de terceros, que se rigen por sus propias licencias.
+
+3. Tus modelos. El programa trabaja en tu equipo. No envía tus modelos ni sus datos al titular.
+
+4. Revisa el resultado. El programa convierte información entre aplicaciones distintas y puede haber diferencias. Cada importación genera un informe. Eres responsable de revisar el modelo resultante, sus medidas y sus cantidades antes de usarlo para proyectar, presupuestar o construir. El programa no sustituye el criterio de un profesional. Haz copias de seguridad.
+
+5. Garantía. El programa se entrega como está. En la medida en que la ley lo permita, no se garantiza que funcione sin errores ni que sirva para un fin concreto. No se limitan los derechos que la ley te dé como consumidor.
+
+6. Responsabilidad. En la medida en que la ley lo permita, la responsabilidad total del titular se limita a lo que hayas pagado por la suscripción en los doce meses anteriores, y no cubre pérdidas indirectas, de datos o de beneficios.
+
+7. Componentes de terceros. El programa incluye componentes de terceros con sus propias licencias, detalladas en AVISOS_DE_TERCEROS.txt y en la carpeta «licencias». Python incluye código distribuible de Microsoft: no puedes modificarlo, separarlo del programa para distribuirlo, ni usarlo en sistemas que no sean de Microsoft.
+
+8. Marcas. Revit y Autodesk son marcas de Autodesk, Inc. Archicad y Graphisoft son marcas de Graphisoft SE. BIM Bridge es un producto independiente, sin afiliación, patrocinio ni aprobación de Autodesk ni de Graphisoft. Necesitas tus propias licencias de esos programas.
+
+9. Fin. La licencia termina si dejas de tener una suscripción vigente o incumples este contrato. Entonces debes desinstalar el programa. Los modelos que hayas creado siguen siendo tuyos.
