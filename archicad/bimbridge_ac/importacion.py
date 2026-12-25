@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from . import (aberturas, anotaciones, atributos, capas, eliminados, escaleras, estructura, ifc, info_proyecto, instalaciones, losas, mobiliario, muros,
+from . import (aberturas, anotaciones, armaduras, atributos, capas, eliminados, escaleras, estructura, ifc, info_proyecto, instalaciones, losas, mobiliario, muros,
                opciones, pisos, planos, propiedades, tablas, terreno, ubicacion, vinculos, vistas, zonas)
 from .configuracion import Configuracion, cargar_configuracion
 from .contrato import Paquete, carpeta_de_archivos, leer_paquete, validar_paquete
@@ -23,7 +23,7 @@ from .informe import UMBRAL_CANTIDAD, Informe
 
 ETAPAS = ("Pisos", "Ubicación", "Información del proyecto", "Atributos", "Muros", aberturas.ETIQUETA, losas.ETIQUETA,
           estructura.ETIQUETA, escaleras.ETIQUETA, zonas.ETIQUETA, mobiliario.ETIQUETA, instalaciones.ETIQUETA,
-          terreno.ETIQUETA, eliminados.ETIQUETA, ifc.ETIQUETA, propiedades.ETIQUETA, opciones.ETIQUETA, vistas.ETIQUETA, anotaciones.ETIQUETA, planos.ETIQUETA,
+          terreno.ETIQUETA, eliminados.ETIQUETA, ifc.ETIQUETA, armaduras.ETIQUETA, propiedades.ETIQUETA, opciones.ETIQUETA, vistas.ETIQUETA, anotaciones.ETIQUETA, planos.ETIQUETA,
           vinculos.ETIQUETA)
 
 
@@ -72,6 +72,7 @@ class Preparacion:
     plan_opciones: opciones.PlanOpciones = field(default_factory=opciones.PlanOpciones)
     plan_vinculos: vinculos.PlanVinculos = field(default_factory=vinculos.PlanVinculos)
     plan_ifc: ifc.PlanIfc = field(default_factory=ifc.PlanIfc)
+    plan_armaduras: armaduras.PlanArmaduras = field(default_factory=armaduras.PlanArmaduras)
     plan_eliminados: eliminados.PlanEliminados = field(default_factory=eliminados.PlanEliminados)
     proyecto: dict = field(default_factory=dict)        # GetProjectInfo (Teamwork o no)
     reservar: list[str] = field(default_factory=list)   # GUID que se van a cambiar: se reservan en Teamwork
@@ -107,6 +108,7 @@ class Preparacion:
             Seccion(terreno.ETIQUETA, self.plan_terreno.describir(), list(self.plan_terreno.avisos)),
             Seccion(eliminados.ETIQUETA, self.plan_eliminados.describir(), self.plan_eliminados.avisos),
             Seccion(ifc.ETIQUETA, self.plan_ifc.describir(), list(self.plan_ifc.avisos)),
+            Seccion(armaduras.ETIQUETA, self.plan_armaduras.describir(), list(self.plan_armaduras.avisos)),
             Seccion(propiedades.ETIQUETA, self.plan_propiedades.describir(), list(self.plan_propiedades.avisos)),
             Seccion(opciones.ETIQUETA, self.plan_opciones.describir(), list(self.plan_opciones.avisos)),
             Seccion(vistas.ETIQUETA, self.plan_vistas.describir(), list(self.plan_vistas.avisos)),
@@ -136,7 +138,7 @@ class Preparacion:
                 or self.plan_atributos.hay_cambios or self.plan_muros.hay_cambios or self.plan_aberturas.hay_cambios
                 or self.plan_losas.hay_cambios or self.plan_estructura.hay_cambios or self.plan_escaleras.hay_cambios
                 or self.plan_zonas.hay_cambios or self.plan_mobiliario.hay_cambios or self.plan_instalaciones.hay_cambios
-                or self.plan_terreno.hay_cambios or self.plan_ifc.hay_cambios or bool(self.plan_eliminados.elementos) or self.plan_vistas.hay_cambios or bool(self.plan_opciones.opciones)
+                or self.plan_terreno.hay_cambios or self.plan_ifc.hay_cambios or self.plan_armaduras.hay_cambios or bool(self.plan_eliminados.elementos) or self.plan_vistas.hay_cambios or bool(self.plan_opciones.opciones)
                 or self.plan_anotaciones.hay_cambios or self.plan_planos.hay_cambios or bool(self.plan_vinculos.pendientes))
 
     @property
@@ -269,6 +271,10 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
     if elementos.get(ifc.LISTA):
         plan_ifc = ifc.planificar(modelo, ruta, config, estado,
                                   ifc.leer_vivos(c) if estado and estado.entradas else set())
+    plan_armaduras = armaduras.PlanArmaduras()
+    if elementos.get(armaduras.LISTA):
+        plan_armaduras = armaduras.planificar(modelo, config, estado,
+                                              ifc.leer_vivos(c) if estado and estado.entradas else set())
     plan_vistas = vistas.PlanVistas()
     lista_hojas = (paquete.archivos.get("sheets.json") or {}).get("sheets", [])
     lista_tablas = tablas.de_paquete(paquete.archivos) + tablas.de_revisiones(lista_hojas)
@@ -291,7 +297,7 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
     plan_eliminados = eliminados.PlanEliminados()
     reservar: list[str] = []
     planes_de_elementos = (plan_muros, plan_aberturas, plan_losas, plan_estructura, plan_escaleras, plan_zonas,
-                           plan_mobiliario, plan_instalaciones, plan_terreno)
+                           plan_mobiliario, plan_instalaciones, plan_terreno, plan_armaduras)
     if estado and estado.entradas:
         vivos = ifc.leer_vivos(c) | vinculos.leer_vivos(c)
         plan_eliminados = eliminados.planificar(modelo, estado, vivos)
@@ -302,12 +308,15 @@ def preparar(c, ruta: Path, config: Configuracion | None = None, carpeta_estado:
                 c, estado, {**cambian, **{b.uid: f"{b.nombre} que ya no está en Revit" for b in plan_eliminados.elementos}})
         except ErrorArchicad:
             pass        # sin huellas no se avisa, pero se importa igual
-        reservar = [g for u in cambian if (g := estado.guid_de(u))] + [g for p in plan_ifc.elementos if p.accion != "sin_cambios" for g in p.previos]
+        reservar = [g for u in cambian if (g := estado.guid_de(u))]
+        reservar += [g for p in plan_armaduras.elementos if p.accion == "actualizar" for g in p.previos if g not in reservar]
+        reservar += [g for p in plan_ifc.elementos if p.accion != "sin_cambios" for g in p.previos]
 
     return Preparacion(ruta, paquete, requisitos, plan_pisos, omitidos, geo_actual, geo_payload, plan_info,
                        plan_atributos, capas_necesarias, plan_muros, plan_aberturas, plan_losas, plan_estructura,
                        plan_escaleras, plan_zonas, plan_mobiliario, plan_instalaciones, plan_terreno, plan_propiedades,
                        plan_vistas, plan_anotaciones, plan_planos, estado=estado, ruta_estado=destino, plan_ifc=plan_ifc,
+                       plan_armaduras=plan_armaduras,
                        plan_opciones=opciones.planificar(modelo),
                        plan_vinculos=vinculos.planificar(modelo, ruta, proyecto, estado,
                                                          vinculos.leer_vivos(c) if estado and estado.entradas else set()),
@@ -352,7 +361,7 @@ def importar(c, prep: Preparacion, informe: Informe, avance: Avance | None = Non
         raise ErrorBimBridge("Los pisos no se pueden aplicar así: " + "; ".join(prep.bloqueos))
 
     etapas = (_pisos, _ubicacion, _info, _atributos, _muros, _aberturas, _losas, _estructura, _escaleras, _zonas,
-              _mobiliario, _instalaciones, _terreno, _eliminados, _ifc, _propiedades, _opciones, _vistas, _anotaciones, _planos)
+              _mobiliario, _instalaciones, _terreno, _eliminados, _ifc, _armaduras, _propiedades, _opciones, _vistas, _anotaciones, _planos)
     # Archicad no deja crear ni cambiar bien elementos en capas ocultas o bloqueadas (depende de la combinación de capas
     # puesta): se abren todas mientras dura la importación y luego quedan como estaban.
     vistas.abrir_planta(c)          # los elementos del modelo solo se crean con una planta delante
@@ -808,6 +817,39 @@ def _ifc(c, prep: Preparacion, informe: Informe) -> str:
         bien += 1
         if estado is not None:
             ifc.registrar(estado, r)
+    if estado is not None and prep.ruta_estado is not None:
+        prep.ruta_estado.parent.mkdir(parents=True, exist_ok=True)
+        estado.guardar(prep.ruta_estado)
+    return f"{bien} de {len(resultados)}"
+
+
+def _armaduras(c, prep: Preparacion, informe: Informe) -> str:
+    """Antes de las propiedades, que les ponen diámetro, cantidad, peso y elemento armado."""
+    plan = prep.plan_armaduras
+    if not plan.elementos:
+        return "El paquete no trae armaduras"
+    resultados, avisos = armaduras.aplicar(c, plan)
+    for a in avisos:
+        informe.agregar("skipped", armaduras.ETIQUETA, a, name="Armaduras",
+                        hint="No hace falta hacer nada: las varillas están en su sitio y en su capa.")
+    estado = prep.estado
+    bien = 0
+    for r in resultados:
+        p = r.plan
+        avisos_el = "; ".join(r.avisos) or None
+        comando = armaduras.COMANDOS.get(r.metodo or "")
+        if r.errores:
+            for texto in r.errores:
+                informe.agregar("error", armaduras.ETIQUETA, texto, revit_unique_id=p.uid, name=p.nombre, route="H",
+                                command=comando, hint=avisos_el)
+            continue
+        estado_informe = {"crear": "created", "actualizar": "updated"}.get(p.accion, "unchanged")
+        texto = f"{p.varillas} varillas" if p.accion == "sin_cambios" else armaduras.describir(r)
+        informe.agregar(estado_informe, armaduras.ETIQUETA, texto, revit_unique_id=p.uid, name=p.nombre, route="H",
+                        archicad_guid=r.guid, command=comando, hint=avisos_el)
+        bien += 1
+        if estado is not None and p.accion != "sin_cambios":
+            armaduras.registrar(estado, r)
     if estado is not None and prep.ruta_estado is not None:
         prep.ruta_estado.parent.mkdir(parents=True, exist_ok=True)
         estado.guardar(prep.ruta_estado)

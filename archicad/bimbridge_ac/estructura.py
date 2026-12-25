@@ -14,7 +14,7 @@ Cómo se colocan (pruebas P9, P9b y P9c, AC29 + Tapir 1.7.1):
   `zCoordinate`). Una viga con pendiente gira alrededor del inicio con `slantAngle`.
 
 Zapata aislada → columna corta del mismo tamaño. Zapata corrida y losa de cimentación → losa con su contorno y la
-cara superior a su cota. La armadura no se traslada (lo dice el exportador de Revit). Lo que no es rectangular
+cara superior a su cota. La armadura va aparte (armaduras.py). Lo que no es rectangular
 ni circular llega como Forma con el cuerpo exacto (ruta G).
 """
 from __future__ import annotations

@@ -7,7 +7,7 @@ namespace BimBridge.Revit.Exportacion;
 /// Fase 8: pilares, vigas y cimentaciones. La sección sale del cuerpo original de la familia (sin uniones ni
 /// recortes) medido en los ejes del propio elemento, no de la caja global: un pilar girado no sale deformado, y
 /// rectangular o circular se decide por el área, no por el nombre. Lo que no es ni lo uno ni lo otro viaja con su
-/// cuerpo (Forma). La armadura no se traslada: solo se cuenta para avisar.
+/// cuerpo (Forma). La armadura va aparte (ExportadorArmaduras): aquí solo se cuenta.
 /// </summary>
 public static class ExportadorEstructura
 {

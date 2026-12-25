@@ -15,10 +15,52 @@ con la sección perpendicular al eje y su cabeza se va en planta hacia slantDire
 ancla por `anchorPoint` y una viga con pendiente gira alrededor de su inicio."""
 import copy
 import math
+import re
 import uuid
+from pathlib import Path
 
 from bimbridge_ac.muros import linea_desde_archicad
 from simulador_navegador import SimuladorNavegador
+
+
+def leer_varillas(texto, cuerpos):
+    """GlobalId → puntos (en coordenadas del proyecto) de cada IfcReinforcingBar. Los cuerpos que no están en `cuerpos`
+    se quedan sin geometría, como hace Archicad con lo que su traductor no entiende."""
+    datos = {n: (tipo, args) for n, tipo, args in re.findall(r"^#(\d+)=(\w+)\((.*)\);$", texto, re.MULTILINE)}
+
+    def refs(n):
+        return re.findall(r"#(\d+)", datos[n][1])
+
+    def cota(lugar):
+        padre, ejes = (refs(lugar) + [None])[:2] if len(refs(lugar)) > 1 else (None, refs(lugar)[0])
+        punto = datos[refs(ejes)[0]][1].strip("()").split(",")
+        return float(punto[2]) + (cota(padre) if padre else 0.0)
+
+    def puntos(n):
+        tipo, args = datos[n]
+        if tipo == "IFCCARTESIANPOINT":
+            return [tuple(float(x) for x in args.strip("()").split(","))]
+        return [p for r in refs(n) for p in puntos(r)]
+
+    salida = {}
+    for tipo, args in datos.values():
+        if tipo != "IFCREINFORCINGBAR":
+            continue
+        lugar, producto = re.search(r"#(\d+),#(\d+),'[^']*',\$,", args).groups()
+        solidos = [r for r in refs(refs(producto)[0]) if datos[r][0] in ("IFCSWEPTDISKSOLID", "IFCFACETEDBREP")]
+        z0, vertices = cota(lugar), []
+        for s in solidos:
+            if datos[s][0] not in cuerpos:
+                continue
+            radio = float(datos[s][1].split(",")[1]) if datos[s][0] == "IFCSWEPTDISKSOLID" else 0.0
+            linea = puntos(s)
+            for a, b in zip(linea, linea[1:]) if radio else ():
+                largo = sum((q - p) ** 2 for p, q in zip(a, b)) ** 0.5
+                ancho = [radio * max(0.0, 1 - ((q - p) / largo) ** 2) ** 0.5 for p, q in zip(a, b)]
+                vertices += [tuple(c + signo * w for c, w in zip(p, ancho)) for p in (a, b) for signo in (-1, 1)]
+            vertices += [] if radio else linea
+        salida[args[1:23]] = [(x, y, z + z0) for x, y, z in vertices]
+    return salida
 
 
 class SimuladorMuros:
@@ -57,6 +99,9 @@ class SimuladorMuros:
             "CompleteToiletMacro": None,   # macro: aparece en la lista pero no se puede colocar
         }
         self.navegador = SimuladorNavegador(pisos)
+        self.varillas: dict[str, dict] = {}      # lo fusionado desde un IFC
+        self.fusiones: list[str] = []            # el texto de cada IFC fusionado
+        self.traductor_ifc = ("IFCSWEPTDISKSOLID", "IFCFACETEDBREP")   # los cuerpos que este Archicad sabe leer
         self.favoritos_aberturas = {"Door": ["Puerta Genérica", "Puerta Interior"],
                                     "Window": ["Ventana Genérica", "Ventana Corredera"],
                                     "Zone": ["Zona Genérica", "Zona - Oficina"]}
@@ -84,7 +129,7 @@ class SimuladorMuros:
 
     def _GetAllElements(self, _p):
         todos = [self.muros, self.formas, self.aberturas, self.losas, self.cubiertas, self.columnas, self.vigas,
-                 self.escaleras, self.zonas, self.objetos, self.mallas]
+                 self.escaleras, self.zonas, self.objetos, self.mallas, self.varillas]
         return {"elements": [{"elementId": {"guid": g}} for d in todos for g in d]}
 
     def _GetElementsByType(self, p):
@@ -219,7 +264,7 @@ class SimuladorMuros:
             resultados.append({"success": True})
             destino = (self.muros.get(g) or self.aberturas.get(g) or self.losas.get(g) or self.cubiertas.get(g)
                        or self.columnas.get(g) or self.vigas.get(g) or self.escaleras.get(g) or self.zonas.get(g)
-                       or self.objetos.get(g) or self.mallas.get(g) or self.formas[g])
+                       or self.objetos.get(g) or self.mallas.get(g) or self.varillas.get(g) or self.formas[g])
             if "floorIndex" in e["details"]:
                 destino["piso"] = int(e["details"]["floorIndex"])
             if "layerIndex" in e["details"]:
@@ -236,6 +281,20 @@ class SimuladorMuros:
             salida.append({"elementId": {"guid": guid}})
         return {"elements": salida}
 
+    # --- fusión de un IFC con varillas (armaduras.py) -------------------------------------------
+    def _IFCFileOperation(self, p):
+        assert p["method"] == "merge"
+        texto = Path(p["ifcFilePath"]).read_text(encoding="ascii")
+        self.fusiones.append(texto)
+        for externo, vertices in leer_varillas(texto, self.traductor_ifc).items():
+            self.varillas[str(uuid.uuid4()).upper()] = {"vertices": vertices, "capa": 1, "externo": externo}
+        return {"success": True}
+
+    def _GetIFCIdsOfElements(self, p):
+        return {"elementIFCIds": [{"elementId": e["elementId"], "ifcId": "0" * 22,
+                                   "externalIFCId": self.varillas.get(e["elementId"]["guid"], {}).get("externo", "")}
+                                  for e in p["elements"]]}
+
     def _DeleteElements(self, p):
         if not self.navegador.borrar_elementos([e["elementId"]["guid"] for e in p["elements"]]):
             # P16: con una sección delante, Archicad no borra nada.
@@ -251,6 +310,7 @@ class SimuladorMuros:
                 # Como en Archicad: al borrar un muro se van sus puertas, ventanas y huecos.
                 self.aberturas = {k: a for k, a in self.aberturas.items() if a["muro"] != g}
             self.formas.pop(g, None)
+            self.varillas.pop(g, None)
             self.aberturas.pop(g, None)
             self.losas.pop(g, None)
             self.cubiertas.pop(g, None)
@@ -349,6 +409,14 @@ class SimuladorMuros:
         cajas = []
         for e in p["elements"]:
             g = e["elementId"]["guid"]
+            if g in self.varillas:
+                vs = self.varillas[g]["vertices"]
+                if not vs:
+                    cajas.append({"error": {"code": 1, "message": "Sin cuerpo 3D."}})
+                    continue
+                lados = {f"{eje}{n}": f(v[i] for v in vs) for i, eje in enumerate("xyz") for n, f in (("Min", min), ("Max", max))}
+                cajas.append({"boundingBox3D": lados})
+                continue
             if g not in self.formas and not any(g in d for d in (self.losas, self.cubiertas, self.columnas, self.vigas,
                                                                      self.escaleras, self.objetos)):
                 cajas.append({"error": {"code": 1, "message": "Sin caja."}})

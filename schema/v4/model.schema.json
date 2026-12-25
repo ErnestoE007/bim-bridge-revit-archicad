@@ -254,6 +254,7 @@
         "stairs": { "type": "array", "items": { "$ref": "#/$defs/escalera" } },
         "railings": { "type": "array", "items": { "$ref": "#/$defs/barandilla" } },
         "ifc": { "type": "array", "items": { "$ref": "#/$defs/elementoIfc" } },
+        "rebars": { "type": "array", "items": { "$ref": "#/$defs/armadura" } },
         "rooms": { "type": "array", "items": { "$ref": "#/$defs/habitacion" } },
         "topography": { "type": "array", "items": { "$ref": "#/$defs/topografia" } },
         "familyInstances": { "description": "Mobiliario, sanitarios, equipos y otras familias cargables.", "type": "array", "items": { "$ref": "#/$defs/ejemplarFamilia" } },
@@ -577,6 +578,34 @@
       "required": ["ifcGuid"],
       "unevaluatedProperties": false
     },
+    "armadura": {
+      "description": "Conjunto de varillas de acero (Rebar o RebarInSystem). Lleva el eje de cada varilla; Archicad no tiene armado nativo y las recibe como objetos IFC o Formas.",
+      "allOf": [{ "$ref": "comun.schema.json#/$defs/elementoBase" }],
+      "properties": {
+        "category": { "const": "OST_Rebar" },
+        "diameter": { "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "style": { "description": "Varilla corriente o estribo.", "enum": ["standard", "stirrupTie"] },
+        "shapeName": { "type": ["string", "null"] },
+        "totalLength": { "description": "Suma del largo de todas las varillas, m.", "$ref": "comun.schema.json#/$defs/longitudPositiva" },
+        "reinforcedElementUniqueId": { "description": "Elemento de hormigón que arma. Puede no estar en el paquete.", "anyOf": [{ "$ref": "comun.schema.json#/$defs/uniqueId" }, { "type": "null" }] },
+        "bars": {
+          "description": "Formas distintas del conjunto.",
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "points": { "description": "Eje de la varilla como polilínea [x, y, z] en m; los dobleces van en tramos cortos.", "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/terna" } },
+              "offsets": { "description": "Desplazamientos [dx, dy, dz] de cada varilla igual a esta. Si falta, hay una sola, en su sitio.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/terna" } }
+            },
+            "required": ["points"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["diameter", "bars"],
+      "unevaluatedProperties": false
+    },
+    "terna": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
     "omitido": {
       "type": "object",
       "properties": {
