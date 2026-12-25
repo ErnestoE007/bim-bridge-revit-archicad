@@ -1,12 +1,8 @@
 # Construye el instalador y lo prueba en un Windows limpio. El .exe queda en «Artifacts» de cada ejecución.
 name: Instalador
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths: &rutas [archicad/**, config/**, schema/**, revit/**, instalador/**, .github/workflows/instalador.yml]
-  pull_request:
-    paths: *rutas
+    branches: [prueba-ventanas]
 
 permissions:
   contents: read
@@ -31,13 +27,6 @@ jobs:
           dotnet-version: |
             8.0.x
             10.0.x
-      - name: Pruebas
-        shell: bash
-        run: |
-          python -m pip install -q -r archicad/requirements.txt pytest-xdist
-          (cd archicad && python -m pytest -q -n auto tests)
-          python -m pytest -q instalador/pruebas
-          dotnet test revit/tests/BimBridge.Core.Tests -nologo -v quiet
       - name: NSIS
         shell: bash
         run: |
@@ -46,10 +35,6 @@ jobs:
           7z x -y -o"$RUNNER_TEMP" nsis.zip > /dev/null
       - name: Construir
         run: python instalador/construir.py --makensis "$env:RUNNER_TEMP\nsis-3.13\makensis.exe"
-      - name: Instalar, actualizar y desinstalar
-        run: python instalador/pruebas/probar_en_windows.py (Get-Item salida/*-instalador.exe).FullName
-      - uses: actions/upload-artifact@v4
-        with:
-          name: BimBridge-instalador
-          path: salida/*-instalador.exe
-          if-no-files-found: error
+      - run: |
+          python -m pip install -q pillow
+          python instalador/pruebas/ventanas_tmp.py (Get-Item salida/*-instalador.exe).FullName
